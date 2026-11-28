@@ -1,9 +1,4 @@
-// Windows 95 scene: teal ground like a nineties desktop, finely dithered upward, with pixel clouds
-// drifting slowly left to right at varying speeds, and a few sparkle pixels.
-// Original art in the spirit of the time. Clouds are ASCII maps turned into rects on a pixel grid;
-// each shape is one symbol placed with use.
-// Middle text and input foot stay calm: clouds only in the top band, two small ones at the edges.
-// Classes, ids and keyframes carry the w95- prefix in case the SVG is inlined, not drawn as image.
+// Windows 95 scene: teal desktop ground, dithered upward, drifting pixel clouds, sparkle pixels.
 
 /** Pixel map: '#' white, '+' shadow, anything else empty; rows may be shorter */
 type PixelMap = readonly string[]

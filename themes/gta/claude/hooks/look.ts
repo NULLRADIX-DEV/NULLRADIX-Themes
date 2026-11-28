@@ -1,7 +1,4 @@
-// GTA for Claude: surfaces and text from the chosen style's tokens in theme.css.
-// The color-mix steps of the shared section are precomputed as fixed values.
-// accent picks the accent role like data-gta-accent. Pro is the violet of the status columns.
-// --primary is plain white here, and a colorless seed turns literals and the pro mark grey.
+// GTA for Claude: tokens of the chosen style from theme.css, color-mix steps precomputed.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 import { choice } from './nullradix-look'
 import { sceneFor, type Style } from './scene'
@@ -32,8 +29,7 @@ type StyleColors = {
 }
 
 const STYLES: Record<Style, StyleColors> = {
-  // Base --gta-bg #07050c, --gta-text #fff. Surfaces mix text at 4, 7 and 14 percent into the bg.
-  // text-secondary 85 percent, text-muted white at 62 percent opacity on the ground
+  // Base --gta-bg #07050c, --gta-text #fff; surfaces and text steps are mixed from these
   v: {
     label: 'GTA V',
     anchors: {

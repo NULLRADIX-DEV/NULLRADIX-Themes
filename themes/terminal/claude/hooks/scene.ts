@@ -1,12 +1,6 @@
-// Terminal scene: near-black ground of the palette with a faint phosphor glow, dimmed log lines
-// drift up the right edge, a block cursor blinks top left. Text middle and input foot stay calm.
-// `crt` adds scanlines, vignette and a slight flicker on top.
-//
-// Screen formats: the root crops a 1600 x 1000 canvas with `xMidYMid slice`. Visible part depends
-// on the aspect ratio a of the scene box: narrow shows x from 800 - 500a to 800 + 500a, wide y from
-// 500 - 800/a to 500 + 800/a. Media rules in the style tag move the log column to the right edge,
-// the cursor to the top left corner and the vignette to the visible area. Animation is CSS only;
-// `prefers-reduced-motion` stops everything.
+// Terminal scene: faint phosphor glow, drifting log lines, blinking cursor, optional CRT overlay.
+
+// Media rules keep log column, cursor and vignette in the visible part of the 1600 x 1000 canvas.
 
 /** Colors the scene needs; raw values from theme.css */
 export type SceneColors = {

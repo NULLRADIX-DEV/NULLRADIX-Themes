@@ -1,22 +1,4 @@
-// Terminal for Claude: each of the eight color schemes from theme.css as a variant, plus the scene.
-//
-// theme.css sets only base values per scheme, --term-*, and the core derives the rest.
-// --bg = --surface = --term-bg, --surface-alt = --nav-active-bg = --term-bg-alt, accent ANSI green
-// --surface is darker than --surface-alt and --primary equals --accent, thus here:
-//   surface-0      ← --term-bg
-//   surface-1..3   ← --term-bg-alt; lighter steps like --term-line make muted menu text unreadable
-//   text-primary   ← --term-fg, text-secondary ← --term-fg-soft, text-muted ← --term-muted
-//   accent         ← --term-accent, the prompt; success ← ANSI green
-//   danger         ← ANSI red, warning ← ANSI yellow
-//   pro            ← ANSI magenta, as --primary equals the accent and code literals would clash
-//
-// Tuned for Claude Desktop, else it will not paint; the rest is unchanged from theme.css:
-//   dracula     text-muted #8c95c4 → #9aa3d0
-//   tokyonight  text-muted #737aa2 → #868eb8
-//   solarized   text-primary #93a1a1 → #c4cdcd, text-secondary #839496 → #a3b1b2, text-muted #6c8289 → #8aa0a5
-//   nord        text-muted #8a93a5 → #a0a8ba, success step 400 lighter #c0dba8 on light surfaces
-//   green/amber phosphor stays monochrome in accent and text; error, warning and success still get
-//               red, amber and green tones; theme.css only brightens them, Claude needs meaning
+// Terminal for Claude: the eight color schemes of theme.css as variants, tuned for Claude Desktop.
 import type { ColorsInput, NullradixLook, NullradixSettings } from './nullradix-look'
 import { choice, flag } from './nullradix-look'
 import { sceneFor, type SceneColors } from './scene'

@@ -1,6 +1,4 @@
-// Dracula for Claude: background, sidebar, surface and selection as four steps, purple accent.
-// Values from theme.css; pink --primary as the pro color.
-// surface-3 stays darker than --nav-active-bg #44475a, or green text drops below 3:1 contrast.
+// Dracula for Claude: values from theme.css, surface-3 darker than --nav-active-bg for contrast.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 
 /** Settings this Claude theme reads */

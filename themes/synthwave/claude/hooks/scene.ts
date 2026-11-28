@@ -1,7 +1,4 @@
-// Synthwave scene for Claude: starry night sky, big striped sun in front of a pink lit ridge,
-// wireframe mountains with neon edges left, perspective grid below, haze over horizon and middle.
-// The image is 1600 x 1000, cropped with slice; in portrait mountains and sun move in via @media.
-// Motion is CSS in the own style tag only, no script, no external addresses.
+// Synthwave scene for Claude: night sky, striped sun, neon wireframe mountains, grid and haze.
 
 /** Base colors of a color scheme, the --synth-* values of theme.css */
 export type SceneColors = {

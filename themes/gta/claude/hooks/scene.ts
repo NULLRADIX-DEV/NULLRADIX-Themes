@@ -1,12 +1,6 @@
-// Scenes of the Claude theme GTA: original art from rectangles and curves, no game logos or maps.
-// GTA V: coastal city at dusk with skyline right, palms left, a low sun in heat haze and a plane.
-// San Andreas: hazy orange-green smog of the nineties, hills left, flat skyline right, film grain.
-//
-// Layout: 1600 x 1000 canvas with `xMidYMid slice`. A nested svg does not help, slice crops it.
-// Edge motifs sit in groups .L, .R and .B for left, right and full-width ground, shifted by @media.
-// That keeps them in the visible area from tall phones to wide windows.
-// Middle text and input foot only get sky, glow and haze.
-// Motion is CSS in the own style tag only; prefers-reduced-motion stops everything.
+// GTA Claude scenes: original art from rectangles and curves, V coastal dusk, SA hazy smog.
+
+// Edge motifs sit in groups .L, .R, .B and shift via @media to stay visible at any aspect ratio.
 import type { NullradixScene } from './nullradix-look'
 
 export type Style = 'v' | 'sa'
@@ -126,8 +120,7 @@ function palm(bx: number, cx: number, cy: number, size: number, bend: number, sw
 
 /** Fixed edge motif positions per aspect ratio, see header. Values for 1600 x 1000 */
 function pinCss(): string {
-  // Narrower than 8:5 the canvas loses 800 - 500a on each side; a is the lower bound of the step.
-  // The first step ends just below 8:5, leaving exactly 8:5 at 1440 x 900 unshifted
+  // Steps move the edge motifs by the canvas crop; the first ends just below 8:5, keeping 8:5 fixed
   const narrow: [string, number, number][] = [
     ['159/100', 150, 1],
     ['13/10', 300, 0.9],

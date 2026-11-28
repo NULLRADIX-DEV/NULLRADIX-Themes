@@ -156,7 +156,7 @@ function surface(style: Style, accent: Accent, token: string): Rgba {
 
 interface Pair {
   name: string;
-  fg: string | (() => string); // color (expression) or value of a theme.css rule
+  fg: string | (() => string); // color expression or value of a theme.css rule
   bg: (style: Style, accent: Accent) => Rgba;
   min: 4.5 | 3;
   styles: Style[];

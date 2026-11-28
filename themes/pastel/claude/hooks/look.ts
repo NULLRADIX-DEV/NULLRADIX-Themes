@@ -1,7 +1,4 @@
-// Paper Notes for Claude: warm dotted paper, fineliner ink text, indigo accent.
-// Differs from theme.css: --surface-alt is darker than --bg, but surface-0 must be the darkest.
-// So paper tone is surface-0, --bg surface-1, --surface surface-2 and surface-3.
-// The yellow --nav-active-bg breaks the order and is dropped; --primary marker yellow is pro.
+// Paper Notes for Claude: warm dotted paper, indigo accent; surface order differs from theme.css.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 
 /** Settings this Claude theme reads */

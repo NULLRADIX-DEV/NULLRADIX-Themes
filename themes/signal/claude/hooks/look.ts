@@ -1,5 +1,4 @@
-// Signal for Claude: cool grey, white surfaces, petrol accent.
-// Roles come from the base variables. Values from theme.css; surface-3 equals surface-2.
+// Signal for Claude: cool grey, white surfaces, petrol accent, values from theme.css.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 
 /** Settings this Claude theme reads */

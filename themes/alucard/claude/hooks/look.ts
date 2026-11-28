@@ -1,5 +1,4 @@
-// Alucard for Claude: light Dracula, lilac ground, near-white surfaces, violet accent.
-// Values from theme.css; warning and success keep the dark orange and green from there.
+// Alucard for Claude: light Dracula with lilac ground and violet accent, values from theme.css.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 
 /** Settings this Claude theme reads */

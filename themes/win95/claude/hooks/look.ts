@@ -1,8 +1,4 @@
-// Windows 95 for Claude: silver grey surfaces, navy accent, plus the teal scene from scene.ts.
-// Values from theme.css, tuned for light: cards and panels slightly lighter than the page.
-// The page is #c0c0c0 and surface-0 must be darkest in light mode, with surface-2 = surface-3.
-// --nav-active-bg is navy, no use as a surface. --muted #808080 is too weak on silver, darker now.
-// pro is magenta instead of --primary, grey without a hue.
+// Windows 95 for Claude: silver grey surfaces, navy accent, teal scene, tuned for the light scheme.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 import { SCENE_SVG } from './scene'
 

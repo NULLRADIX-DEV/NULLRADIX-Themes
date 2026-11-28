@@ -1,5 +1,4 @@
-// Catppuccin Mocha for Claude: Crust, Mantle, Base and Surface 0 as surfaces, Mauve accent.
-// Values from theme.css; warning uses Yellow instead of Peach to stay amber.
+// Catppuccin Mocha for Claude: Crust, Mantle, Base, Surface 0 as surfaces, Mauve accent.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 
 /** Settings this Claude theme reads */

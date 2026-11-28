@@ -30,7 +30,7 @@ export interface Game extends GameState {
   active: NavItem | undefined;
   now: Date;
   wanted: number; // shown stars: blocked, overridden by cheats until blocked changes
-  moneyShown: number; // money + cheat bonus (until reload)
+  moneyShown: number; // money plus cheat bonus until reload
   banner: GameEvent | null;
   dismissBanner(): void;
   phone: { count: number } | null; // new questions; only with settings.banners
