@@ -134,8 +134,8 @@ describe.each(THEMES)('Package "$name"', ({ id, name, scheme, palette, start }) 
 describe('Alucard: board cards and navigation', () => {
   const css = read('alucard/theme.css');
   const STATUS: [string, string][] = [
-    ['waiting', 'waiting'], ['in_planning', 'in-planning'], ['planned', 'planned'], ['in_progress', 'in-progress'],
-    ['blocked', 'blocked'], ['done', 'done'], ['not_needed', 'not-needed'],
+    ['waiting', 'waiting'], ['in-planning', 'in-planning'], ['planned', 'planned'], ['in-progress', 'in-progress'],
+    ['blocked', 'blocked'], ['done', 'done'], ['not-needed', 'not-needed'],
   ];
 
   it('borders each card in its column status colour, columns have no fill', () => {

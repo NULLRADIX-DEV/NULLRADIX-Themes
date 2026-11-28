@@ -139,10 +139,3 @@
 
 /* Markierter Text wie im Editor: Current Line */
 :root[data-theme-mode='dracula'] ::selection { background: #44475a; color: #f8f8f2; }
-
-/* Dokumentbaum: Symbole in Cyan (Dokument) und Purple (Glossar) */
-:root[data-theme-mode='dracula'] .doc-tree-icon.is-doc { color: #8be9fd; }
-:root[data-theme-mode='dracula'] .doc-tree-icon.is-glossary { color: #bd93f9; }
-
-/* Startanimation: dunkles Logo auf dunklem Grund umkehren wie im dunklen Schema */
-:root[data-theme-mode='dracula'] .loader-n { filter: invert(1); }

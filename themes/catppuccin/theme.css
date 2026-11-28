@@ -120,10 +120,3 @@
   --logo-plate: #ffffff;
   --usage-over: #fab387;
 }
-
-/* Dokumentbaum: Symbole in Blau (Dokument) und Mauve (Glossar) */
-:root[data-theme-mode='catppuccin'] .doc-tree-icon.is-doc { color: #89b4fa; }
-:root[data-theme-mode='catppuccin'] .doc-tree-icon.is-glossary { color: #cba6f7; }
-
-/* Startanimation: dunkles Logo auf dunklem Grund umkehren wie im dunklen Schema */
-:root[data-theme-mode='catppuccin'] .loader-n { filter: invert(1); }

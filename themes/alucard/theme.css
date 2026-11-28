@@ -187,18 +187,14 @@
   background: color-mix(in srgb, var(--dracula-col) 16%, #fefefe);
 }
 :root[data-theme-mode='alucard'] .db-column[data-status='waiting'] { --dracula-col: var(--status-waiting); }
-:root[data-theme-mode='alucard'] .db-column[data-status='in_planning'] { --dracula-col: var(--status-in-planning); }
+:root[data-theme-mode='alucard'] .db-column[data-status='in-planning'] { --dracula-col: var(--status-in-planning); }
 :root[data-theme-mode='alucard'] .db-column[data-status='planned'] { --dracula-col: var(--status-planned); }
-:root[data-theme-mode='alucard'] .db-column[data-status='in_progress'] { --dracula-col: var(--status-in-progress); }
+:root[data-theme-mode='alucard'] .db-column[data-status='in-progress'] { --dracula-col: var(--status-in-progress); }
 :root[data-theme-mode='alucard'] .db-column[data-status='blocked'] { --dracula-col: var(--status-blocked); }
 :root[data-theme-mode='alucard'] .db-column[data-status='done'] { --dracula-col: var(--status-done); }
-:root[data-theme-mode='alucard'] .db-column[data-status='not_needed'] { --dracula-col: var(--status-not-needed); }
+:root[data-theme-mode='alucard'] .db-column[data-status='not-needed'] { --dracula-col: var(--status-not-needed); }
 :root[data-theme-mode='alucard'] .db-column .card { border: 1.5px solid var(--dracula-col); }
 :root[data-theme-mode='alucard'] .db-column .card:hover { border-color: var(--dracula-col); box-shadow: 0 4px 14px color-mix(in srgb, var(--dracula-col) 22%, transparent); }
 
 /* Tags in zartem Lavendel */
 :root[data-theme-mode='alucard'] .tag { color: #4a3d8f; }
-
-/* Dokumentbaum: Symbole in Cyan (Dokument) und Purple (Glossar) */
-:root[data-theme-mode='alucard'] .doc-tree-icon.is-doc { color: #036a96; }
-:root[data-theme-mode='alucard'] .doc-tree-icon.is-glossary { color: #644ac9; }
