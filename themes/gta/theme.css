@@ -3,7 +3,7 @@
 /* The wordmarks are outlined paths in src/shared/wordmarks.ts, not a font */
 /* The shell sets these attributes on html: */
 /* data-gta-style: v for GTA V, the default, or sa for San Andreas */
-/* data-gta-accent: blue as the style default, gruen or orange */
+/* data-gta-accent: blau as the style default, gruen or orange */
 /* data-gta-radar: on while the minimap or radar bottom left is shown, else off */
 /* Fonts: latin subsets from Google Fonts, license texts in assets/fonts/licenses.json */
 /* GTA V: Barlow and Barlow Condensed, Copyright 2017 The Barlow Project Authors */
