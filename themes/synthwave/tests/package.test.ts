@@ -109,7 +109,7 @@ describe('Synthwave theme package', () => {
     const fonts = join(theme, 'assets', 'fonts');
     const total = readdirSync(fonts).reduce((sum, file) => sum + statSync(join(fonts, file)).size, 0);
     expect(total).toBeLessThan(150 * 1024);
-    const head = readFileSync(join(theme, 'theme.css'), 'utf8').match(/^\/\*[\s\S]*?\*\//)?.[0] ?? '';
+    const head = readFileSync(join(theme, 'theme.css'), 'utf8').match(/^(?:\s*\/\*[\s\S]*?\*\/)+/)?.[0] ?? '';
     for (const text of ['SIL Open Font License', 'Orbitron', 'Exo 2', 'Mr Dafoe']) expect(head, text).toContain(text);
   });
 
@@ -157,7 +157,7 @@ describe('Synthwave theme package', () => {
 
   it('the theme.css header comment describes every data-synth-* attribute', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
-    const head = css.match(/^\/\*[\s\S]*?\*\//)?.[0] ?? '';
+    const head = css.match(/^(?:\s*\/\*[\s\S]*?\*\/)+/)?.[0] ?? '';
     const attributes = new Set([...css.matchAll(/data-synth-[a-z]+/g)].map((m) => m[0]));
     for (const attribute of attributes) expect(head, attribute).toContain(attribute);
   });

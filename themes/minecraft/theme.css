@@ -1,4 +1,4 @@
-/* Farben des Minecraft-Themes (Erde, Stein, Gras); Texturen kommen zur Laufzeit als CSS-Variablen aus src/LoadingGate.tsx */
+/* Colors of the Minecraft theme; textures come as CSS variables from src/LoadingGate.tsx */
 :root[data-theme-mode='minecraft'] {
   color-scheme: dark;
   --bg: #3b2a1a;
@@ -17,7 +17,6 @@
   --accent-hover: #95d54d;
 }
 
-/* Kopfzeile oben, Seite im Panel, Hotbar unten; dahinter das Panorama, ohne Ressourcen ein ruhiger Erdbraun-Verlauf */
 [data-theme-mode='minecraft'] .mc-shell {
   position: relative;
   isolation: isolate;
@@ -53,14 +52,12 @@
   cursor: pointer;
 }
 
-/* ---------- Panorama: Würfel aus 6 Bildern um den Betrachter (Kamera im Würfelmittelpunkt, 90° Sichtfeld) ---------- */
 [data-theme-mode='minecraft'] .mc-panorama {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   perspective: 50vmax;
-  /* Im Spiel ist das Panorama leicht unscharf */
   filter: blur(2px);
   pointer-events: none;
 }
@@ -78,7 +75,7 @@
 
 [data-theme-mode='minecraft'] .mc-panorama-face {
   position: absolute;
-  /* 2px Überstand gegen Spalten an den Kanten */
+  /* A 2px overlap hides seams at the edges */
   top: calc(-50vmax - 1px);
   left: calc(-50vmax - 1px);
   width: calc(100vmax + 2px);
@@ -119,14 +116,12 @@
   }
 }
 
-/* Reduzierte Bewegung: das Panorama steht still */
 @media (prefers-reduced-motion: reduce) {
   [data-theme-mode='minecraft'] .mc-panorama-cube {
     animation: none;
   }
 }
 
-/* ---------- Bitmap-Schrift (src/BitmapText.tsx): Glyphen aus ascii.png, 2× vergrößert, mit Schatten wie im Spiel ---------- */
 [data-theme-mode='minecraft'] .mc-text {
   position: relative;
   display: inline-block;
@@ -170,7 +165,7 @@
   line-height: 16px;
 }
 
-/* Der echte Text liegt unsichtbar über den Glyphen: lesbar für Screenreader, markier- und kopierbar */
+/* The real text sits invisibly over the glyphs for screen readers and copying */
 [data-theme-mode='minecraft'] .mc-text-src {
   position: absolute;
   inset: 0;
@@ -180,7 +175,6 @@
   line-height: 16px;
 }
 
-/* ---------- Knöpfe: Button-Textur als 9-Slice, hervorgehoben bei Hover und Fokus ---------- */
 [data-theme-mode='minecraft'] .mc-button {
   display: inline-flex;
   align-items: center;
@@ -211,7 +205,6 @@
   border-image-source: var(--mc-button-highlighted, var(--mc-button, none));
 }
 
-/* Sichtbarer Fokus: gelber Rahmen wie die Auswahl im Spiel */
 [data-theme-mode='minecraft'] .mc-button:focus-visible,
 [data-theme-mode='minecraft'] .mc-hotbar-slot:focus-visible {
   outline: 2px solid #ffff55;
@@ -223,7 +216,6 @@
   max-width: 100%;
 }
 
-/* ---------- Kopfzeile ---------- */
 [data-theme-mode='minecraft'] .mc-header {
   position: sticky;
   top: 0;
@@ -244,7 +236,6 @@
   min-width: 0;
 }
 
-/* ---------- Seite im Panel: dunkler, halbtransparenter Grund, Fließtext in normaler Schrift ---------- */
 [data-theme-mode='minecraft'] .mc-panel {
   flex: 1;
   width: min(1280px, calc(100% - 32px));
@@ -265,7 +256,6 @@
   font-size: 16px;
 }
 
-/* ---------- Titelbildschirm ---------- */
 [data-theme-mode='minecraft'] .mc-title-screen {
   flex: 1;
   display: flex;
@@ -298,7 +288,6 @@
   width: 100%;
 }
 
-/* ---------- Hotbar: 9 Felder à 20×20 (2× = 40px), Auswahl-Rahmen 24×23 ---------- */
 [data-theme-mode='minecraft'] .mc-hotbar {
   position: fixed;
   bottom: 8px;
@@ -364,7 +353,6 @@
   color: #fff;
 }
 
-/* Zähler unten rechts wie die Stapelgröße eines Items */
 [data-theme-mode='minecraft'] .mc-hotbar-count {
   position: absolute;
   right: 1px;
@@ -374,7 +362,6 @@
   text-shadow: 2px 2px 0 #3f3f3f;
 }
 
-/* Name des Felds über der Hotbar: beim aktiven Feld, bei Hover und Fokus (bleibt im Barrierefreiheitsbaum) */
 [data-theme-mode='minecraft'] .mc-hotbar-label {
   position: absolute;
   bottom: calc(100% + 14px);

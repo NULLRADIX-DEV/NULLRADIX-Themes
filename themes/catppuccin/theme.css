@@ -1,6 +1,5 @@
-/* „Catppuccin“: dunkles Schema in der Palette Catppuccin Mocha (Crust, Mantle, Base als Flächen, Mauve als Akzent, Lavender für
-   Hauptknöpfe). Getönte Flächen sind die jeweilige Palettenfarbe, anteilig über Base gemischt. Setzt wie das dunkle Schema jede
-   Farbvariable. Übernommen aus AI Harness. */
+/* Catppuccin: dark scheme in the Catppuccin Mocha palette, taken over from AI Harness */
+/* Sets every dark color variable; tinted surfaces mix the palette color over Base */
 :root[data-theme-mode='catppuccin'] {
   color-scheme: dark;
   --bg: #11111b;
