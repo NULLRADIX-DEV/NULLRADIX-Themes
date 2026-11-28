@@ -56,7 +56,7 @@ describe('Terminal-Theme-Paket', () => {
   it('ändert in theme.css nur Variablen, die das helle Schema kennt, dazu eigene --term-*; Schrift ist die Festbreitenschrift der App', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
     const light = variables(readFileSync(join(theme, '..', '..', 'host-fixtures', 'variables.css'), 'utf8'), ':root {');
-    const terminal = variables(css, ":root[data-theme='terminal'] {");
+    const terminal = variables(css, ":root[data-theme-mode='terminal'] {");
     expect(terminal.get('--term-bg')).toBe('#0d1117');
     expect(terminal.get('--bg')).toBe('var(--term-bg)');
     expect(terminal.get('--font-sans')).toBe('var(--font-mono)');
@@ -65,18 +65,18 @@ describe('Terminal-Theme-Paket', () => {
 
   it('jedes Farbschema der Einstellungen setzt alle Grundwerte, und nur diese', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
-    const base = [...variables(css, ":root[data-theme='terminal'] {").keys()].filter((name) => /^--term-(bg|fg|muted|line|ansi-)/.test(name));
+    const base = [...variables(css, ":root[data-theme-mode='terminal'] {").keys()].filter((name) => /^--term-(bg|fg|muted|line|ansi-)/.test(name));
     expect(base.length).toBe(23);
     const manifest = JSON.parse(readFileSync(join(theme, 'manifest.json'), 'utf8'));
     const palettes = manifest.settingsSchema.palette.options.map((o: { value: string }) => o.value).filter((v: string) => v !== 'github');
     expect(palettes).toHaveLength(7);
     for (const palette of palettes) {
-      const vars = variables(css, `:root[data-theme='terminal'][data-term-palette='${palette}'] {`);
+      const vars = variables(css, `:root[data-theme-mode='terminal'][data-term-palette='${palette}'] {`);
       expect([...vars.keys()].sort(), palette).toEqual([...base].sort());
     }
   });
 
-  it('gilt nur im Schema „Terminal“: jede Regel hängt an :root[data-theme=\'terminal\'], Schriften nur aus dem Paket', () => {
+  it('gilt nur im Schema „Terminal“: jede Regel hängt an :root[data-theme-mode=\'terminal\'], Schriften nur aus dem Paket', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     // Selektoren vor „{“, ohne @-Regeln und Schlüsselbilder von @keyframes
     const frame = /^(from|to|\d+%)$/;
@@ -85,7 +85,7 @@ describe('Terminal-Theme-Paket', () => {
       .filter((s) => !s.startsWith('@') && !topLevel(s).every((p) => frame.test(p.trim())));
     const parts = selectors.flatMap((s) => topLevel(s).map((p) => p.trim()));
     expect(parts.length).toBeGreaterThan(100);
-    expect(parts.filter((p) => !p.startsWith(":root[data-theme='terminal']"))).toEqual([]);
+    expect(parts.filter((p) => !p.startsWith(":root[data-theme-mode='terminal']"))).toEqual([]);
     expect(css).not.toMatch(/@import/);
     // url() nur relativ und auf Dateien, die im gebauten Paket liegen
     const urls = [...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]!);
