@@ -1,16 +1,16 @@
 import { WORDMARKS, type WordmarkName } from './wordmarks.js';
 
-// Rand um den Pfad in Einheiten der viewBox, damit die Kontur aus theme.css nicht abgeschnitten wird (wie in den Previews)
+// Padding around the path in viewBox units so the theme.css outline is not clipped
 const PAD = 9;
 
 interface WordmarkProps {
   name: WordmarkName;
-  /** Zugänglicher Name; ohne ist die Wortmarke reiner Schmuck */
+  /** Accessible name; without it the wordmark is decorative */
   label?: string;
   className?: string;
 }
 
-// Wortmarke als SVG in der Textfarbe; Kontur und Schatten setzt theme.css über .gta-wordmark und data-wordmark
+// Wordmark SVG in the text color; theme.css adds outline and shadow via .gta-wordmark
 export function Wordmark({ name, label, className }: WordmarkProps) {
   const { d, box } = WORDMARKS[name];
   const [x, y, w, h] = box;

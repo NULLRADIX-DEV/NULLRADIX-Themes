@@ -1,10 +1,10 @@
-// Himmel nach Tageszeit: die Phase folgt der lokalen Uhr oder steht fest, je nach Einstellung „Himmel“
+// Sky by time of day: the phase follows the local clock or is fixed, depending on the Sky setting
 import { useEffect, useState } from 'react';
 import type { SynthSettings } from './settings.js';
 
 export type SkyPhase = 'dawn' | 'day' | 'dusk' | 'night';
 
-/** Phase zur lokalen Stunde: 05–09 Morgenrot, 09–17 Tag, 17–21 Dämmerung, sonst Nacht (untere Grenze eingeschlossen) */
+/** Phase by local hour: 05–09 dawn, 09–17 day, 17–21 dusk, else night; lower bound inclusive */
 export function skyPhase(date: Date): SkyPhase {
   const hour = date.getHours();
   if (hour >= 5 && hour < 9) return 'dawn';
@@ -13,14 +13,14 @@ export function skyPhase(date: Date): SkyPhase {
   return 'night';
 }
 
-/** Aufgelöste Phase; bei „auto“ jede Minute neu berechnet, sonst die feste Einstellung */
+/** Resolved phase; recomputed every minute for "auto", otherwise the fixed setting */
 export function useSkyPhase(setting: SynthSettings['sky']): SkyPhase {
   const [now, setNow] = useState<SkyPhase>(() => skyPhase(new Date()));
 
   useEffect(() => {
     if (setting !== 'auto') return;
     setNow(skyPhase(new Date()));
-    // setState mit gleichem Wert rendert nicht neu, die Phase ändert sich also nur beim Wechsel
+    // setState with an equal value does not re-render; only a phase change does
     const timer = setInterval(() => setNow(skyPhase(new Date())), 60_000);
     return () => clearInterval(timer);
   }, [setting]);

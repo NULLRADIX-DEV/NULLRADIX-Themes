@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// useSound: spielt die Töne nur bei eingeschaltetem Schalter „Sounds“; Audio gemockt, nie echter Ton
+// useSound: plays sounds only with the "Sounds" switch on; Audio is mocked, never real sound
 import { cleanup, renderHook } from '@testing-library/react';
 import { ThemeHostProvider, type ThemeHost } from '@nullradix/theme-sdk';
 import type { ReactNode } from 'react';
@@ -44,7 +44,7 @@ function wrapper(values: Record<string, boolean | string>, loading = false) {
 }
 
 describe('useSound', () => {
-  it('sounds an: legt Audio mit der Proxy-URL an, spult zurück und spielt', () => {
+  it('sounds on: creates Audio with the proxy URL, rewinds and plays', () => {
     const { result } = renderHook(() => useSound(), { wrapper: wrapper({ sounds: true }) });
     result.current('click');
     expect(created).toHaveLength(1);
@@ -54,7 +54,7 @@ describe('useSound', () => {
     expect(created[0].play).toHaveBeenCalledTimes(1);
   });
 
-  it('legt je URL nur ein Audio an und benutzt es wieder', () => {
+  it('creates only one Audio per URL and reuses it', () => {
     const { result } = renderHook(() => useSound(), { wrapper: wrapper({ sounds: true }) });
     result.current('click');
     result.current('click');
@@ -62,13 +62,13 @@ describe('useSound', () => {
     expect(created[0].play).toHaveBeenCalledTimes(2);
   });
 
-  it('sounds aus oder Einstellungen laden noch → still', () => {
+  it('sounds off or settings still loading → silent', () => {
     renderHook(() => useSound(), { wrapper: wrapper({ sounds: false }) }).result.current('click');
     renderHook(() => useSound(), { wrapper: wrapper({ sounds: true }, true) }).result.current('click');
     expect(created).toHaveLength(0);
   });
 
-  it('fehlende URL oder abgelehntes play() → kein Fehler', async () => {
+  it('missing URL or rejected play() → no error', async () => {
     const { result } = renderHook(() => useSound(), { wrapper: wrapper({ sounds: true }) });
     expect(() => result.current('hotbar')).not.toThrow();
     expect(created).toHaveLength(0);

@@ -1,7 +1,6 @@
 import type { MermaidLook } from '@nullradix/theme-sdk';
 
-// Mermaid im Schema „Windows 95“: Knoten silbergrau mit grauem Rand und schwarzem Schlagschatten wie ein erhabener Knopf,
-// Gruppen weiß mit grauem Rand, Linien und Schrift schwarz in der Systemschrift. Farben aus den Variablen in theme.css.
+// Win95 Mermaid look: silver nodes with a drop shadow like raised buttons; colours from theme.css
 export function win95Mermaid(): MermaidLook {
   const css = getComputedStyle(document.documentElement);
   const v = (name: string) => css.getPropertyValue(name).trim();
@@ -9,7 +8,7 @@ export function win95Mermaid(): MermaidLook {
   return {
     theme: 'base',
     themeVariables: {
-      // Ohne Anführungszeichen: Mermaid misst die Beschriftungen mit dem Namen als SVG-Attribut, dort brechen Anführungszeichen ihn
+      // No quotes: Mermaid sets the font name in an SVG attribute to size labels; quotes break it
       fontFamily: v('--font-sans').replace(/['"]/g, ''), fontSize: '12px', background: field,
       primaryColor: face, primaryBorderColor: shadow, primaryTextColor: dark, mainBkg: face, nodeBorder: shadow,
       secondaryColor: face, secondaryBorderColor: shadow, tertiaryColor: field, tertiaryBorderColor: shadow,
@@ -17,7 +16,7 @@ export function win95Mermaid(): MermaidLook {
       clusterBkg: field, clusterBorder: shadow, noteBkgColor: tooltip, noteBorderColor: dark, noteTextColor: dark,
       actorBkg: face, actorBorder: shadow, actorTextColor: dark, signalColor: dark, signalTextColor: dark, labelBoxBkgColor: face,
     },
-    // Beschriftungen stecken in <p>; ohne eigene Größe greift die Absatzschrift des Dokuments und sprengt die gemessenen Kästen
+    // Labels sit in <p>; without a set size the page's paragraph font overflows the measured boxes
     themeCSS: `
       foreignObject p { margin: 0; font-size: 12px; line-height: 1.35; }
       .node rect, .node polygon, .node circle, .node ellipse, .node path, rect.actor, .note { filter: drop-shadow(1px 1px 0 ${dark}); }

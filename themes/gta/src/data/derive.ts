@@ -1,12 +1,11 @@
-// Spielwerte aus Board-Stand, Verbrauch und Navigation – reine Funktionen, aus denen die Rahmen nur noch lesen.
-// Das Geld ist Spielgeld: 40.000 je erledigtem Ticket, 2.500 je erledigtem Schritt offener Tickets.
+// Pure game values from board, usage and nav; 40,000 per done ticket, 2,500 per done step
 import type { NavItem, UsageState, UsageWindow } from '@nullradix/theme-sdk';
 import type { BoardView, Card, ColumnId } from './types.js';
 
 export const TICKET_REWARD = 40_000;
 export const STEP_REWARD = 2_500;
 
-/** Ticket als Punkt auf Minimap bzw. Radar */
+/** Ticket as a dot on the minimap or radar */
 export interface Blip {
   id: string;
   title: string;
@@ -23,21 +22,21 @@ export interface ColumnStat {
 }
 
 export interface GameState {
-  loaded: boolean; // gibt es einen Board-Stand?
-  total: number; // Tickets ohne not_needed
+  loaded: boolean; // is there board data?
+  total: number; // tickets without not_needed
   done: number;
   open: number;
   blocked: number;
-  boardProgress: number | null; // done / total, 0..1; null ohne Tickets
-  stepsDone: number; // über offene Tickets
+  boardProgress: number | null; // done / total, 0..1; null without tickets
+  stepsDone: number; // across open tickets
   stepsTotal: number;
-  money: number; // Spielgeld: done * TICKET_REWARD + Schritte offener Tickets * STEP_REWARD
-  quota5h: number | null; // Rest des 5-Stunden-Kontingents 0..1; null wenn nicht verfügbar
+  money: number; // game money: done * TICKET_REWARD + steps of open tickets * STEP_REWARD
+  quota5h: number | null; // remaining 5-hour quota 0..1; null when unavailable
   quota7d: number | null;
   tasks: number; // badge of the inbox when the host sets one, else 0
   questions: number; // open questions of the board (the host sets no badge)
-  columns: ColumnStat[]; // in Reihenfolge des Boards, ohne not_needed
-  blips: Blip[]; // offene Tickets
+  columns: ColumnStat[]; // in board order, without not_needed
+  blips: Blip[]; // open tickets
 }
 
 const RADIUS = 0.42;
@@ -46,7 +45,7 @@ const counted = (card: Card) => card.column !== 'not_needed';
 const isOpen = (card: Card) => counted(card) && card.column !== 'done';
 const sum = (cards: Card[], pick: (card: Card) => number) => cards.reduce((total, card) => total + pick(card), 0);
 
-// Rest eines Limit-Fensters als 0..1
+// Remaining share of a limit window as 0..1
 function quota(usage: UsageState, window: UsageWindow | null): number | null {
   if (!usage.available || !window || !Number.isFinite(window.percent)) return null;
   return Math.min(1, Math.max(0, 1 - window.percent / 100));
@@ -86,7 +85,7 @@ export function deriveGame(view: BoardView | null, usage: UsageState, nav: NavIt
   };
 }
 
-// FNV-1a über die UTF-16-Einheiten, danach durchgemischt (Murmur3-Finalizer), damit ähnliche IDs weit auseinander liegen
+// FNV-1a over UTF-16 units, then mixed with the Murmur3 finalizer to spread similar IDs apart
 function fnv1a(text: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
@@ -103,12 +102,12 @@ function mix(hash: number): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** Feste Position aus der Ticket-ID: x, y in 0..1, immer innerhalb eines Kreises mit Radius 0,42 um die Mitte (0,5/0,5) */
+/** Fixed position from the ticket ID: x, y in 0..1, inside a circle of radius 0.42 at 0.5, 0.5 */
 export function blipPosition(id: string): { x: number; y: number } {
   const a = mix(fnv1a(id));
   const b = mix(a ^ 0x9e3779b9);
   const angle = (a / 2 ** 32) * 2 * Math.PI;
-  // Wurzel: gleichmäßig über die Fläche statt gehäuft in der Mitte
+  // Square root: uniform over the area instead of clustered in the middle
   const r = RADIUS * Math.sqrt(b / 2 ** 32);
   return { x: 0.5 + r * Math.cos(angle), y: 0.5 + r * Math.sin(angle) };
 }

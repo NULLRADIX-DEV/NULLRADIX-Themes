@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Deck-Leiste: VU-Meter für die Claude-Nutzung und Schild „ON AIR“ für die Live-Verbindung
+// Deck bar: VU meter for Claude usage and the ON AIR sign for the live connection
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { ThemeHostProvider, type ThemeHost, type UsageState } from '@nullradix/theme-sdk';
@@ -13,13 +13,13 @@ const OFF: UsageState = { enabled: false, available: false, reason: null, fiveHo
 
 function fakeHost(usage: UsageState = OFF): ThemeHost {
   const parts = {
-    search: <button type="button">teil-suche</button>,
-    boardSwitcher: <span>teil-board</span>,
-    usage: <span>teil-verbrauch</span>,
+    search: <button type="button">part-search</button>,
+    boardSwitcher: <span>part-board</span>,
+    usage: <span>part-usage</span>,
     navItems: {},
-    outlet: <span>teil-seite</span>,
-    connection: <span>teil-banner</span>,
-    status: <span className="live">teil-status</span>,
+    outlet: <span>part-page</span>,
+    connection: <span>part-banner</span>,
+    status: <span className="live">part-status</span>,
   };
   return {
     nav: [],
@@ -56,20 +56,20 @@ describe('litSegments', () => {
     [80, 10],
     [100, 12],
     [140, 12],
-  ])('%i %% ergibt %i leuchtende Segmente', (percent, lit) => {
+  ])('%i %% gives %i lit segments', (percent, lit) => {
     expect(litSegments(percent)).toBe(lit);
   });
 });
 
-describe('VU-Meter', () => {
+describe('VU meter', () => {
   it.each([
     [0, 0],
     [45, 5],
     [80, 10],
     [100, 12],
-  ])('zeigt bei %i %% %i von 12 Segmenten leuchtend', (percent, lit) => {
+  ])('at %i %% shows %i of 12 segments lit', (percent, lit) => {
     renderWith(<VuMeter />, fakeHost(usage(percent)));
-    const meter = screen.getByRole('meter', { name: 'Claude-Nutzung 5 Stunden' });
+    const meter = screen.getByRole('meter', { name: 'Claude usage 5 hours' });
     expect(meter.getAttribute('aria-valuenow')).toBe(String(percent));
     expect(meter.querySelectorAll('i')).toHaveLength(12);
     expect(meter.querySelectorAll('i[data-on]')).toHaveLength(lit);
@@ -77,42 +77,42 @@ describe('VU-Meter', () => {
     expect(meter.querySelectorAll('i[data-zone="peak"]')).toHaveLength(2);
   });
 
-  it('nennt den Rücksetzzeitpunkt im title', () => {
+  it('names the reset time in the title', () => {
     renderWith(<VuMeter />, fakeHost(usage(45)));
-    const meter = screen.getByRole('meter', { name: 'Claude-Nutzung 5 Stunden' });
+    const meter = screen.getByRole('meter', { name: 'Claude usage 5 hours' });
     expect(meter.getAttribute('title')).toContain('15:30');
   });
 
-  it('zeigt das 7-Tage-Fenster als zweite Zeile', () => {
+  it('shows the 7-day window as a second row', () => {
     renderWith(<VuMeter />, fakeHost(usage(45)));
-    expect(screen.getByRole('meter', { name: 'Claude-Nutzung 7 Tage' }).getAttribute('aria-valuenow')).toBe('20');
+    expect(screen.getByRole('meter', { name: 'Claude usage 7 days' }).getAttribute('aria-valuenow')).toBe('20');
   });
 
-  it('rendert nichts bei abgeschalteter Nutzung', () => {
+  it('renders nothing when usage is disabled', () => {
     const { container } = renderWith(<VuMeter />, fakeHost({ ...usage(45), enabled: false }));
     expect(container.innerHTML).toBe('');
   });
 
-  it('zeigt bei fehlenden Werten kein Meter, nur den Grund', () => {
-    renderWith(<VuMeter />, fakeHost({ ...OFF, enabled: true, reason: 'kein Account' }));
+  it('shows no meter without values, only the reason', () => {
+    renderWith(<VuMeter />, fakeHost({ ...OFF, enabled: true, reason: 'no account' }));
     expect(screen.queryByRole('meter')).toBeNull();
-    expect(screen.getByTitle('kein Account').textContent).toBe('VU –');
+    expect(screen.getByTitle('no account').textContent).toBe('VU –');
   });
 });
 
-describe('Schild „ON AIR“', () => {
-  it('umschließt den Verbindungspunkt des Hosts und den Text', () => {
+describe('ON AIR sign', () => {
+  it('wraps the host connection dot and the text', () => {
     renderWith(<OnAir />);
     const sign = document.querySelector('.synth-onair') as HTMLElement;
-    expect(sign.querySelector('.live')?.textContent).toBe('teil-status');
+    expect(sign.querySelector('.live')?.textContent).toBe('part-status');
     expect(sign.querySelector('.synth-onair-text')?.textContent).toBe('ON AIR');
     expect(sign.querySelector('.synth-onair-text')?.getAttribute('aria-hidden')).toBe('true');
   });
 });
 
-describe('Deck-Leiste der Shell', () => {
-  it('enthält VU-Meter und Schild', () => {
-    renderWith(<SynthShell pid="p1" nav={null} content={<main>seite</main>} parts={fakeHost().parts} />, fakeHost(usage(45)));
+describe('Deck bar of the shell', () => {
+  it('contains the VU meter and the sign', () => {
+    renderWith(<SynthShell pid="p1" nav={null} content={<main>page</main>} parts={fakeHost().parts} />, fakeHost(usage(45)));
     const deck = document.querySelector('footer.synth-deck') as HTMLElement;
     expect(deck.querySelector('.synth-vu[role="meter"]')).toBeTruthy();
     expect(deck.querySelector('.synth-onair')).toBeTruthy();

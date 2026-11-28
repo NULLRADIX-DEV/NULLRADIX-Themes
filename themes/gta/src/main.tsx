@@ -4,9 +4,7 @@ import { GtaShell } from './GtaShell.js';
 import { gtaMermaid } from './mermaid.js';
 import { GtaIcon, GtaNavIcon, GtaProgress, GtaStartAnimation } from './slots.js';
 
-// Schema „GTA“: NULLRADIX als Teil des Spiels, wahlweise im Look von GTA V (Pausenmenü) oder San Andreas (Menüliste). Der
-// Rahmen ist eine eigene Shell, dazu Symbole, Fortschrittsbalken und Ladebildschirm im Stil; die Seiten des Kerns
-// gestaltet theme.css im selben Look, Mermaid-Diagramme folgen Stil und Akzentfarbe.
+// GTA theme: NULLRADIX as GTA V pause menu or San Andreas menu list; theme.css styles core pages
 const gtaTheme: ThemeDefinition = {
   id: 'gta',
   slots: {

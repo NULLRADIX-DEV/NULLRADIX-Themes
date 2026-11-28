@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Symbole im Stil San Andreas für die Slots NavIcon und Icon: flächige Zeichen in currentColor, für Screenreader ausgeblendet
+// San Andreas icons for the NavIcon and Icon slots: solid currentColor glyphs, aria-hidden
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import type { IconName, NavIconName } from '@nullradix/theme-sdk';
@@ -31,46 +31,46 @@ function expectGlyph(container: HTMLElement) {
 }
 
 describe('SaNavIcon', () => {
-  it.each(NAV)('liefert für „%s“ ein eigenes Zeichen', (name) => {
+  it.each(NAV)('renders its own glyph for "%s"', (name) => {
     const { container } = render(<SaNavIcon name={name} />);
     expectGlyph(container);
     expect(svgOf(container).getAttribute('data-icon')).toBe(name);
   });
 
-  it('jedes Navigationssymbol sieht anders aus – und anders als im Stil GTA V', () => {
+  it('every nav icon looks different, and different from the GTA V style', () => {
     const shapes = NAV.map((name) => markup(<SaNavIcon name={name} />));
     expect(new Set(shapes).size).toBe(NAV.length);
     const v = NAV.map((name) => markup(<VNavIcon name={name} />));
     for (const [i, shape] of shapes.entries()) expect(shape, NAV[i]).not.toBe(v[i]);
   });
 
-  it('unbekannte Namen ergeben ein neutrales Zeichen statt eines Fehlers', () => {
-    const { container } = render(<SaNavIcon name={'gibtsnicht' as NavIconName} />);
+  it('unknown names render a neutral glyph instead of an error', () => {
+    const { container } = render(<SaNavIcon name={'nonexistent' as NavIconName} />);
     expectGlyph(container);
     expect(svgOf(container).getAttribute('data-icon')).toBe('neutral');
   });
 });
 
 describe('SaIcon', () => {
-  it.each(ICONS)('liefert für „%s“ ein eigenes Zeichen', (name) => {
+  it.each(ICONS)('renders its own glyph for "%s"', (name) => {
     const { container } = render(<SaIcon name={name} />);
     expectGlyph(container);
     expect(svgOf(container).getAttribute('data-icon')).toBe(name);
   });
 
-  it('jedes Symbol sieht anders aus', () => {
+  it('every icon looks different', () => {
     expect(new Set(ICONS.map((name) => markup(<SaIcon name={name} />))).size).toBe(ICONS.length);
   });
 
-  it('der Leerzustand ist ein rundes Radar ohne Blips mit „Kein Signal“', () => {
+  it('the empty state is a round radar without blips saying "No signal"', () => {
     const { container } = render(<SaIcon name="empty" />);
     expect(svgOf(container).classList.contains('gta-sa-empty')).toBe(true);
     expect(svgOf(container).querySelector('circle')).not.toBeNull();
-    expect(svgOf(container).textContent).toContain('KEIN SIGNAL');
+    expect(svgOf(container).textContent).toContain('NO SIGNAL');
   });
 
-  it('unbekannte Namen ergeben ein neutrales Zeichen statt eines Fehlers', () => {
-    const { container } = render(<SaIcon name={'gibtsnicht' as IconName} />);
+  it('unknown names render a neutral glyph instead of an error', () => {
+    const { container } = render(<SaIcon name={'nonexistent' as IconName} />);
     expectGlyph(container);
     expect(svgOf(container).getAttribute('data-icon')).toBe('neutral');
   });

@@ -1,7 +1,4 @@
-// Eigene Einstellungen des GTA-Themes; manifest.json hält dasselbe Schema (Test vergleicht beides).
-// Die Shell spiegelt die Werte als data-gta-* auf <html>, damit theme.css auch Dialoge und Popovers außerhalb des Rahmens trifft.
-// Stil und Ladebildschirm-Schalter landen zusätzlich in localStorage: der Ladebildschirm läuft vor der Shell, und beim
-// Laden der Einstellungen soll kein falscher Rahmen aufblitzen.
+// GTA settings mirrored in manifest.json; style and boot also go to localStorage, boot runs first
 import { useEffect, useMemo } from 'react';
 import { useThemeSettings, type ThemeSettingsSchema } from '@nullradix/theme-sdk';
 
@@ -35,14 +32,14 @@ export const GTA_SETTINGS = {
 
 type Schema = typeof GTA_SETTINGS;
 
-/** Gültige Werte aller Einstellungen */
+/** Valid values of all settings */
 export type GtaSettings = {
   [K in keyof Schema]: Schema[K] extends { type: 'select'; options: readonly { value: infer V }[] } ? V : boolean;
 };
 
 type Style = GtaSettings['style'];
 
-// Nimmt gespeicherte Werte nur, wenn sie zum Schema passen; sonst gilt der Default
+// Takes stored values only when they fit the schema; otherwise the default applies
 export function resolveSettings(values: Record<string, unknown>): GtaSettings {
   const out: Record<string, boolean | string> = {};
   for (const [key, setting] of Object.entries(GTA_SETTINGS) as [string, Schema[keyof Schema]][]) {
@@ -53,7 +50,7 @@ export function resolveSettings(values: Record<string, unknown>): GtaSettings {
   return out as GtaSettings;
 }
 
-/** Einstellungen des Themes, immer vollständig (während des Ladens die Defaults) */
+/** Theme settings, always complete, defaults while loading */
 export function useGtaSettings(): GtaSettings & { loading: boolean } {
   const { values, loading } = useThemeSettings();
   return useMemo(() => ({ ...resolveSettings(values ?? {}), loading }), [values, loading]);
@@ -74,33 +71,33 @@ function write(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // privates Fenster oder gesperrter Speicher: dann eben ohne
+    // Private window or blocked storage: carry on without it
   }
 }
 
-/** Merkt sich den Stil für das nächste Laden */
+/** Remembers the style for the next load */
 export function rememberStyle(style: Style): void {
   write(STYLE_KEY, style);
 }
 
-/** Gemerkter Stil; ohne oder mit ungültigem Eintrag GTA V */
+/** Remembered style; GTA V when missing or invalid */
 export function rememberedStyle(): Style {
   return read(STYLE_KEY) === 'sa' ? 'sa' : 'v';
 }
 
-/** Merkt sich, ob der Ladebildschirm laufen soll */
+/** Remembers whether the loading screen should run */
 export function rememberBoot(on: boolean): void {
   write(BOOT_KEY, on ? 'on' : 'off');
 }
 
-/** Gemerkter Schalter des Ladebildschirms; ohne Eintrag an */
+/** Remembered loading screen switch; on when missing */
 export function rememberedBoot(): boolean {
   return read(BOOT_KEY) !== 'off';
 }
 
 const onOff = (value: boolean) => (value ? 'on' : 'off');
 
-/** Attribute für <html>, auf die theme.css reagiert; der Stil kommt aufgelöst herein (siehe useActiveStyle) */
+/** Attributes on <html> for theme.css; style arrives resolved, see useActiveStyle */
 export function rootAttributes(settings: GtaSettings, style: Style): Record<string, string> {
   return {
     'data-gta-style': style,
@@ -109,16 +106,15 @@ export function rootAttributes(settings: GtaSettings, style: Style): Record<stri
   };
 }
 
-// Solange die Einstellungen laden, gilt der gemerkte Stil, sonst die Einstellung
+// While settings load, the remembered style applies, then the setting
 const activeStyle = (settings: GtaSettings & { loading: boolean }): Style => (settings.loading ? rememberedStyle() : settings.style);
 
-/** Aufgelöster Stil für Komponenten: geladen die Einstellung, sonst der gemerkte */
+/** Resolved style for components: the setting once loaded, else the remembered one */
 export function useActiveStyle(): Style {
   return activeStyle(useGtaSettings());
 }
 
-/** Stil für Slots, die der Host auch ohne Theme-Host rendert (Seiten ohne Projekt): dort der gemerkte Stil.
- *  useThemeSettings liest nur den Context und wirft ohne Host danach; die Reihenfolge der Hooks bleibt gleich. */
+/** Style for slots rendered without a theme host, remembered there; useThemeSettings throws then */
 export function useSlotStyle(): Style {
   let state: ReturnType<typeof useThemeSettings>;
   try {
@@ -129,7 +125,7 @@ export function useSlotStyle(): Style {
   return state.loading ? rememberedStyle() : resolveSettings(state.values ?? {}).style;
 }
 
-/** Setzt die Attribute auf <html>, solange der Rahmen steht, und entfernt sie danach wieder */
+/** Sets the attributes on <html> while the frame is mounted and removes them afterwards */
 export function useRootAttributes(settings: GtaSettings & { loading: boolean }): void {
   const key = JSON.stringify(rootAttributes(settings, activeStyle(settings)));
   useEffect(() => {

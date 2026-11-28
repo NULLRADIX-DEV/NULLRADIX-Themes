@@ -1,4 +1,4 @@
-// Sound-Auflösung: Versions-JSON → Asset-Index → resources.download.minecraft.net, alles über den Asset-Proxy (fetch gemockt)
+// Sound lookup: version JSON → asset index → the Mojang resource host via proxy, fetch mocked
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { themeAssetUrl } from '@nullradix/theme-sdk';
@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 describe('resolveSoundUrls', () => {
-  it('liefert je vorhandenem Ton die Proxy-URL des Objekts, fehlende Einträge fehlen', async () => {
+  it('returns the object proxy URL per sound found, missing entries are left out', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       expect(String(input)).toBe(themeAssetUrl('minecraft', INDEX));
       return new Response(
@@ -35,8 +35,8 @@ describe('resolveSoundUrls', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('Index nicht ladbar oder fehlend → leeres Ergebnis ohne Fehler', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('nein', { status: 502 })));
+  it('index unreachable or missing → empty result without error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 502 })));
     expect(await resolveSoundUrls('minecraft', versionJson)).toEqual({});
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new Error('offline'))));
     expect(await resolveSoundUrls('minecraft', versionJson)).toEqual({});
@@ -44,8 +44,8 @@ describe('resolveSoundUrls', () => {
   });
 });
 
-describe('Einstellung „Sounds“', () => {
-  it('Manifest und ThemeDefinition deklarieren dasselbe Schema, Schalter standardmäßig an', () => {
+describe('"Sounds" setting', () => {
+  it('manifest and ThemeDefinition declare the same schema, switch on by default', () => {
     const manifest = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'manifest.json'), 'utf8')) as {
       settingsSchema: unknown;
       permissions: { network: string[] };

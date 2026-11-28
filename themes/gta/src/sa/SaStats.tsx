@@ -3,8 +3,7 @@ import { useGame, type Game } from '../data/GameContext.js';
 import { formatMoneySa, formatPercent, MONEY_UNKNOWN_SA, percentOf, UNKNOWN } from '../shared/format.js';
 import { useStatsDialog } from '../shared/useStatsDialog.js';
 
-// Lage der Reviere auf der Karte der Preview (x, y, Breite, Höhe), eins je Spalte des Boards; das Board hat höchstens
-// acht Spalten (ohne „Nicht nötig“ sieben), jede bekommt also ein eigenes Gebiet
+// Turf rects as x, y, w, h; a board has at most eight columns, each gets its own
 const TURFS: [number, number, number, number][] = [
   [22, 34, 44, 32],
   [76, 24, 50, 42],
@@ -27,7 +26,6 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-// Balken mit Kopfzeile: Name, kleine Erklärung, Zahl rechts
 function Stat({ name, hint, value, fill, color }: { name: string; hint: string; value: string; fill: number; color?: string }) {
   return (
     <div className="gta-sa-stat">
@@ -43,15 +41,15 @@ function Stat({ name, hint, value, fill, color }: { name: string; hint: string; 
 }
 
 function Statistics({ game }: { game: Game }) {
-  const free = (value: number | null) => (value === null ? '–' : `${formatPercent(value)} frei`);
+  const free = (value: number | null) => (value === null ? '–' : `${formatPercent(value)} free`);
   return (
-    <Panel title="Statistik">
-      <Stat name="Respekt" hint="Fortschritt des Boards" value={game.boardProgress === null ? '–' : formatPercent(game.boardProgress)} fill={game.boardProgress ?? 0} />
-      <Stat name="Gesundheit" hint="5-Stunden-Kontingent" value={free(game.quota5h)} fill={game.quota5h ?? 0} color="var(--gta-danger)" />
-      <Stat name="Panzerung" hint="7-Tage-Kontingent" value={free(game.quota7d)} fill={game.quota7d ?? 0} />
+    <Panel title="Statistics">
+      <Stat name="Respect" hint="Board progress" value={game.boardProgress === null ? '–' : formatPercent(game.boardProgress)} fill={game.boardProgress ?? 0} />
+      <Stat name="Health" hint="5-hour quota" value={free(game.quota5h)} fill={game.quota5h ?? 0} color="var(--gta-danger)" />
+      <Stat name="Armor" hint="7-day quota" value={free(game.quota7d)} fill={game.quota7d ?? 0} />
       <Stat
-        name="Schritte"
-        hint="offener Tickets"
+        name="Steps"
+        hint="of open tickets"
         value={game.loaded ? `${game.stepsDone}/${game.stepsTotal}` : UNKNOWN}
         fill={game.stepsTotal ? game.stepsDone / game.stepsTotal : 0}
         color="var(--gta-c-in_progress)"
@@ -60,11 +58,11 @@ function Statistics({ game }: { game: Game }) {
   );
 }
 
-// Revierkarte: Wasser, Land, Straßen und je Spalte ein Gebiet in der Spaltenfarbe; leere Gebiete gedimmt
+// Turf map: one area per column in its color; empty ones dimmed
 function Turfs({ game }: { game: Game }) {
   return (
-    <Panel title="Reviere">
-      <svg className="gta-sa-turf" viewBox="0 0 320 226" role="img" aria-label="Karte: je Spalte des Boards ein Revier in ihrer Farbe">
+    <Panel title="Turfs">
+      <svg className="gta-sa-turf" viewBox="0 0 320 226" role="img" aria-label="Map: one turf per board column in its color">
         <rect width="320" height="226" fill="#44719a" />
         <path d="M12 30Q64 6 152 16T304 32V192Q250 222 160 212T14 198Z" fill="#7b7e67" />
         <path d="M12 70H306M12 120H306M14 166H304M70 14V206M130 14V212M190 16V212M250 22V204" stroke="#292c2f" strokeWidth="5" />
@@ -102,20 +100,20 @@ function Turfs({ game }: { game: Game }) {
   );
 }
 
-// Ohne Board-Stand stehen Striche statt 0 – sonst sähe es aus wie ein leeres Board
+// Dashes instead of 0 until the board has loaded, otherwise it would look like an empty board
 function Numbers({ game }: { game: Game }) {
   const board = (value: ReactNode) => (game.loaded ? value : UNKNOWN);
   const rows: [string, ReactNode][] = [
-    ['Tickets gesamt', board(game.total)],
-    ['Abgeschlossen', board(game.done)],
-    ['Offen', board(game.open)],
-    ['Blockiert', board(game.blocked)],
-    ['Offene Fragen', game.questions],
-    ['Fahndungslevel', game.wanted],
-    ['Verdient insgesamt', game.loaded ? formatMoneySa(game.moneyShown) : MONEY_UNKNOWN_SA],
+    ['Total tickets', board(game.total)],
+    ['Done', board(game.done)],
+    ['Open', board(game.open)],
+    ['Blocked', board(game.blocked)],
+    ['Open questions', game.questions],
+    ['Wanted level', game.wanted],
+    ['Total earned', game.loaded ? formatMoneySa(game.moneyShown) : MONEY_UNKNOWN_SA],
   ];
   return (
-    <Panel title="Zahlen">
+    <Panel title="Numbers">
       {rows.map(([label, value]) => (
         <div key={label} className="gta-sa-st">
           <span>{label}</span>
@@ -126,9 +124,7 @@ function Numbers({ game }: { game: Game }) {
   );
 }
 
-// Stats-Menü im Aufbau der Dashboard-Seite der Preview: Statistik, Reviere und Zahlen nebeneinander. Fokus beim Öffnen
-// auf „Schließen“, Esc, Schließen oder ein Klick daneben schließen, danach Fokus zurück auf `returnFocus`. Der Rahmen
-// setzt den Dialog an die Stelle des Inhalts.
+// Focuses Close on open; Esc, Close or a backdrop click closes it and focus goes back
 export function SaStats({ returnFocus }: { returnFocus?: RefObject<HTMLElement | null> }) {
   const game = useGame();
   const { ref, onKeyDown, close } = useStatsDialog('.gta-sa-stats-close', returnFocus);
@@ -138,8 +134,8 @@ export function SaStats({ returnFocus }: { returnFocus?: RefObject<HTMLElement |
       <div ref={ref} className="gta-sa-stats" role="dialog" aria-modal="true" aria-label="Stats" data-gta-part="stats" onKeyDown={onKeyDown}>
         <div className="gta-sa-stats-head">
           <span className="gta-sa-stats-board">{game.boardName ?? ''}</span>
-          <button type="button" className="gta-sa-stats-close" aria-label="Stats schließen" onClick={close}>
-            Schließen <kbd>Esc</kbd>
+          <button type="button" className="gta-sa-stats-close" aria-label="Close stats" onClick={close}>
+            Close <kbd>Esc</kbd>
           </button>
         </div>
         <div className="gta-sa-stats-grid">

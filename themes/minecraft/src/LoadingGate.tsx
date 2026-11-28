@@ -1,11 +1,11 @@
-// Rahmen der Minecraft-Shell: Fortschritt bzw. Hinweis oben, die Seite darunter bleibt immer bedienbar
+// Minecraft shell frame: progress or notice on top, the page below always stays usable
 import type { CSSProperties, ReactNode } from 'react';
 import { BUTTON, BUTTON_HIGHLIGHTED, FONT_ATLAS, HOTBAR, HOTBAR_SELECTION, panorama, type MinecraftResources } from './resources.js';
 
 const OFFLINE_HINT =
-  'Keine Verbindung zu Mojang. Die Ressourcen werden beim ersten Start einmal geladen. Bitte Internetverbindung prüfen und erneut versuchen.';
+  'No connection to Mojang. The resources are downloaded once on first start. Please check your internet connection and try again.';
 
-// CSS-Variablen auf die Proxy-URLs; fehlt eine, greifen die Rückfall-Farben aus theme.css
+// CSS variables pointing at the proxy URLs; missing ones use the fallback colours in theme.css
 function cssVariables(urls: Record<string, string>): CSSProperties {
   const vars: Record<string, string> = {};
   const set = (name: string, entry: string) => {
@@ -27,16 +27,16 @@ export function LoadingGate({ resources, children }: { resources: MinecraftResou
       {phase !== 'ready' && phase !== 'error' && (
         <div data-testid="mc-loading" className="mc-status" role="status">
           <span>
-            Minecraft-Ressourcen werden geladen … {done}/{total}
+            Loading Minecraft resources… {done}/{total}
           </span>
           <progress value={done} max={total} />
         </div>
       )}
       {phase === 'error' && error && (
         <div data-testid="mc-error" className="mc-status mc-error" role="alert">
-          <span>{error.offline ? OFFLINE_HINT : `Minecraft-Ressourcen konnten nicht geladen werden. ${error.message}`}</span>
+          <span>{error.offline ? OFFLINE_HINT : `Minecraft resources could not be loaded. ${error.message}`}</span>
           <button type="button" onClick={retry}>
-            Erneut versuchen
+            Try again
           </button>
         </div>
       )}

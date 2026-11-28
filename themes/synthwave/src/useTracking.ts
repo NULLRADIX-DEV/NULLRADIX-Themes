@@ -4,8 +4,7 @@ export const TRACKING_MS = 160;
 
 const ATTRIBUTE = 'data-synth-tracking';
 
-// Kurze Bildstörung beim Wechsel des aktiven Bereichs: data-synth-tracking für TRACKING_MS auf <html>.
-// Nicht beim ersten Rendern, nicht ohne VHS und nicht bei reduzierter Bewegung.
+// Brief tracking glitch on section change; not on first render, without VHS or with reduced motion
 export function useTracking(active: string | undefined, enabled: boolean): void {
   const previous = useRef(active);
 

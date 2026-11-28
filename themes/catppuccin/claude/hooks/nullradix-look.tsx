@@ -44,7 +44,7 @@ export function registerLook(on: On, look: NullradixLook): void {
   })
 }
 
-/** Wert einer Auswahl-Einstellung; Unbekanntes wird zum Standard */
+/** Value of a choice setting; unknown values fall back to the default */
 export function choice<T extends string>(settings: NullradixSettings, key: string, allowed: readonly T[], fallback: T): T {
   const value = settings[key]
   return typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : fallback

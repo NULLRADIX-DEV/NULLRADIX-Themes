@@ -88,13 +88,14 @@ https://github.com/NULLRADIX-DEV/NULLRADIX-Themes/releases/download/catalog/inde
 
 Add that address as a source in the theme store to browse and install the themes.
 
-On every push to `main` that touches themes, the SDK, scripts or the lock files, `.github/workflows/catalog.yml` builds the harness CLI at a pinned commit, packs every theme with `npm run build` and runs `scripts/catalog-index.mjs`. The script checks every entry with the rules the harness applies to an index and fails the build on a bad one, so a broken index is never published. A second job with write access, which runs no repository code, then publishes to the release tagged `catalog`:
+On every push to `main` that touches themes, the SDK, scripts or the lock files, `.github/workflows/catalog.yml` builds the harness CLI at a pinned commit, packs every theme with `npm run build` and runs `scripts/catalog-index.mjs`. The script checks every entry with the rules the harness applies to an index and fails the build on a bad one, so a broken index is never published. A second job signs the result and holds the signing key but no token, and a third job with write access publishes it to the release tagged `catalog`. Neither runs repository code:
 
 - `<id>-<version>-<12 hex of the SHA-256>.nullradix`, the package of each theme
 - `<id>-<version>-<12 hex>-preview.<png|jpg|webp>`, the preview image, when the theme has a valid one (PNG, JPEG or WebP up to 2 MiB; anything else is dropped with a warning)
-- `index.json`, replaced last and only after the new packages were downloaded and checked
+- `<file>.minisig`, the signature of each package and preview, see Signing
+- `index.json` and `index.json.minisig`, replaced last and only after the new packages and their signatures were downloaded, checked and verified
 
-Asset names carry the content hash, so a published file is never overwritten and clients holding the previous index keep working. The assets of the previous index stay for one more generation, older ones are deleted. `ci.yml` runs the same build with a dry run of the index on every pull request.
+Asset names carry the content hash, so a published package or preview is never overwritten and clients holding the previous index keep working. The assets of the previous index stay for one more generation, older ones are deleted. A signature is replaced only when its bytes differ, for example after a key change. `ci.yml` runs the same build with a dry run of the index on every pull request.
 
 Run the index tests with `node --test 'scripts/*.test.mjs'`.
 
@@ -102,4 +103,14 @@ Version rule: the harness offers an update only when the `version` in `themes/<i
 
 ### Signing
 
-The packages are not signed yet (harness plan item T7). Signing needs a minisign key held by the repository owner. Once the owner provides it, a `<file>.minisig` goes next to `index.json` and every package on the release, and the public key is listed in this README. The harness then verifies the signatures per source.
+`index.json`, every package and every preview are signed with [minisign](https://jedisct1.github.io/minisign/). The signature of a file sits at its address plus `.minisig`: `index.json.minisig` for the index, and `<url>.minisig` for every package `downloadUrl` and every `preview`. The public key is:
+
+```
+RWRrFYIGNQ1Y+v/sUvwHsMKR6MxtVZiBDS8+66dCgs1tIQ5BeO7kd9t5
+```
+
+To check a download by hand, put the file and its `.minisig` side by side and run `minisign -Vm <file> -P RWRrFYIGNQ1Y+v/sUvwHsMKR6MxtVZiBDS8+66dCgs1tIQ5BeO7kd9t5`.
+
+The key is used only by the signing job on `main`.
+
+The harness does not verify signatures yet: checking them per source and the verified flag in the theme store are still to be built.

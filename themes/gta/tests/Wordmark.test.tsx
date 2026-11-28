@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Wortmarken: fertig umrissene Pfade als SVG in der Textfarbe; mit Bezeichnung ein Bild, sonst Schmuck
+// Wordmarks: outlined paths as SVG in the text color; an image with a label, decorative without
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { Wordmark } from '../src/shared/Wordmark.js';
@@ -9,8 +9,8 @@ afterEach(cleanup);
 
 const NAMES: WordmarkName[] = ['nullradix', 'missionPassed', 'missionPassedSa', 'respect', 'wasted', 'busted', 'alert'];
 
-describe('Wortmarken', () => {
-  it('kennt genau die Marken beider Previews, gleiche Einträge nur einmal', () => {
+describe('Wordmarks', () => {
+  it('knows exactly the marks of both previews, shared entries only once', () => {
     expect(Object.keys(WORDMARKS).sort()).toEqual([...NAMES].sort());
     expect(WORDMARKS.nullradix.box).toEqual([2, -80, 413, 80]);
     expect(WORDMARKS.missionPassed.box).toEqual([2, -80, 663, 100]);
@@ -18,7 +18,7 @@ describe('Wortmarken', () => {
     expect(WORDMARKS.nullradix.d.startsWith('M49.3 0L49.3 -55.8')).toBe(true);
   });
 
-  it.each(NAMES)('%s rendert den Pfad mit viewBox samt Rand', (name) => {
+  it.each(NAMES)('%s renders the path with a padded viewBox', (name) => {
     const { container } = render(<Wordmark name={name} />);
     const svg = container.querySelector('svg')!;
     const [x, y, w, h] = WORDMARKS[name].box;
@@ -29,7 +29,7 @@ describe('Wortmarken', () => {
     expect(svg.getAttribute('data-wordmark')).toBe(name);
   });
 
-  it('ohne Bezeichnung ist sie für Screenreader versteckt', () => {
+  it('is hidden from screen readers without a label', () => {
     const { container } = render(<Wordmark name="wasted" />);
     const svg = container.querySelector('svg')!;
     expect(svg.getAttribute('aria-hidden')).toBe('true');
@@ -37,7 +37,7 @@ describe('Wortmarken', () => {
     expect(svg.hasAttribute('aria-label')).toBe(false);
   });
 
-  it('mit Bezeichnung ist sie ein Bild mit Namen und behält eigene Klassen', () => {
+  it('with a label it is a named image and keeps its own classes', () => {
     render(<Wordmark name="nullradix" label="NULLRADIX" className="gta-logo" />);
     const svg = screen.getByRole('img', { name: 'NULLRADIX' });
     expect(svg.hasAttribute('aria-hidden')).toBe(false);

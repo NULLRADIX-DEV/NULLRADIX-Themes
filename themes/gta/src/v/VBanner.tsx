@@ -23,8 +23,8 @@ function PassedBand({ event }: { event: Passed }) {
       <Wordmark name="missionPassed" label="Mission Passed" className="gta-v-big" />
       <p className="gta-v-banner-title">{event.title}</p>
       <div className="gta-v-results">
-        <Result label="Auftrag" value={event.ticketId} />
-        <Result label="Belohnung" value={formatMoneyV(event.reward)} />
+        <Result label="Job" value={event.ticketId} />
+        <Result label="Reward" value={formatMoneyV(event.reward)} />
       </div>
       <div className="gta-v-medal" aria-hidden="true">
         GOLD
@@ -48,14 +48,12 @@ function WastedBand() {
   return (
     <>
       <Wordmark name="wasted" label="Wasted" className="gta-v-big" />
-      <p className="gta-v-banner-text">5-Stunden-Kontingent aufgebraucht</p>
+      <p className="gta-v-banner-text">5-hour quota used up</p>
     </>
   );
 }
 
-// Banner über dem Inhalt wie in GTA V: ein dunkles Band quer über die Mitte. Klick auf das Band oder Esc schließt es
-// (ein Esc, das schon ein Dialog des Kerns verarbeitet hat, nicht); außerhalb des Bands gehen Klicks durch
-// (pointer-events in theme.css). Die Hülle mit role="status" bleibt stehen, damit Screenreader jedes Banner ansagen.
+// GTA V band across the middle; click or unhandled Esc closes it; wrapper stays for screen readers
 export function VBanner() {
   const { banner, dismissBanner } = useGame();
   useBannerEscape(banner, dismissBanner);

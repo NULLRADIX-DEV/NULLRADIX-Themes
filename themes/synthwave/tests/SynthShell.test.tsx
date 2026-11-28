@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Rahmen „Kassettendeck“ mit einem Host aus erkennbaren Bausteinen
+// Cassette-deck shell with a host made of recognizable parts
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { ThemeHostProvider, type NavItem, type ThemeHost } from '@nullradix/theme-sdk';
@@ -11,22 +11,22 @@ afterEach(cleanup);
 
 const NAV: NavItem[] = [
   { id: 'board', label: 'Board', href: '/board', active: false },
-  { id: 'inbox', label: 'Meine Aufgaben', href: '/inbox', active: false, badge: 3 },
+  { id: 'inbox', label: 'My tasks', href: '/inbox', active: false, badge: 3 },
   { id: 'dashboard', label: 'Dashboard', href: '/dashboard', active: false },
   { id: 'sessions', label: 'Sessions', href: '/sessions', active: true },
-  { id: 'settings', label: 'Einstellungen', href: '/settings', active: false },
+  { id: 'settings', label: 'Settings', href: '/settings', active: false },
 ];
 
-// Host mit Navigation, Bausteinen und gespeicherten Einstellungen des Themes
+// Host with navigation, parts and stored theme settings
 function fakeHost(values: Record<string, boolean | string> = {}, search = false): ThemeHost {
   const parts = {
-    search: search ? <button type="button">teil-suche</button> : null,
-    boardSwitcher: <span>teil-board</span>,
-    usage: <span>teil-verbrauch</span>,
+    search: search ? <button type="button">part-search</button> : null,
+    boardSwitcher: <span>part-board</span>,
+    usage: <span>part-usage</span>,
     navItems: {},
-    outlet: <span>teil-seite</span>,
-    connection: <span>teil-banner</span>,
-    status: <span>teil-status</span>,
+    outlet: <span>part-page</span>,
+    connection: <span>part-banner</span>,
+    status: <span>part-status</span>,
   };
   return {
     nav: NAV,
@@ -45,14 +45,14 @@ function renderShell(values: Record<string, boolean | string> = {}, search = fal
   const host = fakeHost(values, search);
   const result = render(
     <ThemeHostProvider value={host}>
-      <SynthShell pid="p1" nav={null} content={<main>seiten-inhalt</main>} parts={host.parts} />
+      <SynthShell pid="p1" nav={null} content={<main>page-content</main>} parts={host.parts} />
     </ThemeHostProvider>,
   );
   return { host, ...result };
 }
 
-describe('Rahmen „Kassettendeck“', () => {
-  it('ist als Slot Shell angemeldet', () => {
+describe('Cassette deck shell', () => {
+  it('is registered as the Shell slot', () => {
     expect(theme.slots.Shell).toBe(SynthShell);
   });
 
@@ -62,19 +62,19 @@ describe('Rahmen „Kassettendeck“', () => {
     expect(display).toBeTruthy();
     expect(display.querySelector('.synth-logo')?.textContent).toBe('NULLRADIX');
     expect(display.querySelector('.synth-logo')?.getAttribute('aria-hidden')).toBe('true');
-    expect(within(display).getByText('teil-board')).toBeTruthy();
+    expect(within(display).getByText('part-board')).toBeTruthy();
     // the 2.0 host has no search part, so there is no search slot either
     expect(display.querySelector('.synth-search')).toBeNull();
   });
 
   it('shows the search when the host has a search part', () => {
     renderShell({}, true);
-    expect(within(document.querySelector('.synth-search') as HTMLElement).getByRole('button', { name: 'teil-suche' })).toBeTruthy();
+    expect(within(document.querySelector('.synth-search') as HTMLElement).getByRole('button', { name: 'part-search' })).toBeTruthy();
   });
 
-  it('listet die Navigation als nummerierte Titel in der Reihenfolge des Hosts', () => {
+  it('lists the navigation as numbered tracks in host order', () => {
     renderShell();
-    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
     expect(nav.querySelector('.synth-side')?.textContent).toBe('SIDE A');
     const links = within(nav).getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href'))).toEqual(NAV.map((item) => item.href));
@@ -83,9 +83,9 @@ describe('Rahmen „Kassettendeck“', () => {
     expect(within(links[1]!).getByText('3')).toBeTruthy();
   });
 
-  it('markiert den aktiven Titel mit aria-current und Equalizer, die anderen nicht', () => {
+  it('marks the active track with aria-current and equalizer, the others not', () => {
     renderShell();
-    const links = within(screen.getByRole('navigation', { name: 'Hauptnavigation' })).getAllByRole('link');
+    const links = within(screen.getByRole('navigation', { name: 'Main navigation' })).getAllByRole('link');
     const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
     expect(active.map((a) => a.getAttribute('href'))).toEqual(['/sessions']);
     expect(active[0]!.className).toContain('active');
@@ -94,15 +94,15 @@ describe('Rahmen „Kassettendeck“', () => {
     expect(links.filter((a) => a.querySelector('.synth-eq'))).toHaveLength(1);
   });
 
-  it('rendert den Inhalt im Hauptbereich und die Deck-Leiste mit dem aktiven Bereich', () => {
+  it('renders the content in the main area and the deck bar with the active section', () => {
     renderShell();
-    expect(document.querySelector('.synth-body')?.textContent).toContain('seiten-inhalt');
+    expect(document.querySelector('.synth-body')?.textContent).toContain('page-content');
     const deck = document.querySelector('footer.synth-deck') as HTMLElement;
     expect(deck.getAttribute('data-section')).toBe('sessions');
     expect(deck.querySelector('.synth-tape-label')?.textContent).toBe('Sessions');
   });
 
-  it('legt die Einstellungen als data-synth-* auf <html> und räumt sie beim Abbau weg', () => {
+  it('puts the settings as data-synth-* on <html> and removes them on unmount', () => {
     const { unmount } = renderShell({ palette: 'miami', glow: 'high', horizon: 'still', vhs: true });
     const root = document.documentElement;
     expect(root.getAttribute('data-synth-palette')).toBe('miami');
@@ -113,7 +113,7 @@ describe('Rahmen „Kassettendeck“', () => {
     for (const name of ['palette', 'glow', 'horizon', 'vhs']) expect(root.getAttribute(`data-synth-${name}`), name).toBeNull();
   });
 
-  it('merkt sich Startanimation und Farbschema nach dem Laden in localStorage', () => {
+  it('remembers start animation and palette in localStorage after loading', () => {
     renderShell({ boot: false, palette: 'nightcall' });
     expect(window.localStorage.getItem(BOOT_KEY)).toBe('off');
     expect(window.localStorage.getItem(PALETTE_KEY)).toBe('nightcall');

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Rahmen im Stil San Andreas: Szene, Menüspalte mit Radar, Kopf mit Titel und HUD, Inhalt, Untertitel und Zone
+// San Andreas frame: scene, menu with radar, header with title and HUD, content, subtitle, zone
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { SaShell } from '../src/sa/SaShell.js';
@@ -8,28 +8,28 @@ import { fakeGame, renderWithGame } from './helpers/fakes.js';
 afterEach(cleanup);
 
 const part = (name: string) => document.querySelector(`[data-gta-part="${name}"]`) as HTMLElement | null;
-const content = <main className="shell-main">seiten-inhalt</main>;
+const content = <main className="shell-main">page-content</main>;
 
 describe('SaShell', () => {
-  it('trägt die Prüfmarke shell und zeigt Wortmarke, HUD, Menü und Inhalt', () => {
+  it('carries the shell marker and shows wordmark, HUD, menu and content', () => {
     renderWithGame(<SaShell content={content} />);
     const shell = part('shell')!;
     expect(shell.classList.contains('gta-sa')).toBe(true);
     expect(within(shell).getByRole('img', { name: 'NULLRADIX' }).getAttribute('data-wordmark')).toBe('nullradix');
     expect(shell.querySelector('header')?.contains(part('hud'))).toBe(true);
-    expect(screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))).toEqual(['Hauptnavigation']);
+    expect(screen.getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))).toEqual(['Main navigation']);
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(shell.querySelector('.gta-sa-main')?.textContent).toBe('seiten-inhalt');
+    expect(shell.querySelector('.gta-sa-main')?.textContent).toBe('page-content');
   });
 
-  it('legt die Szene als Schmuck hinter alles', () => {
+  it('puts the decorative scene behind everything', () => {
     renderWithGame(<SaShell content={content} />);
     const scene = part('shell')!.querySelector('.gta-sa-scene') as HTMLElement;
     expect(scene.getAttribute('aria-hidden')).toBe('true');
     expect(scene.querySelector('svg')).not.toBeNull();
   });
 
-  it('das Radar sitzt am Fuß der Menüspalte und folgt dem Schalter Radar', () => {
+  it('the radar sits at the foot of the menu column and follows the radar setting', () => {
     const view = renderWithGame(<SaShell content={content} />);
     const side = part('shell')!.querySelector('.gta-sa-side') as HTMLElement;
     expect(side.contains(part('radar'))).toBe(true);
@@ -40,7 +40,7 @@ describe('SaShell', () => {
     expect(part('radar')).toBeNull();
   });
 
-  it('zeigt den Namen der Seite als Zone, eingeblendet nur nach einem Wechsel', () => {
+  it('shows the page name as a zone, flashed only after navigation', () => {
     const view = renderWithGame(<SaShell content={content} />);
     expect(part('zone')!.textContent).toBe('Board');
     expect(part('zone')!.hasAttribute('data-flash')).toBe(false);
@@ -49,36 +49,36 @@ describe('SaShell', () => {
     expect(part('zone')!.hasAttribute('data-flash')).toBe(true);
   });
 
-  it('der Stats-Eintrag öffnet das Stats-Menü', () => {
+  it('the Stats entry opens the stats menu', () => {
     const game = fakeGame();
     renderWithGame(<SaShell content={content} />, game);
     fireEvent.click(part('stats-button')!);
     expect(game.setStatsOpen).toHaveBeenCalledWith(true);
   });
 
-  it('Handy, Banner und Stats-Menü erscheinen nur, wenn das Spiel sie meldet', () => {
+  it('phone, banner and stats menu appear only when the game reports them', () => {
     const view = renderWithGame(<SaShell content={content} />);
     for (const name of ['phone', 'banner', 'stats', 'cheat']) expect(part(name), name).toBeNull();
     view.unmount();
     renderWithGame(
       <SaShell content={content} />,
-      fakeGame({ phone: { count: 1 }, banner: { kind: 'passed', ticketId: 'NOVA-0003', title: 'Kasse', reward: 40_000 }, statsOpen: true, cheat: 'money' }),
+      fakeGame({ phone: { count: 1 }, banner: { kind: 'passed', ticketId: 'NOVA-0003', title: 'Checkout', reward: 40_000 }, statsOpen: true, cheat: 'money' }),
     );
     for (const name of ['phone', 'banner', 'stats', 'cheat']) expect(part(name), name).not.toBeNull();
   });
 
-  it('das Handy liegt im Fuß des Rahmens, nicht über dem Inhalt', () => {
+  it('the phone sits in the frame footer, not over the content', () => {
     renderWithGame(<SaShell content={content} />, fakeGame({ phone: { count: 1 } }));
     const bottom = part('shell')!.querySelector('.gta-sa-bottom') as HTMLElement;
     expect(bottom.contains(part('phone'))).toBe(true);
     expect(part('shell')!.querySelector('.gta-sa-main')?.contains(part('phone'))).toBe(false);
   });
 
-  it('Busted und Wasted dunkeln den Rahmen ab, Mission Passed nicht; <html> bleibt unberührt', () => {
+  it('Busted and Wasted darken the frame, Mission Passed does not; <html> stays untouched', () => {
     const events = [
-      [{ kind: 'busted', ticketId: 'NOVA-0004', title: 'Zahlungsanbieter', reason: null }, true],
+      [{ kind: 'busted', ticketId: 'NOVA-0004', title: 'Payment provider', reason: null }, true],
       [{ kind: 'wasted' }, true],
-      [{ kind: 'passed', ticketId: 'NOVA-0003', title: 'Kasse', reward: 40_000 }, false],
+      [{ kind: 'passed', ticketId: 'NOVA-0003', title: 'Checkout', reward: 40_000 }, false],
     ] as const;
     for (const [banner, dead] of events) {
       const view = renderWithGame(<SaShell content={content} />, fakeGame({ banner }));
@@ -88,7 +88,7 @@ describe('SaShell', () => {
     expect(document.documentElement.getAttribute('style')).toBeNull();
   });
 
-  it('bei offenem Stats-Menü trägt der Rahmen data-stats', () => {
+  it('with the stats menu open the frame carries data-stats', () => {
     renderWithGame(<SaShell content={content} />, fakeGame({ statsOpen: true }));
     expect(part('shell')!.hasAttribute('data-stats')).toBe(true);
   });

@@ -4606,7 +4606,7 @@
 }
 
 :root[data-theme-mode='gta'][data-gta-style='sa'] .inbox-list::before {
-  content: 'Wartet auf dich' / '';
+  content: 'Waiting for you' / '';
   padding: 12px 2px 9px;
   color: #ffffff;
   font: 400 24px/1 var(--gta-font-script);

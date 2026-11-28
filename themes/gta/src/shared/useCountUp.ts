@@ -1,16 +1,12 @@
-// Zahl, die bei Änderung in kleinen Schritten zum neuen Wert läuft (Kontostand im HUD); bei reduzierter Bewegung springt sie.
+// Number counting up to its new value in small steps for the HUD balance; jumps if reduced motion
 import { useEffect, useRef, useState } from 'react';
 import { reducedMotion } from './motion.js';
 
-/** Dauer des Hochzählens (ms) */
+/** Count-up duration in ms */
 export const COUNT_MS = 1200;
 const STEP_MS = 40;
 
-/**
- * Angezeigter Wert und ob gerade gezählt wird. `live` = es gibt einen Board-Stand; gezählt wird nur zwischen zwei
- * geladenen Ständen. Der erste Stand springt, ebenso der nach einem Board-Wechsel (der Feed meldet dazwischen keinen
- * Stand) – sonst sähe das Geld des Boards aus wie gerade verdient.
- */
+/** Shown value and counting flag; counts only between two live states, a board switch jumps */
 export function useCountUp(target: number, live = true): { value: number; counting: boolean } {
   const [state, setState] = useState({ value: target, counting: false });
   const shown = useRef(target);
@@ -36,8 +32,7 @@ export function useCountUp(target: number, live = true): { value: number; counti
     return () => clearInterval(timer);
   }, [target, live]);
 
-  // Springt der Wert, steht er schon in diesem Render da (wasLive ändert erst der Effekt nach dem Zeichnen) – sonst
-  // zeigte ein Frame noch den alten Stand. Vor dem ersten Schritt schon als „zählt“ melden, damit die Farbe wechselt.
+  // Jumps show in this render, no stale frame; report counting before step one to change the color
   if (!live || !wasLive.current || state.value === target) return { value: target, counting: false };
   return { value: state.value, counting: true };
 }

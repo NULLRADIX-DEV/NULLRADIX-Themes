@@ -4,17 +4,17 @@ import { WIN95_NAV_ICONS, Win95Icon } from './Win95Icons.js';
 import { windowTitle } from './sectionTitles.js';
 import { useClock } from './useClock.js';
 
-/** Schlüssel im localStorage: Fenster maximiert (Standard) oder als Fenster auf dem Desktop */
+/** localStorage key: window maximized, the default, or floating on the desktop */
 export const WIN95_MAXIMIZED_KEY = 'harness-w95-maximized';
 
 const START_LINKS: Array<[NavIconName, string]> = [
   ['board', 'Board'],
   ['dashboard', 'Dashboard'],
   ['sessions', 'Sessions'],
-  ['settings', 'Einstellungen'],
+  ['settings', 'Settings'],
 ];
 
-// Maximiert-Merker lesen (ohne localStorage: maximiert)
+// Without localStorage the window stays maximized
 function readMaximized(): boolean {
   try {
     return window.localStorage.getItem(WIN95_MAXIMIZED_KEY) !== 'false';
@@ -23,7 +23,7 @@ function readMaximized(): boolean {
   }
 }
 
-// Windows-Flagge aus vier gewellten Feldern (Farben aus theme.css)
+// Windows flag of four wavy panes, colours from theme.css
 function WindowsFlag() {
   return (
     <svg className="w95-flag" viewBox="0 0 16 16" aria-hidden="true">
@@ -35,7 +35,7 @@ function WindowsFlag() {
   );
 }
 
-// Programmsymbol in der Titelleiste und auf dem Task-Knopf
+// App icon in the title bar and on the task button
 function AppIcon() {
   return (
     <svg className="w95-app-icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -46,7 +46,7 @@ function AppIcon() {
   );
 }
 
-// Startmenü über dem Start-Knopf: blaue Seitenleiste, Bereiche der Harness und „Suchen“. Pfeiltasten wandern, Esc schließt.
+// Start menu above the Start button: sections plus "Search…"; arrow keys move, Esc closes
 function StartMenu({ active, onClose }: { active?: NavIconName; onClose: (focusStart: boolean) => void }) {
   const menu = useRef<HTMLDivElement>(null);
   const openSearch = useOpenSearch();
@@ -98,7 +98,7 @@ function StartMenu({ active, onClose }: { active?: NavIconName; onClose: (focusS
               }}
             >
               <Win95Icon name={WIN95_NAV_ICONS.search} />
-              <span>Suchen …</span>
+              <span>Search…</span>
             </button>
           </>
         ) : null}
@@ -107,9 +107,7 @@ function StartMenu({ active, onClose }: { active?: NavIconName; onClose: (focusS
   );
 }
 
-// Rahmen im Schema „Windows 95“: Desktop mit Symbolen (Navigation), die Seite als Fenster mit Titelleiste (Minimieren,
-// Maximieren/Wiederherstellen, Schließen = minimieren), Adressleiste mit Board-Auswahl und Statusleiste mit der Claude-Nutzung;
-// unten die Taskleiste mit Start-Knopf, Task-Knopf des Fensters und Uhr.
+// Win95 shell: desktop icons as nav, page in a window, Close minimizes; taskbar with Start, clock
 export function Win95Frame({ nav, content }: ShellProps) {
   const active = useNav().find((item) => item.active)?.id;
   const title = windowTitle(active);
@@ -120,10 +118,10 @@ export function Win95Frame({ nav, content }: ShellProps) {
   const startArea = useRef<HTMLDivElement>(null);
   const now = useClock();
 
-  // Wechsel des Bereichs holt das Fenster zurück
+  // Switching sections brings the window back
   useEffect(() => setMinimized(false), [active]);
 
-  // Klick außerhalb schließt das Startmenü
+  // A click outside closes the Start menu
   useEffect(() => {
     if (!startOpen) return;
     const onDown = (event: PointerEvent) => {
@@ -138,7 +136,7 @@ export function Win95Frame({ nav, content }: ShellProps) {
       try {
         window.localStorage.setItem(WIN95_MAXIMIZED_KEY, String(!value));
       } catch {
-        // ohne localStorage gilt die Wahl nur bis zum Neuladen
+        // without localStorage the choice only lasts until reload
       }
       return !value;
     });
@@ -149,13 +147,13 @@ export function Win95Frame({ nav, content }: ShellProps) {
     if (focusStart) start.current?.focus();
   };
 
-  const time = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  const date = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <div className="w95-screen">
       <div className="w95-desktop">
-        <nav className="nav w95-icons" aria-label="Hauptnavigation">
+        <nav className="nav w95-icons" aria-label="Main navigation">
           {nav}
         </nav>
         <section
@@ -167,19 +165,19 @@ export function Win95Frame({ nav, content }: ShellProps) {
             <AppIcon />
             <span className="w95-title">NULLRADIX - {title}</span>
             <div className="w95-title-buttons">
-              <button type="button" className="w95-title-btn w95-min" aria-label="Minimieren" title="Minimieren" onClick={() => setMinimized(true)} />
+              <button type="button" className="w95-title-btn w95-min" aria-label="Minimize" title="Minimize" onClick={() => setMinimized(true)} />
               <button
                 type="button"
                 className={`w95-title-btn ${maximized ? 'w95-restore' : 'w95-max'}`}
-                aria-label={maximized ? 'Wiederherstellen' : 'Maximieren'}
-                title={maximized ? 'Wiederherstellen' : 'Maximieren'}
+                aria-label={maximized ? 'Restore' : 'Maximize'}
+                title={maximized ? 'Restore' : 'Maximize'}
                 onClick={toggleMaximized}
               />
-              <button type="button" className="w95-title-btn w95-close" aria-label="Schließen" title="Schließen" onClick={() => setMinimized(true)} />
+              <button type="button" className="w95-title-btn w95-close" aria-label="Close" title="Close" onClick={() => setMinimized(true)} />
             </div>
           </div>
           <div className="w95-addressbar">
-            <span className="w95-address-label">Adresse</span>
+            <span className="w95-address-label">Address</span>
             <BoardSwitcher />
           </div>
           {content}

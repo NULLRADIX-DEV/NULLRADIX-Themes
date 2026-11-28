@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Stats-Menü: Dialog im Aufbau der Dashboard-Seite der Preview mit Kategorien, Zeilen und 100-%-Checkliste aus echten Daten
+// Stats menu: dialog laid out like the preview dashboard with categories, rows and a 100% checklist
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -22,7 +22,7 @@ const rows = () =>
 const open = (over: Partial<Game> = {}) => renderWithGame(<VStats />, fakeGame({ statsOpen: true, ...over }));
 
 describe('VStats', () => {
-  it('ist ein modaler Dialog „Stats“ mit Prüfmarke und holt den Fokus hinein', () => {
+  it('is a modal "Stats" dialog with a test mark and pulls focus inside', () => {
     open();
     const stats = dialog();
     expect(stats.getAttribute('aria-modal')).toBe('true');
@@ -30,84 +30,84 @@ describe('VStats', () => {
     expect(stats.contains(document.activeElement)).toBe(true);
   });
 
-  it('„Allgemein“ zeigt die Kennzahlen des Boards', () => {
+  it('"General" shows the board figures', () => {
     open({ wanted: 1 });
     expect(rows()).toEqual({
-      'Tickets gesamt': '7',
-      Abgeschlossen: '2',
-      Offen: '5',
-      Blockiert: '1',
-      'Fortschritt des Boards': '29 %',
-      'Schritte erledigt': '3 / 12',
-      'Offene Fragen': '1',
-      Fahndungslevel: '★Stufe 1 von 5 (1 blockiert)',
-      'Verdient insgesamt': '$87.500',
+      'Total tickets': '7',
+      Done: '2',
+      Open: '5',
+      Blocked: '1',
+      'Board progress': '29 %',
+      'Steps done': '3 / 12',
+      'Open questions': '1',
+      'Wanted level': '★Level 1 of 5 (1 blocked)',
+      'Total earned': '$87,500',
     });
   });
 
-  it('„Spalten“ zeigt je Spalte Anzahl und Balken in der Spaltenfarbe', () => {
+  it('"Columns" shows count and a bar in the column colour per column', () => {
     open();
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Spalten' }));
-    expect(within(dialog()).getByRole('button', { name: 'Spalten' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Columns' }));
+    expect(within(dialog()).getByRole('button', { name: 'Columns' }).getAttribute('aria-pressed')).toBe('true');
     expect(rows()).toEqual({ Backlog: '1', Waiting: '1', 'In planning': '0', Planned: '1', 'In progress': '1', Blocked: '1', Done: '2' });
     const bar = dialog().querySelector('.gta-v-stats-rows .gta-v-row .gta-v-statbar') as HTMLElement;
     expect(bar.style.getPropertyValue('--v-c')).toBe('var(--gta-c-backlog)');
   });
 
-  it('„Claude-Verbrauch“ zeigt den Rest beider Fenster; ohne Werte einen Hinweis', () => {
+  it('"Claude usage" shows what is left of both windows; a hint without values', () => {
     open({ quota5h: 0.58, quota7d: 0.82 });
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Claude-Verbrauch' }));
-    expect(rows()).toEqual({ 'Rest 5 Stunden': '58 %', 'Rest 7 Tage': '82 %' });
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Claude usage' }));
+    expect(rows()).toEqual({ '5 hours left': '58 %', '7 days left': '82 %' });
     cleanup();
     open({ quota5h: null, quota7d: null });
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Claude-Verbrauch' }));
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Claude usage' }));
     expect(rows()).toEqual({});
-    expect(dialog().textContent).toContain('Claude-Verbrauch ist gerade nicht verfügbar');
+    expect(dialog().textContent).toContain('Claude usage is not available right now');
   });
 
-  it('ohne Board-Stand Striche statt 0, Bekanntes bleibt', () => {
+  it('until loaded dashes instead of 0, known values stay', () => {
     open({ loaded: false, total: 0, done: 0, open: 0, blocked: 0, boardProgress: null, stepsDone: 0, stepsTotal: 0, wanted: 0, moneyShown: 0, blips: [] });
     expect(rows()).toEqual({
-      'Tickets gesamt': '–',
-      Abgeschlossen: '–',
-      Offen: '–',
-      Blockiert: '–',
-      'Fortschritt des Boards': '–',
-      'Schritte erledigt': '–',
-      'Offene Fragen': '1',
-      Fahndungslevel: '–Stufe 0 von 5',
-      'Verdient insgesamt': '$–',
+      'Total tickets': '–',
+      Done: '–',
+      Open: '–',
+      Blocked: '–',
+      'Board progress': '–',
+      'Steps done': '–',
+      'Open questions': '1',
+      'Wanted level': '–Level 0 of 5',
+      'Total earned': '$–',
     });
-    expect(dialog().querySelector('.gta-v-pct')?.textContent).toBe('–kein Board-Stand');
+    expect(dialog().querySelector('.gta-v-pct')?.textContent).toBe('–board not loaded');
   });
 
-  it('rechts die 100-%-Checkliste mit Prozent, Anzahl und den nächsten drei Tickets', () => {
+  it('on the right the 100% checklist with percentage, count and the next three tickets', () => {
     open();
     const list = dialog().querySelector('.gta-v-checklist') as HTMLElement;
-    expect(list.querySelector('.gta-v-pct')?.textContent).toBe('29 %2 von 7 Tickets');
+    expect(list.querySelector('.gta-v-pct')?.textContent).toBe('29 %2 of 7 tickets');
     const next = [...list.querySelectorAll('li')].map((li) => li.textContent);
-    expect(next).toEqual(['NOVA-0004 Zahlungsanbieter', 'NOVA-0003 Kasse', 'NOVA-0005 Gutscheine']);
+    expect(next).toEqual(['NOVA-0004 Payment provider', 'NOVA-0003 Checkout', 'NOVA-0005 Coupons']);
   });
 
-  it('Esc, der Schließen-Knopf und ein Klick daneben schließen das Menü', () => {
+  it('Esc, the Close button and a click outside close the menu', () => {
     const game = fakeGame({ statsOpen: true });
     renderWithGame(<VStats />, game);
     fireEvent.keyDown(dialog(), { key: 'Escape' });
     expect(game.setStatsOpen).toHaveBeenLastCalledWith(false);
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Stats schließen' }));
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Close stats' }));
     expect(game.setStatsOpen).toHaveBeenCalledTimes(2);
     fireEvent.click(document.querySelector('.gta-v-stats-backdrop')!);
     expect(game.setStatsOpen).toHaveBeenCalledTimes(3);
   });
 
-  it('die Sterne sind für Screenreader die Stufe', () => {
+  it('for screen readers the stars are the level', () => {
     open({ wanted: 2 });
-    const value = [...dialog().querySelectorAll('.gta-v-row')].find((row) => row.textContent?.startsWith('Fahndungslevel'))!;
+    const value = [...dialog().querySelectorAll('.gta-v-row')].find((row) => row.textContent?.startsWith('Wanted level'))!;
     expect(value.querySelector('[aria-hidden="true"]')?.textContent).toBe('★★');
-    expect(value.querySelector('.gta-sr')?.textContent).toBe('Stufe 2 von 5');
+    expect(value.querySelector('.gta-sr')?.textContent).toBe('Level 2 of 5');
   });
 
-  it('ein Seitenwechsel (etwa mit Q oder E) schließt das Menü', () => {
+  it('a page change (for example with Q or E) closes the menu', () => {
     const game = fakeGame({ statsOpen: true });
     const host = fakeHost();
     const wrap = (g: Game): ReactElement => (
@@ -125,7 +125,7 @@ describe('VStats', () => {
     expect(game.setStatsOpen).toHaveBeenCalledWith(false);
   });
 
-  it('Tab bleibt im Dialog: vom letzten zum ersten Element und zurück', () => {
+  it('Tab stays inside the dialog: from the last to the first element and back', () => {
     open();
     const focusable = [...dialog().querySelectorAll<HTMLElement>('button')];
     focusable.at(-1)!.focus();
@@ -135,7 +135,7 @@ describe('VStats', () => {
     expect(document.activeElement).toBe(focusable.at(-1));
   });
 
-  it('im Rahmen: öffnet über den Stats-Knopf und gibt den Fokus danach dorthin zurück', () => {
+  it('in the frame: opens from the Stats button and returns focus there afterwards', () => {
     const host = fakeHost();
     const wrap = (game: Game): ReactElement => (
       <ThemeHostProvider value={host}>

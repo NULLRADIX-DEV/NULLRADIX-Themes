@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, useNav } from '@nullradix/theme-sdk';
 
-// Reiterzeile des Pausenmenüs: ein Reiter je Eintrag der Navigation, Zähler als rotes Kästchen. Bei wenig Platz scrollt
-// die Zeile waagerecht; der aktive Reiter wird dann in den sichtbaren Bereich geholt.
+// Pause-menu tab row with red badges; scrolls sideways when narrow, keeping the active tab in view
 export function VTabs() {
   const items = useNav();
   const ref = useRef<HTMLElement>(null);
@@ -14,7 +13,7 @@ export function VTabs() {
   }, [active]);
 
   return (
-    <nav ref={ref} className="gta-v-tabs" aria-label="Hauptnavigation">
+    <nav ref={ref} className="gta-v-tabs" aria-label="Main navigation">
       {items.map((entry) => (
         <NavLink key={entry.id} id={entry.id} className="gta-v-tab">
           {(item) => (

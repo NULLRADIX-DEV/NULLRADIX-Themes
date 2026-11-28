@@ -1,5 +1,4 @@
-// Ereignisse für Banner: Ticket erledigt (Mission Passed), Ticket blockiert (Busted), Kontingent leer (Wasted).
-// Reine Funktionen über zwei aufeinanderfolgende Stände.
+// Banner events from two states: done is Mission Passed, blocked is Busted, quota empty is Wasted
 import { TICKET_REWARD } from './derive.js';
 import type { BoardView, ColumnId } from './types.js';
 
@@ -12,8 +11,7 @@ function columnsById(view: BoardView): Map<string, ColumnId> {
   return new Map(view.columns.flatMap((column) => column.tickets.map((card) => [card.id, card.column] as const)));
 }
 
-/** Vergleich zweier Board-Stände. Ohne Vorgänger oder bei anderem Board: nichts. Nur Tickets, die es vorher schon gab:
-    Spalte wird done → passed (reward = TICKET_REWARD); Spalte wird blocked → busted mit Blockiert-Grund. */
+/** Compares two states of one board: tickets moving to done give passed, to blocked give busted */
 export function boardEvents(prev: BoardView | null, next: BoardView): GameEvent[] {
   if (!prev || prev.boardId !== next.boardId) return [];
   const before = columnsById(prev);
@@ -27,7 +25,7 @@ export function boardEvents(prev: BoardView | null, next: BoardView): GameEvent[
   return events;
 }
 
-/** 5-Stunden-Kontingent erreicht 100 %: vorher bekannt und unter 100, jetzt ab 100 → wasted; sonst null */
+/** 5-hour quota reaches 100 %: known and below 100 before, now at least 100 → wasted; else null */
 export function quotaEvent(prevPercent: number | null, nextPercent: number | null): GameEvent | null {
   return prevPercent !== null && nextPercent !== null && prevPercent < 100 && nextPercent >= 100 ? { kind: 'wasted' } : null;
 }

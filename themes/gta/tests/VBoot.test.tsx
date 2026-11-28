@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Ladebildschirm im Stil GTA V: zwei Bildflächen, Wortmarke, Tipp, Lade-Kreis; endet nach Zeit, Klick oder Taste
+// GTA V loading screen: two panels, wordmark, tip, spinner; ends after a timeout, click or key
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { BOOT_KEY } from '../src/settings.js';
@@ -29,29 +29,29 @@ afterEach(() => {
 const boot = () => document.querySelector('[data-gta-part="boot"]') as HTMLElement | null;
 
 describe('VBoot', () => {
-  it('zeigt zwei Bildflächen mit Szene, die Wortmarke, einen Tipp und „Lade Board“', () => {
+  it('shows two scene panels, the wordmark, a tip and "Loading Board"', () => {
     render(<VBoot onDone={vi.fn()} />);
     const screen = boot()!;
     expect(screen.classList.contains('gta-boot')).toBe(true);
     expect(screen.querySelectorAll('.gta-v-boot-panel svg')).toHaveLength(2);
     expect(screen.querySelector('[data-wordmark="nullradix"]')).not.toBeNull();
-    expect(screen.querySelector('.gta-v-boot-spin')?.textContent).toBe('Lade Board');
+    expect(screen.querySelector('.gta-v-boot-spin')?.textContent).toBe('Loading Board');
     expect(TIPS).toContain(screen.querySelector('.gta-v-boot-tip p')?.textContent);
   });
 
-  it('hat mindestens sechs deutsche Tipps zum Board', () => {
+  it('has at least six distinct board tips', () => {
     expect(TIPS.length).toBeGreaterThanOrEqual(6);
     expect(new Set(TIPS).size).toBe(TIPS.length);
-    expect(TIPS).toContain('Jedes blockierte Ticket bringt dir einen Fahndungsstern ein.');
+    expect(TIPS).toContain('Every blocked ticket earns you a wanted star.');
   });
 
-  it('nimmt den Tipp zufällig', () => {
+  it('picks the tip at random', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
     render(<VBoot onDone={vi.fn()} />);
     expect(boot()!.querySelector('.gta-v-boot-tip p')?.textContent).toBe(TIPS.at(-1));
   });
 
-  it('endet nach BOOT_MS genau einmal', () => {
+  it('ends exactly once after BOOT_MS', () => {
     const onDone = vi.fn();
     render(<VBoot onDone={onDone} />);
     act(() => vi.advanceTimersByTime(BOOT_MS - 1));
@@ -62,7 +62,7 @@ describe('VBoot', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('endet sofort bei Klick oder Taste', () => {
+  it('ends at once on a click or key press', () => {
     const onDone = vi.fn();
     render(<VBoot onDone={onDone} />);
     fireEvent.pointerDown(window);
@@ -76,7 +76,7 @@ describe('VBoot', () => {
     expect(onKey).toHaveBeenCalledTimes(1);
   });
 
-  it('ist der Schalter Ladebildschirm aus, endet er sofort und zeigt nichts', () => {
+  it('with the loading screen switch off it ends at once and shows nothing', () => {
     window.localStorage.setItem(BOOT_KEY, 'off');
     const onDone = vi.fn();
     const { container } = render(<VBoot onDone={onDone} />);
@@ -84,7 +84,7 @@ describe('VBoot', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('bei reduzierter Bewegung endet er sofort und zeigt nichts', () => {
+  it('with reduced motion it ends at once and shows nothing', () => {
     mockMotion(true);
     const onDone = vi.fn();
     const { container } = render(<VBoot onDone={onDone} />);
@@ -92,7 +92,7 @@ describe('VBoot', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('räumt Timer und Listener beim Abbauen weg', () => {
+  it('clears timers and listeners on unmount', () => {
     const onDone = vi.fn();
     const { unmount } = render(<VBoot onDone={onDone} />);
     unmount();

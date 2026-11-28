@@ -1,12 +1,9 @@
-// GTA für Claude: Flächen und Text aus den Tokens des gewählten Stils in theme.css („GTA V“ bzw. „San Andreas“),
-// die color-mix-Stufen des gemeinsamen Abschnitts als feste Werte ausgerechnet. `accent` wählt die Rolle accent wie
-// data-gta-accent. Pro ist das Violett der Statusspalten (V: --gta-c-in_planning, SA: --gta-c-planned) statt --primary:
-// --primary ist hier das Weiß des Textes, und ein farbloser Seed macht Literale im Code und die Pro-Marke grau.
+// GTA for Claude: tokens of the chosen style from theme.css, color-mix steps precomputed.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 import { choice } from './nullradix-look'
 import { sceneFor, type Style } from './scene'
 
-/** Einstellungen, die dieses Claude-Theme liest */
+/** Settings this Claude theme reads */
 export const CLAUDE_SETTINGS = ['style', 'accent'] as const
 
 type Accent = 'blau' | 'gruen' | 'orange'
@@ -32,8 +29,7 @@ type StyleColors = {
 }
 
 const STYLES: Record<Style, StyleColors> = {
-  // --gta-bg #07050c, --gta-text #fff; Flächen = Text zu 4 %, 7 % und 14 % in den Grund gemischt,
-  // text-secondary 85 %, text-muted das Weiß zu 62 % Deckkraft auf dem Grund
+  // Base --gta-bg #07050c, --gta-text #fff; surfaces and text steps are mixed from these
   v: {
     label: 'GTA V',
     anchors: {
@@ -51,7 +47,7 @@ const STYLES: Record<Style, StyleColors> = {
     pro: '#a47ee8',
     accents: { blau: '#65b4d4', gruen: '#abedab', orange: '#ffa357' },
   },
-  // --gta-bg #000, --gta-text #e1e1e1, --gta-text-dim #9fb0c2; Mischungen wie bei GTA V
+  // --gta-bg #000, --gta-text #e1e1e1, --gta-text-dim #9fb0c2; mixes like GTA V
   sa: {
     label: 'GTA San Andreas',
     anchors: {

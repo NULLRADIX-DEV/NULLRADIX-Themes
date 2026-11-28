@@ -1,4 +1,4 @@
-// Claude-Theme „Signal“: setzt den Look aus look.ts mit den Einstellungen, die NULLRADIX schreibt.
+// Claude theme Signal: applies look.ts with the settings NULLRADIX writes.
 import type { Register } from 'claude-code'
 
 import { lookFor } from './look'

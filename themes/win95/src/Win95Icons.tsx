@@ -1,7 +1,6 @@
 import type { IconName, NavIconName } from '@nullradix/theme-sdk';
 
-// Pixel-Symbole im Stil von Windows 95: 16×16 Raster, je Zeichen ein Pixel aus den 16 Systemfarben (Füllung in theme.css).
-// k schwarz, w weiß, s silber, g grau, y gelb, o oliv, b blau, n marine, r rot, m kastanie, t petrol, c türkis, G grün, p violett
+// 16×16 Win95 pixel icons, one char per pixel; letters map to system colours in theme.css
 export const WIN95_ICONS = {
   folder: [
     '................',
@@ -149,7 +148,7 @@ export const WIN95_ICONS = {
     '............kmm.',
     '.............kk.',
   ],
-  // Docs-Explorer: offener Ordner, Plan (Block mit abgehakten Zeilen), Glossar (Buch), ADR (Urkunde mit Siegel)
+  // Docs explorer: open folder, plan as checked notepad, glossary as book, ADR as certificate
   folderOpen: [
     '................',
     '..kkkkk.........',
@@ -214,7 +213,7 @@ export const WIN95_ICONS = {
     '..kwwwwwwwmwmk..',
     '..kkkkkkkkkkkk..',
   ],
-  // Bleistift schräg: Radiergummi rot, Zwinge silber, Schaft gelb/oliv, Holz und Mine unten links
+  // Diagonal pencil, eraser top right, tip bottom left
   pencil: [
     '................',
     '...........kkkk.',
@@ -231,7 +230,7 @@ export const WIN95_ICONS = {
     'kkk.............',
     'k...............',
   ],
-  // Sprechblase mit Textzeilen (Kommentar)
+  // Speech bubble with text lines, comment
   comment: [
     '................',
     '.kkkkkkkkkkkkkk.',
@@ -247,7 +246,7 @@ export const WIN95_ICONS = {
     '....kk..........',
     '....k...........',
   ],
-  // Info wie im Hinweisfenster: weißer Kreis mit blauem i
+  // Info like in a message box: white circle with a blue i
   info: [
     '.....kkkkkk.....',
     '...kkwwwwwwkk...',
@@ -269,7 +268,6 @@ export const WIN95_ICONS = {
 
 export type Win95IconName = keyof typeof WIN95_ICONS;
 
-// Pixel-Symbol je Navigationssymbol
 export const WIN95_NAV_ICONS: Record<NavIconName, Win95IconName> = {
   board: 'folder',
   dashboard: 'chart',
@@ -282,7 +280,7 @@ export const WIN95_NAV_ICONS: Record<NavIconName, Win95IconName> = {
   settings: 'computer',
 };
 
-// Pixel-Symbol je weiterem Symbol im Kern (Slot „Icon“): Docs wie im Explorer, Leerzustand als Hinweis, Bleistift und Sprechblase an der Textauswahl
+// Pixel icon for each core icon of the Icon slot: docs, empty state, text-selection actions
 export const WIN95_CORE_ICONS: Record<IconName, Win95IconName> = {
   doc: 'document',
   plan: 'notepad',
@@ -296,7 +294,7 @@ export const WIN95_CORE_ICONS: Record<IconName, Win95IconName> = {
   comment: 'comment',
 };
 
-// Waagrechte Läufe gleicher Farbe einer Zeile als Rechtecke (weniger Elemente als ein Rechteck je Pixel)
+// Horizontal same-colour runs as rects: fewer elements than one rect per pixel
 function runs(rows: string[]): Array<{ x: number; y: number; w: number; c: string }> {
   const out: Array<{ x: number; y: number; w: number; c: string }> = [];
   rows.forEach((row, y) => {
@@ -312,7 +310,7 @@ function runs(rows: string[]): Array<{ x: number; y: number; w: number; c: strin
   return out;
 }
 
-// Pixel-Symbol; Größe aus dem CSS (16 px, auf dem Desktop und im Startmenü 32 px)
+// Size comes from CSS: 16 px, 32 px on the desktop and in the Start menu
 export function Win95Icon({ name }: { name: Win95IconName }) {
   return (
     <svg className="nav-icon w95-pixel-icon" width="16" height="16" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">

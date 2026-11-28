@@ -19,21 +19,21 @@ function openApp(path: string, themeSettings: Record<string, boolean | string> =
   return renderShell(theme, { path, themeSettings, search });
 }
 
-const prompt = () => screen.findByRole('textbox', { name: 'Befehl (help zeigt alle Befehle)' });
+const prompt = () => screen.findByRole('textbox', { name: 'Command (help lists all commands)' });
 
-// Tippt einen Befehl in die Prompt-Zeile und schickt ihn ab
+// Types a command into the prompt line and submits it
 async function type(command: string) {
   await userEvent.click(await prompt());
   await userEvent.keyboard(`${command}{Enter}`);
 }
 
-describe('Rahmen „Terminal“', () => {
-  it('zeigt Prompt mit Board und Pfad, die Navigation als Liste und die Statuszeile', async () => {
+describe('Terminal frame', () => {
+  it('shows the prompt with board and path, the nav as a list and the status line', async () => {
     openApp('/sessions');
     await prompt();
     await waitFor(() => expect(screen.getByText('nullradix@sprint')).toBeTruthy());
     expect(screen.getByText('~/sessions')).toBeTruthy();
-    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
     expect(within(nav).getByRole('link', { name: 'Board' }).getAttribute('href')).toBe('/board');
     expect(nav.textContent).toContain('$ ls --icons ~/');
     expect(screen.getByText('SESSIONS')).toBeTruthy();
@@ -55,28 +55,28 @@ describe('Rahmen „Terminal“', () => {
     expect(view.navigate).toHaveBeenLastCalledWith('/board?ticket=ARC-0042');
   });
 
-  it('meldet unbekannte Befehle in der Ausgabe; Esc schließt sie', async () => {
+  it('reports unknown commands in the output; Esc closes it', async () => {
     openApp('/sessions');
     await type('make me a sandwich');
-    const log = await screen.findByRole('log', { name: 'Ausgabe' });
+    const log = await screen.findByRole('log', { name: 'Output' });
     expect(log.textContent).toContain('command not found: make');
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('log')).toBeNull();
   });
 
-  it('ergänzt mit Tab und holt mit ↑ den letzten Befehl zurück', async () => {
+  it('completes with Tab and recalls the last command with ↑', async () => {
     openApp('/sessions');
     const input = (await prompt()) as HTMLInputElement;
     await userEvent.click(input);
     await userEvent.keyboard('he{Tab}');
     expect(input.value).toBe('help ');
     await userEvent.keyboard('{Enter}');
-    expect((await screen.findByRole('log')).textContent).toContain('Bereich wechseln');
+    expect((await screen.findByRole('log')).textContent).toContain('change section');
     await userEvent.keyboard('{ArrowUp}');
     expect(input.value).toBe('help');
   });
 
-  it('springt mit „/“ in die Prompt-Zeile', async () => {
+  it('jumps into the prompt line with "/"', async () => {
     openApp('/sessions');
     const input = await prompt();
     (document.activeElement as HTMLElement | null)?.blur();
@@ -87,9 +87,9 @@ describe('Rahmen „Terminal“', () => {
   it('find says the host has no search and the hint is gone', async () => {
     const view = openApp('/sessions');
     await type('find');
-    expect((await screen.findByRole('log', { name: 'Ausgabe' })).textContent).toContain('find: Dieser Host hat keine Suche.');
+    expect((await screen.findByRole('log', { name: 'Output' })).textContent).toContain('find: This host has no search.');
     expect(view.openSearch).not.toHaveBeenCalled();
-    expect(document.querySelector('.term-keys')?.textContent).not.toContain('Suchen');
+    expect(document.querySelector('.term-keys')?.textContent).not.toContain('search');
   });
 
   it('find opens the host search when there is one', async () => {
@@ -97,14 +97,14 @@ describe('Rahmen „Terminal“', () => {
     await type('find');
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(view.openSearch).toHaveBeenCalledTimes(1);
-    expect(document.querySelector('.term-keys')?.textContent).toContain('Suchen');
+    expect(document.querySelector('.term-keys')?.textContent).toContain('search');
   });
 
-  it('listet mit board die Boards des Hosts, das gewählte mit Stern', async () => {
+  it('board lists the host boards, the chosen one with a star', async () => {
     openApp('/sessions');
     await waitFor(async () => expect(screen.getByText('nullradix@sprint')).toBeTruthy());
     await type('board');
-    const log = await screen.findByRole('log', { name: 'Ausgabe' });
+    const log = await screen.findByRole('log', { name: 'Output' });
     expect(log.textContent).toContain('* sprint');
     expect(log.textContent).toContain('nächster');
   });
@@ -116,26 +116,26 @@ describe('Rahmen „Terminal“', () => {
     await waitFor(() => expect(screen.getByText('nullradix@nächster-schritt')).toBeTruthy());
   });
 
-  it('speichert mit theme das Farbschema über die Einstellungen; danach gilt der Rahmen des neuen Schemas', async () => {
+  it('theme saves the color scheme via settings; then the new scheme frame applies', async () => {
     const reload = vi.spyOn(page, 'reload').mockImplementation(() => undefined);
     const view = openApp('/sessions');
-    await type('theme dunkel');
+    await type('theme dark');
     await waitFor(() => expect(view.update).toHaveBeenCalledWith({ theme: 'dark' }));
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
-    expect(screen.queryByRole('textbox', { name: 'Befehl (help zeigt alle Befehle)' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Command (help lists all commands)' })).toBeNull();
   });
 
-  it('zeigt im Status-Segment, ob der letzte Befehl geklappt hat', async () => {
+  it('shows in the status segment whether the last command worked', async () => {
     openApp('/sessions');
     await prompt();
     expect(document.querySelector('.term-seg-status')).toBeNull();
-    await type('gibtsnicht');
-    await waitFor(() => expect(screen.getByTitle('Letzter Befehl fehlgeschlagen').textContent).toBe('✗'));
+    await type('nosuchcmd');
+    await waitFor(() => expect(screen.getByTitle('Last command failed').textContent).toBe('✗'));
     await type('ls');
-    await waitFor(() => expect(screen.getByTitle('Letzter Befehl erfolgreich').textContent).toBe('✓'));
+    await waitFor(() => expect(screen.getByTitle('Last command succeeded').textContent).toBe('✓'));
   });
 
-  it('legt die Einstellungen des Themes als data-term-* auf <html> und räumt sie beim Wechsel weg', async () => {
+  it('puts the theme settings as data-term-* on <html> and removes them on switch', async () => {
     vi.spyOn(page, 'reload').mockImplementation(() => undefined);
     openApp('/sessions', { palette: 'dracula', crt: true, icons: 'unicode' });
     await prompt();
@@ -144,23 +144,23 @@ describe('Rahmen „Terminal“', () => {
     expect(root.getAttribute('data-term-crt')).toBe('on');
     expect(root.getAttribute('data-term-font')).toBe('jetbrains');
     expect(root.getAttribute('data-term-icons')).toBe('unicode');
-    await type('theme dunkel');
+    await type('theme dark');
     await waitFor(() => expect(root.getAttribute('data-term-palette')).toBeNull());
   });
 
-  it('zeigt Symbole vor den Einträgen der Navigation, mit „keine“ gar keine', async () => {
+  it('shows icons before nav entries, none with "off"', async () => {
     openApp('/sessions');
-    const nav = await screen.findByRole('navigation', { name: 'Hauptnavigation' });
+    const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
     await waitFor(() => expect(nav.querySelector('[data-glyph="sessions"]')?.textContent).toBe(''));
     expect(nav.textContent).toContain('$ ls --icons ~/');
     cleanup();
     openApp('/sessions', { icons: 'off' });
-    const bare = await screen.findByRole('navigation', { name: 'Hauptnavigation' });
+    const bare = await screen.findByRole('navigation', { name: 'Main navigation' });
     await waitFor(() => expect(bare.textContent).toContain('$ ls ~/'));
     expect(bare.querySelector('.term-glyph')).toBeNull();
   });
 
-  it('färbt die Statuszeile nach dem Bereich und schaltet getippte Ausgabe per Einstellung', async () => {
+  it('colors the status line by section and toggles typed output by setting', async () => {
     openApp('/sessions', { typeOutput: true });
     await prompt();
     expect(document.querySelector('.term-statusline')?.getAttribute('data-section')).toBe('sessions');

@@ -1,59 +1,60 @@
-# GTA-Theme
+# GTA theme
 
-Code-Theme, das NULLRADIX wie einen Teil des Spiels aussehen lässt. Es ersetzt die Slots `Shell`, `NavIcon`, `Icon`,
-`Progress` und `StartAnimation`; die echten Seiten von NULLRADIX bleiben erhalten und werden per CSS im selben Look
-gestaltet. Zwei Stile, umschaltbar unter **Einstellungen → Darstellung → Einstellungen des Themes**:
+Code theme that makes NULLRADIX look like part of the game. It replaces the slots `Shell`, `NavIcon`, `Icon`,
+`Progress` and `StartAnimation`; the real NULLRADIX pages stay and are styled in the same look through CSS. Two styles,
+switchable under **Settings → Appearance → Theme settings**:
 
-- **GTA V** (Standard): Pausenmenü mit Reiterzeile, HUD oben rechts (Board, Uhr, Sterne, Geld), eckige Minimap unten
-  links mit drei Balken.
-- **San Andreas**: Menüliste links, gotischer Seitentitel, HUD-Block oben rechts (Faust, Uhr, Panzerung, Gesundheit,
-  Geld, Sterne), rundes Radar unten links.
+- **GTA V** (default): pause menu with a tab row, HUD at the top right (board, clock, stars, money), square minimap at
+  the bottom left with three bars.
+- **San Andreas**: menu list on the left, gothic page title, HUD block at the top right (fist, clock, armor, health,
+  money, stars), round radar at the bottom left.
 
-## Einstellungen
+## Settings
 
-| Einstellung | Werte | Wirkung |
+| Setting | Values | Effect |
 |---|---|---|
-| Stil | GTA V, San Andreas | Rahmen im Look des Pausenmenüs von GTA V oder der Menüliste von San Andreas |
-| Akzentfarbe | Blau, Grün, Orange | Farbe der Auswahl in Menü und Reitern |
-| Radar | an/aus | Minimap bzw. Radar unten links mit den Tickets des Boards |
-| Banner | an/aus | Mission Passed, Busted, Wasted und Handy-Meldungen zu neuen Fragen |
-| Ladebildschirm | an/aus | Ladebildschirm beim Öffnen der Oberfläche |
-| Cheats | an/aus | Tastenfolgen wie HESOYAM; ändern nur die Anzeige |
+| Style | GTA V, San Andreas | Frame in the look of GTA V (pause menu) or San Andreas (menu list) |
+| Accent color | Blue, Green, Orange | Color of the selection in menu and tabs |
+| Radar | on/off | Minimap or radar at the bottom left with the tickets of the board |
+| Banners | on/off | Mission Passed, Busted, Wasted and phone messages about new questions |
+| Loading screen | on/off | Loading screen when the interface opens |
+| Cheats | on/off | Key sequences such as HESOYAM; they change the display only |
 
-## Was die Anzeigen bedeuten
+The stored values of the accent color are still `blau`, `gruen` and `orange`, so installed settings keep working.
 
-- **Geld** ist Spielgeld, keine echten Kosten: 40.000 je erledigtem Ticket, 2.500 je erledigtem Schritt offener
-  Tickets. Nicht benötigte Tickets zählen nicht.
-- **Sterne:** Zahl der blockierten Tickets (höchstens fünf in GTA V bzw. sechs in San Andreas).
-- **Balken:** in GTA V unter der Minimap der Fortschritt des Boards (Anteil erledigter Tickets) und der Rest des
-  5-Stunden- und des 7-Tage-Kontingents von Claude; in San Andreas stehen Panzerung und Gesundheit für die beiden
-  Kontingente.
-- **Radar bzw. Minimap:** ein Punkt je offenem Ticket des Boards; blockierte Tickets fallen auf.
-- **Banner:** „Mission Passed“, wenn ein Ticket erledigt ist, „Busted“, wenn eines blockiert wird (mit Grund), „Wasted“,
-  wenn das 5-Stunden-Kontingent aufgebraucht ist.
-- **Handy:** meldet neue Fragen; Annehmen öffnet die Seite „Fragen“.
-- **Stats-Menü:** Kennzahlen des Boards im Look der Statistikseite des Spiels.
+## What the displays mean
 
-## Tasten
+- **Money** is game money, not real cost: 40,000 per finished ticket, 2,500 per finished step of open tickets.
+  Tickets that are not needed do not count.
+- **Stars:** number of blocked tickets (at most five in GTA V, six in San Andreas).
+- **Bars:** in GTA V below the minimap the board progress (share of finished tickets) and what is left of Claude's
+  5-hour and 7-day quota; in San Andreas armor and health stand for the two quotas.
+- **Radar or minimap:** one dot per open ticket of the board; blocked tickets stand out.
+- **Banners:** "Mission Passed" when a ticket is finished, "Busted" when one is blocked (with the reason), "Wasted" when
+  the 5-hour quota is used up.
+- **Phone:** reports new questions; answering opens the "Questions" page.
+- **Stats menu:** board figures in the look of the game's statistics page.
 
-- **Q** / **E** (GTA V): vorheriger bzw. nächster Reiter.
-- **Y** / **N** (San Andreas, nur während eines Anrufs): Anruf annehmen (zur Seite „Fragen“) bzw. ablehnen.
-- **Cheats** (Buchstaben nacheinander tippen, außerhalb von Feldern):
-  - `HESOYAM`, `TURTLE`: 250.000 Spielgeld mehr bis zum Neuladen.
-  - `AEZAKMI`, `LAWYERUP`: Sterne auf null.
-  - `BRINGITON`, `FUGITIVE`: alle Sterne (fünf in GTA V, sechs in San Andreas).
+## Keys
 
-  Die Sterne gelten, bis sich die Zahl blockierter Tickets ändert. Cheats ändern nur die Anzeige, nie das Board.
+- **Q** / **E** (GTA V): previous or next tab.
+- **Y** / **N** (San Andreas, only during a call): answer the call (to the "Questions" page) or decline it.
+- **Cheats** (type the letters one after another, outside fields):
+  - `HESOYAM`, `TURTLE`: 250,000 more game money until the next reload.
+  - `AEZAKMI`, `LAWYERUP`: stars to zero.
+  - `BRINGITON`, `FUGITIVE`: all stars (five in GTA V, six in San Andreas).
 
-Tasten werden nie in Feldern oder mit Strg/Alt/Meta ausgewertet; sie ruhen, solange ein Dialog, ein Seitenblatt, ein
-Menü oder die Suche offen ist oder der Ladebildschirm läuft. Tab und Pfeiltasten bleiben frei. Es gibt keine
-Klänge. Bei „Bewegung reduzieren“ (`prefers-reduced-motion`) stehen Animationen still.
+  The stars hold until the number of blocked tickets changes. Cheats change the display only, never the board.
 
-## Herkunft
+Keys are never read in fields or with Ctrl/Alt/Meta; they rest while a dialog, a sheet, a menu or the search is open or
+the loading screen runs. Tab and the arrow keys stay free. There are no sounds. With "reduce motion"
+(`prefers-reduced-motion`) animations stand still.
 
-Die Schriften liegen unter `assets/fonts` (Teilmenge latin, Quelle Google Fonts):
+## Origin
 
-| Stil | Familie | Lizenz |
+The fonts are in `assets/fonts` (latin subset, from Google Fonts):
+
+| Style | Family | License |
 |---|---|---|
 | GTA V | Barlow, Barlow Condensed | SIL Open Font License 1.1 |
 | GTA V | Lilita One | SIL Open Font License 1.1 |
@@ -63,22 +64,22 @@ Die Schriften liegen unter `assets/fonts` (Teilmenge latin, Quelle Google Fonts)
 | San Andreas | Passion One | SIL Open Font License 1.1 |
 | San Andreas | Pirata One | SIL Open Font License 1.1 |
 
-Urheber stehen im Kopfkommentar von `theme.css`. Copyright und Lizenz je Schrift sowie der vollständige Text beider
-Lizenzen liegen im Paket unter `assets/fonts/licenses.json`. Die Wortmarken sind aus diesen freien Schriften erzeugte Pfade
-(`src/shared/wordmarks.ts`); Szenen, Symbole, Radar, Faust und Handy sind selbst gezeichnetes SVG/CSS. Das Paket enthält
-**kein Originalmaterial** des Spiels und lädt nichts nach (`permissions.network` ist leer).
+The authors are named in the header comment of `theme.css`. Copyright and license per font and the full text of both
+licenses are in the package under `assets/fonts/licenses.json`. The wordmarks are paths generated from these free fonts
+(`src/shared/wordmarks.ts`); scenes, icons, radar, fist and phone are hand-drawn SVG/CSS. The package holds **no
+original material** from the game and loads nothing at run time (`permissions.network` is empty).
 
-„Grand Theft Auto“ ist eine Marke von Take-Two Interactive. Dieses Theme ist ein Fan-Projekt ohne Verbindung zu
+"Grand Theft Auto" is a trademark of Take-Two Interactive. This theme is a fan project with no connection to
 Rockstar Games.
 
-## Entwickeln
+## Develop
 
 ```
 cd themes/gta
-npm run build        # Vite-Build nach dist/
+npm run build        # Vite build into dist/
 npm run typecheck
-npx vitest run themes/gta   # aus dem Wurzelordner des Repos
+npx vitest run themes/gta   # from the repo root
 nullradix theme pack dist
 ```
 
-Alle Themes auf einmal packen (aus dem Wurzelordner): `npm run build:themes`.
+Pack all themes at once (from the repo root): `npm run build`.

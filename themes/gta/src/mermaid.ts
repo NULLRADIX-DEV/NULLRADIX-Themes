@@ -1,20 +1,15 @@
 import type { MermaidLook } from '@nullradix/theme-sdk';
 
-// Wert eines Tokens auf <html> (beim Zeichnen sind Stil und Akzentfarbe gesetzt); ohne Wert der Rückfall
+// Token value on <html>, style and accent set while drawing; fallback when empty
 function read(name: string, fallback: string): string {
   if (typeof document === 'undefined') return fallback;
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
-/** Knoten und Beschriftungen sind schwarze Kästen wie die Paneele der Menüs */
+/** Nodes and labels are black boxes like the menu panels */
 const BOX = '#000000';
 
-// Mermaid im Look des aktiven Stils; die Tokens kommen von <html>, Rückfall sind die Werte von GTA V:
-// - Knoten sind schwarze Kästen mit Linie in der Akzentfarbe, Entscheidungen (Rauten) in Gelb wie die Marker der Karte
-// - Kanten und Pfeilspitzen hell in der Textfarbe, Beschriftungen an Kanten als schwarze Kästen mit heller Schrift
-// - Gruppen (subgraph) gestrichelt in der Akzentfarbe, Titel in der Titelschrift des Stils in Versalien
-// - Sequenzen: Teilnehmer als schwarze Kästen, Lebenslinien gestrichelt
-// Keine Animation: Diagramme stehen still, auch ohne reduzierte Bewegung
+// Mermaid in the active style from <html> tokens, GTA V fallbacks; no animation, diagrams still
 export function gtaMermaid(): MermaidLook {
   const bg = read('--gta-bg', '#07050c');
   const text = read('--gta-text', '#ffffff');
@@ -25,14 +20,14 @@ export function gtaMermaid(): MermaidLook {
   const warn = read('--gta-warn', '#f0c850');
   const font = read('--gta-font-ui', "'Barlow', 'Segoe UI', Arial, sans-serif");
   const title = read('--gta-font-title', "'Barlow Condensed', 'Arial Narrow', Impact, sans-serif");
-  // Farben als feste Werte: im SVG gelten die Variablen des Themes nicht sicher
+  // Fixed color values: theme variables are not reliable inside the SVG
   const themeCSS = [
     `.node rect, .node polygon, .node circle, .node path { fill: ${BOX}; stroke: ${accent}; stroke-width: 2px; }`,
     `.node polygon { stroke: ${warn}; }`,
     `.node .label, .nodeLabel { color: ${text}; font-weight: 600; }`,
     `.edgePath path, .flowchart-link { stroke: ${text}; stroke-width: 1.6px; }`,
     `marker, .arrowheadPath, .marker { fill: ${text}; stroke: ${text}; }`,
-    // nur Kanten mit Text bekommen einen Kasten; leere Beschriftungen bleiben unsichtbar
+    // Only edges with text get a box; empty labels stay invisible
     `.edgeLabel, .edgeLabel span, .labelBkg { background-color: transparent; color: ${text}; }`,
     `.edgeLabel p:not(:empty) { background-color: ${BOX}; color: ${text}; padding: 0 6px; font-size: 12px; }`,
     `.edgeLabel rect { fill: ${BOX}; opacity: 1; }`,

@@ -1,5 +1,4 @@
-// Gemeinsames der beiden Szenen (Abendszene GTA V, Vorort San Andreas): Fläche, Formen und ein fester Zufallsgenerator,
-// damit jede Szene immer gleich aussieht.
+// Shared parts of both scenes: canvas size, shapes and a seeded random so each looks the same
 
 export interface Rect {
   x: number;
@@ -18,7 +17,7 @@ export interface Palm {
 export const SCENE_W = 1440;
 export const SCENE_H = 900;
 
-/** mulberry32: kleiner Zufallsgenerator mit festem Startwert */
+/** mulberry32: small seeded random generator */
 export function random(seed: number): () => number {
   let a = seed;
   return () => {

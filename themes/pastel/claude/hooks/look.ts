@@ -1,10 +1,7 @@
-// Paper Notes für Claude: warmes Punktpapier, Fineliner-Tinte als Schrift, Indigo als Akzent.
-// Abweichung von theme.css: --surface-alt (#f5f0df) ist dunkler als --bg, im hellen Modus muss surface-0 aber die dunkelste
-// Fläche sein; daher Papierton als surface-0, --bg als surface-1, --surface für surface-2 und -3. Die gelbe
-// --nav-active-bg bricht die Reihenfolge und entfällt; --primary (Marker-Gelb) ist die Pro-Farbe.
+// Paper Notes for Claude: warm dotted paper, indigo accent; surface order differs from theme.css.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 
-/** Einstellungen, die dieses Claude-Theme liest */
+/** Settings this Claude theme reads */
 export const CLAUDE_SETTINGS = [] as const
 
 export function lookFor(_settings: NullradixSettings): NullradixLook {
