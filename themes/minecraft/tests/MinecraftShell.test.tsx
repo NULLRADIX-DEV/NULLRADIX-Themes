@@ -35,8 +35,8 @@ const NAV: Array<[NavItem['id'], string]> = [
   ['settings', 'Settings'],
 ];
 
-// Host with 6 targets like the real one; `active` wählt das offene Ziel (null = Titelbildschirm)
-function fakeHost(active: NavItem['id'] | null = 'board'): ThemeHost {
+// Host with 6 targets and no search like the real one; `active` is the open target (null = title screen)
+function fakeHost(active: NavItem['id'] | null = 'board', search = false): ThemeHost {
   return {
     nav: NAV.map(([id, label]) => ({ id, label, href: `/${id}`, active: id === active })),
     boards: { current: null, projects: [], boards: [], loading: false, choose: vi.fn() },
@@ -47,7 +47,7 @@ function fakeHost(active: NavItem['id'] | null = 'board'): ThemeHost {
     navigate: vi.fn(),
     openSearch: vi.fn(),
     parts: {
-      search: <button type="button">teil-suche</button>,
+      search: search ? <button type="button">teil-suche</button> : null,
       boardSwitcher: <span>teil-board</span>,
       usage: <span>teil-verbrauch</span>,
       navItems: {},
@@ -173,7 +173,7 @@ describe('Hotbar', () => {
 describe('Titelmenü', () => {
   it('Knopf „Menü“ öffnet das Hauptmenü mit allen Zielen und „Suchen …“, Fokus auf dem ersten Eintrag', async () => {
     const user = userEvent.setup();
-    renderShell(fakeHost());
+    renderShell(fakeHost('board', true));
     expect(screen.queryByRole('menu', { name: 'Hauptmenü' })).toBeNull();
     const button = screen.getByRole('button', { name: 'Menü' });
     expect(button.getAttribute('aria-haspopup')).toBe('menu');
@@ -186,9 +186,18 @@ describe('Titelmenü', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('ohne Suche des Hosts hat das Hauptmenü nur die Ziele', async () => {
+    const user = userEvent.setup();
+    renderShell(fakeHost());
+    await user.click(screen.getByRole('button', { name: 'Menü' }));
+    const items = within(screen.getByRole('menu', { name: 'Hauptmenü' })).getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual(NAV.map(([, label]) => label));
+    expect(screen.queryByRole('menuitem', { name: 'Suchen …' })).toBeNull();
+  });
+
   it('Pfeiltasten wandern rundherum, Enter öffnet das Ziel', async () => {
     const user = userEvent.setup();
-    const host = fakeHost();
+    const host = fakeHost('board', true);
     renderShell(host);
     await user.click(screen.getByRole('button', { name: 'Menü' }));
     const items = within(screen.getByRole('menu', { name: 'Hauptmenü' })).getAllByRole('menuitem');
@@ -221,7 +230,7 @@ describe('Titelmenü', () => {
 
   it('„Suchen …“ öffnet die globale Suche', async () => {
     const user = userEvent.setup();
-    const host = fakeHost();
+    const host = fakeHost('board', true);
     renderShell(host);
     await user.click(screen.getByRole('button', { name: 'Menü' }));
     await user.click(screen.getByRole('menuitem', { name: 'Suchen …' }));
@@ -237,7 +246,7 @@ describe('Titelmenü', () => {
 
 describe('Seite und Kopfzeile', () => {
   it('die Seite steht im Panel mit dem Seitentitel, die Bausteine des Hosts in der Kopfzeile', () => {
-    renderShell(fakeHost('inbox'));
+    renderShell(fakeHost('inbox', true));
     const panel = screen.getByRole('region', { name: 'Inbox' });
     expect(within(panel).getByText('teil-seite')).toBeTruthy();
     const header = screen.getByRole('banner');

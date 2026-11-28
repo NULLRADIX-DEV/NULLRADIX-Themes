@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { BoardSwitcher, NavLink, useNav, useOpenSearch } from '@nullradix/theme-sdk';
+import { BoardSwitcher, NavLink, useNav, useOpenSearch, useShellParts } from '@nullradix/theme-sdk';
 import { useGame } from '../data/GameContext.js';
 import { Wordmark } from '../shared/Wordmark.js';
 import { SaNavIcon } from './SaNavIcon.js';
@@ -11,6 +11,7 @@ export function SaMenu({ statsButton }: { statsButton?: RefObject<HTMLButtonElem
   const items = useNav();
   const { setStatsOpen } = useGame();
   const openSearch = useOpenSearch();
+  const hasSearch = useShellParts().search !== null;
   return (
     <div className="gta-sa-menu">
       <div className="gta-sa-logo">
@@ -44,14 +45,16 @@ export function SaMenu({ statsButton }: { statsButton?: RefObject<HTMLButtonElem
           <SaNavIcon name="dashboard" />
           <span className="gta-sa-menu-label">Stats</span>
         </button>
-        <button type="button" className="gta-sa-menu-item" onClick={openSearch}>
-          <SaNavIcon name="search" />
-          <span className="gta-sa-menu-label">Suchen</span>
-          <span className="gta-sa-keys">
-            <kbd>Strg</kbd>
-            <kbd>K</kbd>
-          </span>
-        </button>
+        {hasSearch ? (
+          <button type="button" className="gta-sa-menu-item" onClick={openSearch}>
+            <SaNavIcon name="search" />
+            <span className="gta-sa-menu-label">Suchen</span>
+            <span className="gta-sa-keys">
+              <kbd>Strg</kbd>
+              <kbd>K</kbd>
+            </span>
+          </button>
+        ) : null}
       </div>
     </div>
   );

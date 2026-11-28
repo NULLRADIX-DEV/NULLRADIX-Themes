@@ -4,7 +4,7 @@ import { createRef } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { SaMenu } from '../src/sa/SaMenu.js';
-import { fakeGame, fakeHost, fakeNav, renderWithGame } from './helpers/fakes.js';
+import { fakeGame, fakeHost, fakeHostWithSearch, fakeNav, renderWithGame } from './helpers/fakes.js';
 
 afterEach(cleanup);
 
@@ -56,8 +56,14 @@ describe('SaMenu', () => {
     expect(game.setStatsOpen).toHaveBeenCalledWith(true);
   });
 
+  it('ohne Suche des Hosts gibt es keinen Suchen-Eintrag und keinen Hinweis Strg K', () => {
+    renderWithGame(<SaMenu />);
+    expect(screen.queryByRole('button', { name: /Suchen/ })).toBeNull();
+    expect(document.querySelector('.gta-sa-keys')).toBeNull();
+  });
+
   it('die Suche öffnet sich per Klick, mit dem Hinweis Strg K', () => {
-    const host = fakeHost();
+    const host = fakeHostWithSearch();
     renderWithGame(<SaMenu />, fakeGame(), host);
     const search = screen.getByRole('button', { name: /Suchen/ });
     expect([...search.querySelectorAll('kbd')].map((kbd) => kbd.textContent)).toEqual(['Strg', 'K']);

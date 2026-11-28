@@ -40,6 +40,8 @@ export interface TerminalActions {
   openTicket(id: string): void;
   /** Öffnet die globale Suche des Hosts (ohne Suchtext, den reicht das SDK nicht weiter) */
   search(): void;
+  /** Whether the host has a global search (the 2.0 host has none) */
+  searchAvailable(): boolean;
   boards(): TerminalBoard[];
   switchBoard(board: TerminalBoard): void;
   /** Eingestelltes Farbschema (data-theme-mode), z. B. „system“ oder „terminal“ */
@@ -99,23 +101,15 @@ export const TERMINAL_SECTIONS: Section[] = [
   { route: 'settings', names: ['settings', 'einstellungen'] },
 ];
 
-// Eingebaute und mitgelieferte Farbschemata; installierte Themes mit anderer ID nimmt „theme <id>“ unverändert an
+// The themes the host lets a theme switch to: the built-in ones only
 export const TERMINAL_THEMES: ThemeName[] = [
+  { mode: 'nullradix', names: ['nullradix'] },
   { mode: 'system', names: ['system'] },
   { mode: 'light', names: ['light', 'hell'] },
   { mode: 'dark', names: ['dark', 'dunkel'] },
-  { mode: 'signal', names: ['signal'] },
-  { mode: 'pastel', names: ['pastel', 'paper'] },
-  { mode: 'win95', names: ['win95'] },
-  { mode: 'minecraft', names: ['minecraft'] },
-  { mode: 'catppuccin', names: ['catppuccin'] },
-  { mode: 'terminal', names: ['terminal'] },
 ];
 
 const TICKET_ID = /^[a-z][a-z0-9]*-\d+$/i;
-
-// Muster einer Theme-ID (wie im Manifest)
-const THEME_ID = /^[a-z0-9-]{2,40}$/;
 
 const text = (value: string, tone?: OutputTone): OutputCell => (tone ? { text: value, tone } : { text: value });
 
@@ -241,8 +235,9 @@ const open: Command = {
 const find: Command = {
   name: 'find',
   usage: 'find',
-  summary: 'Suche über alle Boards öffnen (auch Strg+K)',
+  summary: 'Suche öffnen (nur wenn der Host eine hat)',
   run: (_args, actions) => {
+    if (!actions.searchAvailable()) return fail('find: Dieser Host hat keine Suche.');
     actions.search();
     return null;
   },
@@ -274,17 +269,16 @@ const theme: Command = {
   name: 'theme',
   usage: 'theme [name]',
   summary: 'Farbschema zeigen oder wechseln',
-  details: ['Wechselt das Theme der ganzen Oberfläche. Farben, Schrift und Effekte des Terminals stehen unter Einstellungen → Darstellung.'],
+  details: ['Wechselt zu einem eingebauten Theme (nullradix, system, light, dark). Die Einstellungen des Terminals stehen unter Settings.'],
   examples: ['theme', 'theme dunkel'],
   pool: () => TERMINAL_THEMES.flatMap((t) => t.names),
   run: async ([name], actions) => {
     const current = actions.theme();
     if (!name) return [table(TERMINAL_THEMES.map((t) => [text(`${t.mode === current ? '*' : ' '} ${t.names[0]}`, t.mode === current ? 'ok' : 'plain')]))];
     const match = findNamed(TERMINAL_THEMES, name);
-    const mode = match?.mode ?? (THEME_ID.test(name) ? name : null);
-    if (!mode) return fail(`theme: unbekannt: ${name}`, `Farbschemata: ${TERMINAL_THEMES.map((t) => t.names[0]).join('  ')}`);
-    await actions.setTheme(mode);
-    return [line(text(`Farbschema → ${match?.names[0] ?? mode}`, 'ok'))];
+    if (!match) return fail(`theme: unbekannt: ${name}`, `Farbschemata: ${TERMINAL_THEMES.map((t) => t.names[0]).join('  ')}`);
+    await actions.setTheme(match.mode);
+    return [line(text(`Farbschema → ${match.names[0]}`, 'ok'))];
   },
 };
 

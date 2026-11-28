@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { BoardSwitcher, NavLink, UsageMeter, useNav, useOpenSearch, type NavIconName, type ShellProps } from '@nullradix/theme-sdk';
+import { BoardSwitcher, NavLink, UsageMeter, useNav, useOpenSearch, useShellParts, type NavIconName, type ShellProps } from '@nullradix/theme-sdk';
 import { WIN95_NAV_ICONS, Win95Icon } from './Win95Icons.js';
 import { windowTitle } from './sectionTitles.js';
 import { useClock } from './useClock.js';
@@ -50,6 +50,7 @@ function AppIcon() {
 function StartMenu({ active, onClose }: { active?: NavIconName; onClose: (focusStart: boolean) => void }) {
   const menu = useRef<HTMLDivElement>(null);
   const openSearch = useOpenSearch();
+  const hasSearch = useShellParts().search !== null;
 
   useEffect(() => {
     menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
@@ -84,19 +85,23 @@ function StartMenu({ active, onClose }: { active?: NavIconName; onClose: (focusS
             )}
           </NavLink>
         ))}
-        <hr className="w95-start-sep" />
-        <button
-          type="button"
-          role="menuitem"
-          className="w95-start-item"
-          onClick={() => {
-            onClose(false);
-            openSearch();
-          }}
-        >
-          <Win95Icon name={WIN95_NAV_ICONS.search} />
-          <span>Suchen …</span>
-        </button>
+        {hasSearch ? (
+          <>
+            <hr className="w95-start-sep" />
+            <button
+              type="button"
+              role="menuitem"
+              className="w95-start-item"
+              onClick={() => {
+                onClose(false);
+                openSearch();
+              }}
+            >
+              <Win95Icon name={WIN95_NAV_ICONS.search} />
+              <span>Suchen …</span>
+            </button>
+          </>
+        ) : null}
       </div>
     </div>
   );

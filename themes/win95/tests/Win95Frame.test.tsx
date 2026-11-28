@@ -14,8 +14,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 // Renders the shell in the scheme "Windows 95"
-function openApp(path: string) {
-  return renderShell(theme, { path });
+function openApp(path: string, search = false) {
+  return renderShell(theme, { path, search });
 }
 
 describe('Rahmen „Windows 95“', () => {
@@ -33,10 +33,10 @@ describe('Rahmen „Windows 95“', () => {
     await userEvent.click(start);
     const menu = screen.getByRole('menu', { name: 'Start' });
     const items = within(menu).getAllByRole('menuitem');
-    expect(items.map((item) => item.textContent)).toEqual(['Board', 'Dashboard', 'Sessions', 'Einstellungen', 'Suchen …']);
+    expect(items.map((item) => item.textContent)).toEqual(['Board', 'Dashboard', 'Sessions', 'Einstellungen']);
     expect(document.activeElement).toBe(items[0]);
     await userEvent.keyboard('{ArrowUp}');
-    expect(document.activeElement).toBe(items[4]);
+    expect(document.activeElement).toBe(items[3]);
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).toBeNull();
     expect(document.activeElement).toBe(start);
@@ -55,12 +55,19 @@ describe('Rahmen „Windows 95“', () => {
   });
 
   it('öffnet über „Suchen …“ im Startmenü die Suche', async () => {
-    const view = openApp('/sessions');
+    const view = openApp('/sessions', true);
     await userEvent.click(await screen.findByRole('button', { name: 'Start' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Suchen …' }));
     expect(screen.queryByRole('menu')).toBeNull();
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(view.openSearch).toHaveBeenCalledTimes(1);
+  });
+
+  it('zeigt im Startmenü kein Suchen ohne Suche des Hosts', async () => {
+    openApp('/sessions');
+    await userEvent.click(await screen.findByRole('button', { name: 'Start' }));
+    expect(screen.queryByRole('menuitem', { name: 'Suchen …' })).toBeNull();
+    expect(document.querySelector('.w95-start-sep')).toBeNull();
   });
 
   it('zeigt im Startmenü keine Anleitung mehr, die es im Host nicht gibt', async () => {

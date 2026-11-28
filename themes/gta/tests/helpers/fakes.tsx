@@ -99,6 +99,12 @@ export const fakeUsage = (fiveHour = 42, sevenDay = 18): UsageState => ({
   sevenDay: { percent: sevenDay, resetsAt: null },
 });
 
+/** Host of the 2.0 kind plus a search part; the real host has none */
+export function fakeHostWithSearch(overrides: Partial<ThemeHost> = {}): ThemeHost {
+  const host = fakeHost(overrides);
+  return { ...host, parts: { ...host.parts, search: <button type="button">search-part</button> } };
+}
+
 /** Vollständiger Host wie im Kern, Bausteine als erkennbare Platzhalter */
 export function fakeHost(overrides: Partial<ThemeHost> = {}): ThemeHost {
   return {

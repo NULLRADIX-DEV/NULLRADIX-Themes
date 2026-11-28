@@ -10,8 +10,8 @@ const BOARDS: TerminalBoard[] = [
   { id: 'b3', name: 'Sprint', project: 'Other', projectKey: 'OTH', active: false },
 ];
 
-// Aktionen mit Aufzeichnung; path ist der Pfad ohne führenden Schrägstrich
-function fakeActions(path = 'board', theme = 'terminal', history: string[] = []) {
+// Actions with a record; path has no leading slash, search is missing like in the 2.0 host
+function fakeActions(path = 'board', theme = 'terminal', history: string[] = [], searchAvailable = false) {
   const actions = {
     path: () => path,
     sections: () => [
@@ -23,6 +23,7 @@ function fakeActions(path = 'board', theme = 'terminal', history: string[] = [])
     go: vi.fn(),
     openTicket: vi.fn(),
     search: vi.fn(),
+    searchAvailable: () => searchAvailable,
     boards: vi.fn(() => BOARDS),
     switchBoard: vi.fn(),
     theme: () => theme,
@@ -91,10 +92,16 @@ describe('Terminal-Befehle', () => {
     ]);
   });
 
-  it('öffnet mit find die globale Suche', async () => {
-    const actions = fakeActions();
+  it('öffnet mit find die Suche des Hosts, wenn er eine hat', async () => {
+    const actions = fakeActions('board', 'terminal', [], true);
     expect(await runCommand('find versand', actions)).toBeNull();
     expect(actions.search).toHaveBeenCalledTimes(1);
+  });
+
+  it('meldet bei find, dass der Host keine Suche hat', async () => {
+    const actions = fakeActions();
+    expect(plain(await runCommand('find', actions))).toEqual(['find: Dieser Host hat keine Suche.']);
+    expect(actions.search).not.toHaveBeenCalled();
   });
 
   it('zeigt und wechselt Boards; gleiche Namen bekommen das Projekt davor', async () => {
@@ -106,19 +113,26 @@ describe('Terminal-Befehle', () => {
     expect(boardKey(BOARDS[1]!, BOARDS)).toBe('nächster-schritt');
   });
 
-  it('zeigt und wechselt das Farbschema, auch mit deutschen Namen und installierten IDs', async () => {
-    const actions = fakeActions();
-    expect(plain(await runCommand('theme', actions))).toContain('* terminal');
+  it('zeigt genau die eingebauten Themes und wechselt auch mit deutschen Namen', async () => {
+    const actions = fakeActions('board', 'dark');
+    expect(plain(await runCommand('theme', actions))).toEqual(['  nullradix', '  system', '  light', '* dark']);
     expect(plain(await runCommand('theme dunkel', actions))).toEqual(['Farbschema → dark']);
     expect(actions.setTheme).toHaveBeenLastCalledWith('dark');
-    expect(plain(await runCommand('theme nacht-blau', actions))).toEqual(['Farbschema → nacht-blau']);
-    expect(actions.setTheme).toHaveBeenLastCalledWith('nacht-blau');
-    expect(plain(await runCommand('theme Ä!', actions))[0]).toBe('theme: unbekannt: Ä!');
+    expect(plain(await runCommand('theme hell', actions))).toEqual(['Farbschema → light']);
+    expect(actions.setTheme).toHaveBeenLastCalledWith('light');
+  });
+
+  it('lehnt Themes ab, auf die der Host nicht wechseln lässt', async () => {
+    const actions = fakeActions();
+    for (const name of ['nacht-blau', 'catppuccin', 'win95', 'Ä!']) {
+      expect(plain(await runCommand(`theme ${name}`, actions))[0]).toBe(`theme: unbekannt: ${name}`);
+    }
+    expect(actions.setTheme).not.toHaveBeenCalled();
   });
 
   it('meldet Fehler der Oberfläche als Ausgabe statt abzubrechen', async () => {
-    const actions = { ...fakeActions(), setTheme: vi.fn(async () => Promise.reject(new Error('theme muss ein eingebautes oder installiertes Theme sein.'))) };
-    expect(plain(await runCommand('theme xy', actions))).toEqual(['theme: theme muss ein eingebautes oder installiertes Theme sein.']);
+    const actions = { ...fakeActions(), setTheme: vi.fn(async () => Promise.reject(new Error('Speichern fehlgeschlagen.'))) };
+    expect(plain(await runCommand('theme dark', actions))).toEqual(['theme: Speichern fehlgeschlagen.']);
   });
 
   it('zeigt mit help alle Befehle', async () => {
@@ -131,7 +145,7 @@ describe('Terminal-Befehle', () => {
     expect(completions('he', data)).toEqual(['help']);
     expect(completions('cd se', data)).toEqual(['cd sessions', 'cd settings']);
     expect(completions('board n', data)).toEqual(['board nächster-schritt']);
-    expect(completions('theme cat', data)).toEqual(['theme catppuccin']);
+    expect(completions('theme li', data)).toEqual(['theme light']);
     expect(completions('find x', data)).toEqual([]);
     expect(commonPrefix(['cd sessions', 'cd settings'])).toBe('cd se');
   });

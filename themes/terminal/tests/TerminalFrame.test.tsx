@@ -15,8 +15,8 @@ afterEach(() => {
 });
 
 // Renders the shell on a route; the theme settings are the stored values
-function openApp(path: string, themeSettings: Record<string, boolean | string> = {}) {
-  return renderShell(theme, { path, themeSettings });
+function openApp(path: string, themeSettings: Record<string, boolean | string> = {}, search = false) {
+  return renderShell(theme, { path, themeSettings, search });
 }
 
 const prompt = () => screen.findByRole('textbox', { name: 'Befehl (help zeigt alle Befehle)' });
@@ -84,11 +84,20 @@ describe('Rahmen „Terminal“', () => {
     expect(document.activeElement).toBe(input);
   });
 
-  it('öffnet mit find die Suche des Hosts', async () => {
+  it('meldet mit find, dass der Host keine Suche hat, und zeigt keinen Suchhinweis', async () => {
     const view = openApp('/sessions');
+    await type('find');
+    expect((await screen.findByRole('log', { name: 'Ausgabe' })).textContent).toContain('find: Dieser Host hat keine Suche.');
+    expect(view.openSearch).not.toHaveBeenCalled();
+    expect(document.querySelector('.term-keys')?.textContent).not.toContain('Suchen');
+  });
+
+  it('öffnet mit find die Suche des Hosts, wenn er eine hat', async () => {
+    const view = openApp('/sessions', {}, true);
     await type('find');
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(view.openSearch).toHaveBeenCalledTimes(1);
+    expect(document.querySelector('.term-keys')?.textContent).toContain('Suchen');
   });
 
   it('listet mit board die Boards des Hosts, das gewählte mit Stern', async () => {

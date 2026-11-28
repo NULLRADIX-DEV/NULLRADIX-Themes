@@ -18,9 +18,9 @@ const NAV: NavItem[] = [
 ];
 
 // Host mit Navigation, Bausteinen und gespeicherten Einstellungen des Themes
-function fakeHost(values: Record<string, boolean | string> = {}): ThemeHost {
+function fakeHost(values: Record<string, boolean | string> = {}, search = false): ThemeHost {
   const parts = {
-    search: <button type="button">teil-suche</button>,
+    search: search ? <button type="button">teil-suche</button> : null,
     boardSwitcher: <span>teil-board</span>,
     usage: <span>teil-verbrauch</span>,
     navItems: {},
@@ -41,8 +41,8 @@ function fakeHost(values: Record<string, boolean | string> = {}): ThemeHost {
   };
 }
 
-function renderShell(values: Record<string, boolean | string> = {}) {
-  const host = fakeHost(values);
+function renderShell(values: Record<string, boolean | string> = {}, search = false) {
+  const host = fakeHost(values, search);
   const result = render(
     <ThemeHostProvider value={host}>
       <SynthShell pid="p1" nav={null} content={<main>seiten-inhalt</main>} parts={host.parts} />
@@ -56,14 +56,20 @@ describe('Rahmen „Kassettendeck“', () => {
     expect(theme.slots.Shell).toBe(SynthShell);
   });
 
-  it('zeigt oben das Display mit Schriftzug, Board-Auswahl und Suche', () => {
+  it('zeigt oben das Display mit Schriftzug und Board-Auswahl', () => {
     renderShell();
     const display = document.querySelector('header.synth-display') as HTMLElement;
     expect(display).toBeTruthy();
     expect(display.querySelector('.synth-logo')?.textContent).toBe('NULLRADIX');
     expect(display.querySelector('.synth-logo')?.getAttribute('aria-hidden')).toBe('true');
     expect(within(display).getByText('teil-board')).toBeTruthy();
-    expect(within(display).getByRole('button', { name: 'teil-suche' })).toBeTruthy();
+    // the 2.0 host has no search part, so there is no search slot either
+    expect(display.querySelector('.synth-search')).toBeNull();
+  });
+
+  it('zeigt die Suche, wenn der Host einen Suchbaustein hat', () => {
+    renderShell({}, true);
+    expect(within(document.querySelector('.synth-search') as HTMLElement).getByRole('button', { name: 'teil-suche' })).toBeTruthy();
   });
 
   it('listet die Navigation als nummerierte Titel in der Reihenfolge des Hosts', () => {

@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { useBoards, useColorScheme, useNav, useNavigate, useOpenSearch, useSettings, useUsage } from '@nullradix/theme-sdk';
+import { useBoards, useColorScheme, useNav, useNavigate, useOpenSearch, useSettings, useShellParts, useUsage } from '@nullradix/theme-sdk';
 import type { TerminalActions, TerminalBoard } from './terminalCommands.js';
 
 /** Aktionen aus dem Host; den Befehlsverlauf ergänzt die Prompt-Zeile */
@@ -53,11 +53,12 @@ export function useTerminalActions(): HostActions {
   const settings = useSettings();
   const scheme = useColorScheme();
   const usage = useUsage();
+  const hasSearch = useShellParts().search !== null;
   const path = useTerminalPath();
 
   // Befehle laufen asynchron; sie lesen immer den neuesten Stand statt des Stands beim Abschicken
-  const latest = useRef({ nav, boards, settings, scheme, usage, path });
-  latest.current = { nav, boards, settings, scheme, usage, path };
+  const latest = useRef({ nav, boards, settings, scheme, usage, path, hasSearch });
+  latest.current = { nav, boards, settings, scheme, usage, path, hasSearch };
 
   return useMemo<HostActions>(() => {
     return {
@@ -66,6 +67,7 @@ export function useTerminalActions(): HostActions {
       go: (to) => navigate(routeFor(to)),
       openTicket: (id) => navigate(routeFor(`board/t/${id}`)),
       search: () => openSearch(),
+      searchAvailable: () => latest.current.hasSearch,
       boards: (): TerminalBoard[] => {
         const { boards: list, projects, current } = latest.current.boards;
         return list.map((b) => ({
@@ -78,11 +80,10 @@ export function useTerminalActions(): HostActions {
       },
       switchBoard: (board) => latest.current.boards.choose({ project: board.projectKey, board: board.id }),
       theme: () => latest.current.settings.values?.theme ?? latest.current.scheme.mode ?? null,
-      // Terminal bringt Code mit (main.js lädt nur beim Start): Jeder Wechsel weg davon braucht ein Neuladen, sonst bleibt
-      // der Terminal-Rahmen bzw. fehlt der Rahmen eines anderen Code-Themes. Das Schema ist nach update() schon gemerkt.
+      // The host takes built-in themes only and runs theme code from page start, so leaving this one needs a reload
       setTheme: async (mode) => {
         await latest.current.settings.update({ theme: mode });
-        if (mode !== 'terminal') page.reload();
+        page.reload();
       },
       usage: () => {
         const { enabled, available, fiveHour, sevenDay } = latest.current.usage;

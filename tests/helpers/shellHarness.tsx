@@ -31,6 +31,8 @@ export interface ShellOptions {
   path?: string;
   /** Stored values of the theme settings; the rest takes the defaults of the schema */
   themeSettings?: Record<string, boolean | string>;
+  /** Gives the host a search part; the 2.0 host has none */
+  search?: boolean;
 }
 
 // Values of the schema with the stored ones on top, as the host resolves them
@@ -95,7 +97,7 @@ export function renderShell(theme: ThemeDefinition, options: ShellOptions = {}) 
           setSearching(true);
         },
         parts: {
-          search: <button type="button">search-part</button>,
+          search: options.search ? <button type="button">search-part</button> : null,
           boardSwitcher: <span>board-part</span>,
           usage: <span>usage-part</span>,
           navItems: {},

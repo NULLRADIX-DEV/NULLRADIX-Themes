@@ -1,5 +1,5 @@
 // Titelbildschirm: Logo und das Hauptmenü als große Minecraft-Knöpfe. Pfeiltasten wandern, Enter öffnet, Esc schließt.
-import { NavLink, useNav, useOpenSearch } from '@nullradix/theme-sdk';
+import { NavLink, useNav, useOpenSearch, useShellParts } from '@nullradix/theme-sdk';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { McText } from './BitmapText.js';
 import { useResourceUrl } from './context.js';
@@ -10,6 +10,7 @@ export function TitleMenu({ onClose, sound = false }: { onClose: (focusMenuButto
   const menu = useRef<HTMLDivElement>(null);
   const nav = useNav();
   const openSearch = useOpenSearch();
+  const hasSearch = useShellParts().search !== null;
   const logo = useResourceUrl(LOGO);
   const play = useSound();
 
@@ -47,17 +48,19 @@ export function TitleMenu({ onClose, sound = false }: { onClose: (focusMenuButto
             {() => <McText>{item.label}</McText>}
           </NavLink>
         ))}
-        <button
-          type="button"
-          role="menuitem"
-          className="mc-button mc-button--wide"
-          onClick={() => {
-            onClose(false);
-            openSearch();
-          }}
-        >
-          <McText>Suchen …</McText>
-        </button>
+        {hasSearch ? (
+          <button
+            type="button"
+            role="menuitem"
+            className="mc-button mc-button--wide"
+            onClick={() => {
+              onClose(false);
+              openSearch();
+            }}
+          >
+            <McText>Suchen …</McText>
+          </button>
+        ) : null}
       </div>
     </div>
   );
