@@ -99,25 +99,39 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
-          status=$(gh api "repos/$GH_REPO/compare/$GITHUB_SHA...$head" --jq .status)
+          err="$RUNNER_TEMP/guard.err"
+          if ! head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha 2> "$err"); then
+            cat "$err"
+            exit 1
+          fi
+          if ! status=$(gh api "repos/$GH_REPO/compare/$GITHUB_SHA...$head" --jq .status 2> "$err"); then
+            cat "$err"
+            exit 1
+          fi
           if [ "$status" != identical ] && [ "$status" != ahead ]; then
             echo "::notice::$GITHUB_SHA is not on main (main is at $head), so it is not published"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           recorded=""
-          if body=$(gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq '.body // ""' 2> /dev/null); then
+          if body=$(gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq '.body // ""' 2> "$err"); then
             recorded=$(printf '%s\n' "$body" | sed -n 's/^commit \([0-9a-f]\{40\}\)\r\{0,1\}$/\1/p' | tail -n 1)
+          elif ! grep -q "HTTP 404" "$err"; then
+            cat "$err"
+            exit 1
           fi
           if [ -n "$recorded" ]; then
-            status=$(gh api "repos/$GH_REPO/compare/$recorded...$GITHUB_SHA" --jq .status 2> /dev/null || echo unknown)
-            if [ "$status" = unknown ]; then
-              echo "::warning::the published commit $recorded cannot be compared, publishing anyway"
-            elif [ "$status" != identical ] && [ "$status" != ahead ]; then
-              echo "::notice::$GITHUB_SHA is older than the published $recorded, so it is not published"
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              exit 0
+            if status=$(gh api "repos/$GH_REPO/compare/$recorded...$GITHUB_SHA" --jq .status 2> "$err"); then
+              if [ "$status" != identical ] && [ "$status" != ahead ]; then
+                echo "::notice::$GITHUB_SHA is older than the published $recorded, so it is not published"
+                echo "skip=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            elif grep -q -e "HTTP 404" -e "HTTP 422" "$err"; then
+              echo "::warning::the published commit $recorded is gone, publishing anyway"
+            else
+              cat "$err"
+              exit 1
             fi
           fi
           echo "skip=false" >> "$GITHUB_OUTPUT"
