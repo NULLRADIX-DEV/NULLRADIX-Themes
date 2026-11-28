@@ -1,11 +1,6 @@
-// Szene „Windows 95“: Petrol-Fläche wie ein Desktop der Neunziger, nach oben fein gerastert, darüber
-// Pixelwolken, die langsam und verschieden schnell von links nach rechts ziehen, und ein paar Funkel-Pixel.
-// Eigene Kunst im Geist der Zeit, keine Vorlage. Die Wolken stehen unten als ASCII-Karten und werden
-// zu <rect> auf einem Pixelraster; jede Form liegt einmal als <symbol> vor und wird mit <use> gesetzt.
-// Mitte (Text) und Fuß (Eingabefeld) bleiben ruhig: Wolken nur im oberen Band, zwei kleine an den Rändern.
-// Klassen, IDs und Keyframes tragen das Präfix w95-, falls das SVG eingebettet statt als Bild gezeichnet wird.
+// Windows 95 scene: teal desktop ground, dithered upward, drifting pixel clouds, sparkle pixels.
 
-/** Pixelkarte: '#' Weiß, '+' Schatten, alles andere leer; Zeilen dürfen kürzer sein */
+/** Pixel map: '#' white, '+' shadow, anything else empty; rows may be shorter */
 type PixelMap = readonly string[]
 
 const BIG: PixelMap = [
@@ -49,7 +44,7 @@ const SMALL: PixelMap = [
   '    ++++++++',
 ]
 
-/** Funkel-Pixel: kleines Kreuz mit hellem Kern */
+/** Sparkle pixel: small cross with a bright core */
 const SPARK: PixelMap = [' + ', '+#+', ' + ']
 
 const WHITE = '#ffffff'
@@ -59,7 +54,7 @@ const DITHER = '#1a9292'
 
 type Run = { x: number; y: number; w: number; h: number }
 
-/** Läufe gleicher Pixel je Zeile, gleich breite Läufe untereinander zu einem Rechteck zusammengefasst */
+/** Runs of equal pixels per row, equal-width runs stacked into one rect */
 function runs(map: PixelMap, pixel: string): Run[] {
   const done: Run[] = []
   let open: Run[] = []
@@ -98,7 +93,7 @@ function symbol(id: string, map: PixelMap): string {
   return `<symbol id="${id}" viewBox="0 0 ${width} ${map.length}">${rects(map, '+', SHADE)}${rects(map, '#', WHITE)}</symbol>`
 }
 
-/** Eine ziehende Wolke: Form, Pixelgröße, Höhe, Dauer in Sekunden, Startversatz und Deckkraft */
+/** A drifting cloud: shape, pixel size, height, duration in seconds, start offset and opacity */
 type Cloud = { map: PixelMap; id: string; px: number; y: number; dur: number; delay: number; opacity?: number }
 
 const DRIFT: Cloud[] = [
@@ -121,7 +116,7 @@ function drifting(cloud: Cloud): string {
   return `<use class="w95-drift" style="${style}" href="#${cloud.id}" x="0" y="${cloud.y}" width="${w}" height="${h}"${opacity}/>`
 }
 
-/** Kleine Wolken an den Rändern, die nur sacht hin und her schweben (auf schmalen Schirmen abgeschnitten) */
+/** Small clouds at the edges, only hovering gently, cropped on narrow screens */
 function bobbing(x: number, y: number, px: number, delay: number): string {
   const { w, h } = size(SMALL, px)
   return `<use class="w95-bob" style="animation-delay:${delay}s" href="#w95-small" x="${x}" y="${y}" width="${w}" height="${h}" opacity="0.85"/>`
@@ -131,7 +126,7 @@ function spark(x: number, y: number, delay: number): string {
   return `<use class="w95-spark" style="animation-delay:${delay}s" href="#w95-spark" x="${x}" y="${y}" width="12" height="12"/>`
 }
 
-/** Rasterband: Muster mit Anteil der hellen Pixel; Bänder werden nach unten lichter */
+/** Dither band: pattern with share of light pixels; bands get lighter toward the bottom */
 function ditherPatterns(): string {
   const p = 6
   const pattern = (id: string, tile: number, cells: [number, number][]) =>
@@ -154,7 +149,7 @@ const STYLE = [
   '@keyframes w95-bob{from{transform:translateX(-18px)}to{transform:translateX(18px)}}',
   '.w95-spark{opacity:0;animation:w95-spark 7s steps(1,end) infinite}',
   '@keyframes w95-spark{0%{opacity:0}62%{opacity:.9}70%{opacity:.45}78%{opacity:0}}',
-  // Breite Fenster schneiden oben ab (slice): das obere Band rückt so weit nach unten, wie verdeckt ist
+  // Wide windows crop the top via slice and the top band moves down by the hidden amount
   '@media (min-aspect-ratio:16/9){.w95-top{transform:translateY(50px)}}',
   '@media (min-aspect-ratio:2/1){.w95-top{transform:translateY(100px)}}',
   '@media (min-aspect-ratio:7/3){.w95-top{transform:translateY(157px)}}',
@@ -162,7 +157,7 @@ const STYLE = [
   '@media (prefers-reduced-motion:reduce){.w95-drift,.w95-bob,.w95-spark{animation-play-state:paused}}',
 ].join('')
 
-/** Das fertige SVG-Dokument der Szene */
+/** The finished scene SVG document */
 export const SCENE_SVG =
   '<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">' +
   `<style>${STYLE}</style>` +

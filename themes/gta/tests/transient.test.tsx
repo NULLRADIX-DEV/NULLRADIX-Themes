@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Kurz eingeblendete Werte: nach einer Änderung bzw. wenn ein Zähler steigt
+// Briefly shown values: after a change or when a counter rises
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MS, SETTLE_MS, useChanged, useIncrease } from '../src/shared/transient.js';
@@ -8,22 +8,22 @@ beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
 describe('useChanged', () => {
-  it('der erste definierte Wert löst nichts aus, eine Änderung für ms Millisekunden', () => {
+  it('the first defined value triggers nothing, a change shows for ms', () => {
     const { result, rerender } = renderHook(({ value }) => useChanged(value, 2500), { initialProps: { value: undefined as string | undefined | null } });
     expect(result.current).toBeNull();
     rerender({ value: 'Board' });
     expect(result.current).toBeNull();
     rerender({ value: 'Board' });
     expect(result.current).toBeNull();
-    rerender({ value: 'Fragen' });
-    expect(result.current).toBe('Fragen');
+    rerender({ value: 'Questions' });
+    expect(result.current).toBe('Questions');
     act(() => vi.advanceTimersByTime(2499));
-    expect(result.current).toBe('Fragen');
+    expect(result.current).toBe('Questions');
     act(() => vi.advanceTimersByTime(1));
     expect(result.current).toBeNull();
   });
 
-  it('eine weitere Änderung startet die Zeit neu', () => {
+  it('another change restarts the timer', () => {
     const { result, rerender } = renderHook(({ value }) => useChanged(value, 2500), { initialProps: { value: 'A' } });
     rerender({ value: 'B' });
     act(() => vi.advanceTimersByTime(2000));
@@ -34,7 +34,7 @@ describe('useChanged', () => {
     expect(result.current).toBeNull();
   });
 
-  it('null dazwischen zählt nicht als Änderung', () => {
+  it('null in between does not count as a change', () => {
     const { result, rerender } = renderHook(({ value }) => useChanged(value, 2500), { initialProps: { value: 'A' as string | null } });
     rerender({ value: null });
     expect(result.current).toBeNull();
@@ -45,7 +45,7 @@ describe('useChanged', () => {
     expect(result.current).toBe('B');
   });
 
-  it('räumt den Timer beim Abbauen weg', () => {
+  it('clears the timer on unmount', () => {
     const { rerender, unmount } = renderHook(({ value }) => useChanged(value, 2500), { initialProps: { value: 'A' } });
     rerender({ value: 'B' });
     unmount();
@@ -54,14 +54,14 @@ describe('useChanged', () => {
 });
 
 describe('useIncrease', () => {
-  // Wie der echte Host: Start bei 0, die echte Zahl kommt kurz danach
+  // Like the real host: starts at 0, the real number follows shortly after
   function mounted(count = 0, enabled = true) {
     const view = renderHook(({ count, on }) => useIncrease(count, 15_000, on), { initialProps: { count, on: enabled } });
     return { ...view, set: (next: number, on = enabled) => view.rerender({ count: next, on }) };
   }
   const settle = () => act(() => vi.advanceTimersByTime(SETTLE_MS));
 
-  it('in der Anlaufzeit setzt jeder Wert nur die Grundlinie', () => {
+  it('while settling, every value only sets the baseline', () => {
     const { result, set } = mounted();
     set(3);
     expect(result.current.value).toBeNull();
@@ -71,7 +71,7 @@ describe('useIncrease', () => {
     expect(result.current.value).toBe(1);
   });
 
-  it('fällt der Zähler auf 0, gilt der alte Stand in der Haltezeit weiter als Grundlinie', () => {
+  it('after a drop to 0 the old count stays the baseline during the hold time', () => {
     const { result, set } = mounted(3);
     settle();
     set(0);
@@ -82,7 +82,7 @@ describe('useIncrease', () => {
     expect(result.current.value).toBe(1);
   });
 
-  it('nach der Haltezeit verfällt der alte Stand', () => {
+  it('the old count expires after the hold time', () => {
     const { result, set } = mounted(3);
     settle();
     set(0);
@@ -91,7 +91,7 @@ describe('useIncrease', () => {
     expect(result.current.value).toBe(1);
   });
 
-  it('räumt Anlauf-, Halte- und Anzeigezeit beim Abbauen weg', () => {
+  it('clears settle, hold and display timers on unmount', () => {
     const { set, unmount } = mounted(3);
     set(5);
     unmount();
@@ -104,7 +104,7 @@ describe('useIncrease', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('der erste Wert löst nichts aus; ein Anstieg meldet die Zahl der neuen', () => {
+  it('the first value triggers nothing; an increase reports the number of new ones', () => {
     const { result, rerender } = renderHook(({ count }) => useIncrease(count, 15_000, true), { initialProps: { count: 3 } });
     settle();
     expect(result.current.value).toBeNull();
@@ -114,7 +114,7 @@ describe('useIncrease', () => {
     expect(result.current.value).toBe(2);
   });
 
-  it('weitere Anstiege zählen dazu und starten die Zeit neu; nach ms weg', () => {
+  it('further increases add up and restart the timer; gone after ms', () => {
     const { result, rerender } = renderHook(({ count }) => useIncrease(count, 15_000, true), { initialProps: { count: 0 } });
     settle();
     rerender({ count: 1 });
@@ -127,7 +127,7 @@ describe('useIncrease', () => {
     expect(result.current.value).toBeNull();
   });
 
-  it('clear() blendet sofort aus', () => {
+  it('clear() hides at once', () => {
     const { result, rerender } = renderHook(({ count }) => useIncrease(count, 15_000, true), { initialProps: { count: 0 } });
     settle();
     rerender({ count: 1 });
@@ -138,7 +138,7 @@ describe('useIncrease', () => {
     expect(result.current.value).toBe(1);
   });
 
-  it('abgeschaltet meldet es nichts und holt Anstiege auch später nicht nach', () => {
+  it('disabled it reports nothing and does not catch up on increases later', () => {
     const { result, rerender } = renderHook(({ count, on }) => useIncrease(count, 15_000, on), { initialProps: { count: 0, on: false } });
     settle();
     rerender({ count: 2, on: false });

@@ -1,27 +1,27 @@
-// Anzeigeformate der beiden Stile. Negative Werte und NaN gelten als 0.
+// Display formats of both styles; negative values and NaN count as 0
 
-const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const whole = (n: number) => (Number.isFinite(n) && n > 0 ? Math.round(n) : 0);
 const two = (n: number) => String(n).padStart(2, '0');
 
-/** GTA V: `$184.000` */
+/** GTA V: `$184,000` */
 export function formatMoneyV(n: number): string {
-  return `$${String(whole(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+  return `$${String(whole(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
 }
 
-/** San Andreas: `$00184000` – acht Stellen, größere Zahlen ungekürzt */
+/** San Andreas: `$00184000`, eight digits, larger numbers unabridged */
 export function formatMoneySa(n: number): string {
   return `$${String(whole(n)).padStart(8, '0')}`;
 }
 
-/** Platzhalter für Zahlen ohne Board-Stand (nicht 0: das sähe aus wie ein leeres Board) */
+/** Placeholder for numbers without board data; 0 would look like an empty board */
 export const UNKNOWN = '–';
-/** Kontostand ohne Board-Stand: `$–` bzw. acht Striche wie die Stellen in San Andreas */
+/** Balance without board data: `$–`, or eight dashes like the San Andreas digits */
 export const MONEY_UNKNOWN_V = `$${UNKNOWN}`;
 export const MONEY_UNKNOWN_SA = '$--------';
 
-/** San Andreas als Betrag (Banner, Cheat): `$40000` */
+/** San Andreas amount for banner and cheat: `$40000` */
 export function formatAmountSa(n: number): string {
   return `$${whole(n)}`;
 }
@@ -31,19 +31,19 @@ export function formatClockSa(date: Date): string {
   return `${two(date.getHours())}:${two(date.getMinutes())}`;
 }
 
-/** GTA V: `Mittwoch 09:41` */
+/** GTA V: `Wednesday 09:41` */
 export function formatClockV(date: Date): string {
   return `${WEEKDAYS[date.getDay()]} ${formatClockSa(date)}`;
 }
 
-/** Anteil als ganze Prozent, auf 0..100 begrenzt: `0.424` → `42` */
+/** Fraction as whole percent, clamped to 0..100: `0.424` → `42` */
 export function percentOf(fraction: number): number {
   return Math.round(Math.min(1, Math.max(0, fraction)) * 100);
 }
 
-/** `1 offenes Ticket`, `5 offene Tickets` */
+/** `1 open ticket`, `5 open tickets` */
 export function openTickets(n: number): string {
-  return n === 1 ? '1 offenes Ticket' : `${n} offene Tickets`;
+  return n === 1 ? '1 open ticket' : `${n} open tickets`;
 }
 
 /** `0.42` → `42 %` */

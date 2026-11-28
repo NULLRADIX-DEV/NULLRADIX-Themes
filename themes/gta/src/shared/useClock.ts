@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 const MINUTE = 60_000;
 
-/** Aktuelle Zeit; aktualisiert sich zur vollen Minute */
+/** Current time; updates on the full minute */
 export function useClock(): Date {
   const [now, setNow] = useState(() => new Date());
 

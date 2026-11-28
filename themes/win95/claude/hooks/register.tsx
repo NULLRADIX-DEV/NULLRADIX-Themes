@@ -1,4 +1,4 @@
-// Claude-Theme „Windows 95“: setzt den Look aus look.ts (Farben und Szene) mit den Einstellungen, die NULLRADIX schreibt.
+// Claude theme Windows 95: applies colors and scene from look.ts with the NULLRADIX settings.
 import type { Register } from 'claude-code'
 
 import { lookFor } from './look'

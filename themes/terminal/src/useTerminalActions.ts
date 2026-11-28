@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useBoards, useColorScheme, useNav, useNavigate, useOpenSearch, useSettings, useShellParts, useUsage } from '@nullradix/theme-sdk';
 import type { TerminalActions, TerminalBoard } from './terminalCommands.js';
 
-/** Aktionen aus dem Host; den Befehlsverlauf ergänzt die Prompt-Zeile */
+/** Actions from the host; the prompt line adds the command history */
 export type HostActions = Omit<TerminalActions, 'history'>;
 
 // Reloads the page; an object so tests can replace it
@@ -43,7 +43,7 @@ export function useTerminalPath(): string {
   return address === section || address.startsWith(`${section}/`) ? address : section;
 }
 
-// Verbindet die Terminal-Befehle mit den Hooks des Theme-SDK: Navigation, Routenwechsel, Suche, Boards, Farbschema und Nutzung
+// Connects the terminal commands to the theme SDK hooks
 export function useTerminalActions(): HostActions {
   const nav = useNav();
   const navigate = useNavigate();
@@ -55,7 +55,7 @@ export function useTerminalActions(): HostActions {
   const hasSearch = useShellParts().search !== null;
   const path = useTerminalPath();
 
-  // Befehle laufen asynchron; sie lesen immer den neuesten Stand statt des Stands beim Abschicken
+  // Commands run async and read the latest state instead of the state at submit time
   const latest = useRef({ nav, boards, settings, scheme, usage, path, hasSearch });
   latest.current = { nav, boards, settings, scheme, usage, path, hasSearch };
 

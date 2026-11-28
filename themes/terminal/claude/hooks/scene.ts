@@ -1,14 +1,8 @@
-// Szene „Terminal“: fast schwarzer Grund der Palette mit leisem Phosphorglühen, gedimmte Protokollzeilen ziehen am
-// rechten Rand langsam nach oben, oben links blinkt ein Block-Cursor. Mitte (Gesprächstext) und Fuß (Eingabefeld)
-// bleiben ruhig. `crt` legt Scanlines, Vignette und ein leichtes Flimmern darüber.
-//
-// Bildschirmformate: Die Wurzel schneidet mit `xMidYMid slice` eine 1600 × 1000-Fläche zu. Wie viel davon sichtbar
-// bleibt, hängt vom Seitenverhältnis a der Szenenbox ab (schmal: x von 800 − 500a bis 800 + 500a, breit: y von
-// 500 − 800/a bis 500 + 800/a). Media-Regeln im <style> schieben die Logspalte an den sichtbaren rechten Rand, den
-// Cursor in die sichtbare linke obere Ecke und die Vignette auf den sichtbaren Ausschnitt. Animiert wird nur über
-// CSS; `prefers-reduced-motion` hält alles an.
+// Terminal scene: faint phosphor glow, drifting log lines, blinking cursor, optional CRT overlay.
 
-/** Farben, die die Szene braucht; rohe Werte aus theme.css */
+// Media rules keep log column, cursor and vignette in the visible part of the 1600 x 1000 canvas.
+
+/** Colors the scene needs; raw values from theme.css */
 export type SceneColors = {
   bg: string
   fg: string
@@ -22,7 +16,7 @@ export type SceneColors = {
 
 const W = 1600
 const H = 1000
-/** Breite der Logspalte in Einheiten der Wurzel */
+/** Width of the log column in root units */
 const COL = 230
 const LINE = 21
 const LINES = 48
@@ -32,7 +26,7 @@ function esc(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-/** Kleiner fester Zufall (mulberry32), damit jede Variante dieselben Zeilen zeigt */
+/** Small seeded mulberry32 random, each variant shows the same lines */
 function random(seed: number): () => number {
   let a = seed >>> 0
   return () => {
@@ -46,7 +40,7 @@ function random(seed: number): () => number {
 
 const COMMANDS = ['make test', 'git pull', 'ls -la', 'cat notes.txt', 'npm run build', 'tail -n 40 app.log', 'cd src', 'df -h', 'top -n 1', 'history | wc -l', 'git log -3', 'du -sh .']
 
-/** Protokollzeilen der Spalte, je Zeile ein <text> mit Spalten über tspan x (kein Leerraum, der zusammenfällt) */
+/** Log lines of the column, one text each, columns via tspan x since whitespace would collapse */
 function logLines(c: SceneColors): string {
   const rnd = random(0x7e41)
   const pick = (list: readonly string[]): string => list[Math.floor(rnd() * list.length)]!
@@ -93,10 +87,7 @@ function logLines(c: SceneColors): string {
   return out.join('')
 }
 
-/**
- * Lage eines Seitenverhältnis-Bereichs: sichtbarer rechter Rand R, linker Rand L, oberer Rand T (Wurzeleinheiten);
- * `k` verkleinert die Logspalte um ihren rechten Rand und die Bildmitte
- */
+/** Placement per aspect range: visible edges R, L, T in root units, k shrinks the log column */
 function place(r: number, l: number, t: number, k = 1): string {
   const sx = ((r - l) / W).toFixed(4)
   const sy = ((H - 2 * t) / H).toFixed(4)
@@ -113,40 +104,37 @@ function style(crt: boolean): string {
       ? '.flick{opacity:0;animation:flick 7s steps(1,end) infinite}@keyframes flick{0%{opacity:0}31%{opacity:.035}32%{opacity:0}67%{opacity:.025}68%{opacity:0}69%{opacity:.04}70%{opacity:0}}'
       : '',
     placements(),
-    // Hochkant liegt die Spalte zwangsläufig neben dem Text: dort leiser
+    // Portrait puts the column next to the text, keep it quieter
     '@media (max-aspect-ratio:1/1){.logs{opacity:.26}}',
     '@media (prefers-reduced-motion:reduce){.scroll,.cur,.flick{animation:none}}',
   ].join('')
 }
 
-/**
- * Media-Regeln in Stufen von 0,05 (schmal) bzw. 0,1 (breit) im Seitenverhältnis. Je Stufe gilt der Rand, der für
- * jedes a der Stufe noch sichtbar ist; spätere Regeln überschreiben frühere.
- */
+/** Media rules in aspect steps of 0.05 narrow and 0.1 wide, later ones override earlier ones */
 function placements(): string {
   const rules: string[] = []
   const right = (a: number) => Math.min(W, W / 2 + (H / 2) * a)
   const top = (a: number) => Math.max(0, H / 2 - W / 2 / a)
-  // Grundlage: a zwischen 1,6 und 1,7
+  // Base: a between 1.6 and 1.7
   rules.push(place(W, 0, Math.ceil(top(1.7))))
-  // Breiter: oben wird mehr abgeschnitten
+  // Wider: more is cut off at the top
   const wide = [1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.4, 2.6, 2.9, 3.2]
   wide.forEach((a, i) => {
     const next = wide[i + 1] ?? 3.6
     rules.push(`@media (min-aspect-ratio:${Math.round(a * 100)}/100){${place(W, 0, Math.ceil(top(next)))}}`)
   })
-  // Schmaler: links und rechts wird abgeschnitten; die Schwelle knapp unter a, damit genau a noch zur breiteren Stufe zählt
+  // Narrower: left and right are cut, a threshold just below a keeps exactly a in the wider step
   for (let step = 32; step >= 9; step--) {
     const a = step / 20
     const lo = (step - 1) / 20
     const r = Math.floor(right(lo))
-    // Hochkant kleiner, sonst nimmt die Spalte die halbe Breite ein
+    // Smaller in portrait, otherwise the column takes half the width
     rules.push(`@media (max-aspect-ratio:${Math.round(a * 1000) - 1}/1000){${place(r, W - r, 0, a <= 1 ? 0.8 : 1)}}`)
   }
   return rules.join('')
 }
 
-/** Das SVG der Szene für eine Palette; `crt` mit Scanlines, Vignette und Flimmern */
+/** Scene SVG for a palette; `crt` adds scanlines, vignette and flicker */
 export function sceneFor(c: SceneColors, crt: boolean): string {
   const lines = logLines(c)
   const defs = [

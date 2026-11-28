@@ -1,17 +1,16 @@
-// Lädt die Minecraft-Ressourcen beim ersten Start über den Asset-Proxy von NULLRADIX aus dem Client-JAR von Mojang.
-// Mojang-Dateien liegen nie im Paket; der Proxy cacht sie unter ~/.nullradix/themes/minecraft/cache/.
+// Loads assets from Mojang's client JAR via the asset proxy; never bundled, the proxy caches them
 import { themeAssetUrl } from '@nullradix/theme-sdk';
 import { useCallback, useEffect, useState } from 'react';
 import { NAV_ITEM_TEXTURE } from './navIcons.js';
 import { resolveSoundUrls, type SoundUrls } from './sounds.js';
 
-/** id aus manifest.json; Domain-Freigabe und Cache des Proxys gelten je Theme */
+/** id from manifest.json; the proxy's domain allowlist and cache are per theme */
 export const THEME_ID = 'minecraft';
 
-/** Feste Release-Version: die Pfade der Texturen im JAR ändern sich zwischen Versionen */
+/** Pinned release: texture paths inside the JAR change between versions */
 export const MINECRAFT_VERSION = '1.21.4';
 
-/** Versionsliste von Mojang */
+/** Mojang's version manifest */
 export const MANIFEST_URL = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 
 export const FONT_ATLAS = 'assets/minecraft/textures/font/ascii.png';
@@ -22,7 +21,7 @@ export const HOTBAR = 'assets/minecraft/textures/gui/sprites/hud/hotbar.png';
 export const HOTBAR_SELECTION = 'assets/minecraft/textures/gui/sprites/hud/hotbar_selection.png';
 export const LOGO = 'assets/minecraft/textures/gui/title/minecraft.png';
 
-/** Einträge im Client-JAR, die das Theme braucht */
+/** Client JAR entries the theme needs */
 export const MINECRAFT_ENTRIES: readonly string[] = [
   FONT_ATLAS,
   BUTTON,
@@ -34,7 +33,7 @@ export const MINECRAFT_ENTRIES: readonly string[] = [
   ...Object.values(NAV_ITEM_TEXTURE),
 ];
 
-/** Fehler beim Laden; `offline` heißt: Mojang nicht erreichbar, erneut versuchen hilft */
+/** Loading error; `offline` means Mojang is unreachable and retrying helps */
 export interface MinecraftResourceError {
   status: number | null;
   code: string;
@@ -46,9 +45,9 @@ export interface MinecraftResources {
   phase: 'manifest' | 'jar' | 'entries' | 'ready' | 'error';
   done: number;
   total: number;
-  /** Proxy-URL je Eintrag aus MINECRAFT_ENTRIES, vollständig erst bei `ready` */
+  /** Proxy URL per MINECRAFT_ENTRIES entry, complete only at `ready` */
   urls: Record<string, string>;
-  /** Proxy-URL je Ton; leer, solange der Asset-Index fehlt (dann bleibt das Theme still) */
+  /** Proxy URL per sound; empty while the asset index is missing, the theme stays silent then */
   soundUrls: SoundUrls;
   error:MinecraftResourceError | null;
   retry: () => void;
@@ -65,7 +64,7 @@ class ResourceError extends Error implements MinecraftResourceError {
   }
 }
 
-// Fehlerantwort des Proxys (`{ code, message }`) in einen verständlichen Fehler übersetzen
+// Turn the proxy's error response, `{ code, message }`, into a readable error
 async function proxyError(res: Response): Promise<ResourceError> {
   let code = `http_${res.status}`;
   let detail = res.statusText;
@@ -74,50 +73,50 @@ async function proxyError(res: Response): Promise<ResourceError> {
     if (typeof body.code === 'string') code = body.code;
     if (typeof body.message === 'string') detail = body.message;
   } catch {
-    // kein JSON
+    // not JSON
   }
   if (res.status === 403) {
-    return new ResourceError(403, code, `Fehlende Domain-Freigabe für Mojang im Manifest (permissions.network): ${detail}`, false);
+    return new ResourceError(403, code, `Missing domain permission for Mojang in the manifest (permissions.network): ${detail}`, false);
   }
-  if (res.status === 502 || res.status === 504) return new ResourceError(res.status, code, `Mojang nicht erreichbar: ${detail}`, true);
+  if (res.status === 502 || res.status === 504) return new ResourceError(res.status, code, `Mojang unreachable: ${detail}`, true);
   return new ResourceError(res.status, code, detail || `HTTP ${res.status}`, false);
 }
 
-// Eine Ressource über den Proxy anfragen; loggt den Cache-Kopf als Beleg für Treffer/Fehlschlag
+// Fetch a resource via the proxy; logs the cache header as evidence of hit/miss
 async function proxied(proxyUrl: string, label: string, signal?: AbortSignal): Promise<Response> {
   let res: Response;
   try {
     res = await fetch(proxyUrl, { signal });
   } catch (e) {
     if (signal?.aborted) throw e;
-    throw new ResourceError(null, 'network', e instanceof Error ? e.message : 'Netzwerkfehler', true);
+    throw new ResourceError(null, 'network', e instanceof Error ? e.message : 'Network error', true);
   }
   if (!res.ok) throw await proxyError(res);
   console.info(`[minecraft] ${label}`, { cache: res.headers.get('X-NULLRADIX-Cache') });
   return res;
 }
 
-/** Versions-JSON, soweit das Theme sie liest */
+/** Version JSON, as far as the theme reads it */
 export interface VersionJson {
   downloads?: { client?: { url?: string } };
   assetIndex?: { url?: string };
 }
 
-/** URL des Client-JARs einer Version: Versionsliste → Versions-JSON → `downloads.client.url` */
+/** Client JAR URL of a version: version list → version JSON → `downloads.client.url` */
 export async function resolveClientJar(themeId: string, version: string, signal?: AbortSignal): Promise<string> {
   return (await resolveVersion(themeId, version, signal)).jar;
 }
 
-// Versions-JSON und JAR-URL; die Versions-JSON dient danach auch der Sound-Auflösung
+// Version JSON and JAR URL; the version JSON is reused to resolve the sounds
 async function resolveVersion(themeId: string, version: string, signal?: AbortSignal): Promise<{ jar: string; meta: VersionJson }> {
-  const manifest = (await (await proxied(themeAssetUrl(themeId, MANIFEST_URL), 'Versionsliste', signal)).json()) as {
+  const manifest = (await (await proxied(themeAssetUrl(themeId, MANIFEST_URL), 'version list', signal)).json()) as {
     versions?: { id: string; url: string }[];
   };
   const entry = manifest.versions?.find((v) => v.id === version);
-  if (!entry) throw new ResourceError(null, 'version_not_found', `Minecraft ${version} steht nicht in der Versionsliste von Mojang.`, false);
-  const meta = (await (await proxied(themeAssetUrl(themeId, entry.url), `Versions-JSON ${version}`, signal)).json()) as VersionJson;
+  if (!entry) throw new ResourceError(null, 'version_not_found', `Minecraft ${version} is not in Mojang's version list.`, false);
+  const meta = (await (await proxied(themeAssetUrl(themeId, entry.url), `version JSON ${version}`, signal)).json()) as VersionJson;
   const jar = meta.downloads?.client?.url;
-  if (!jar) throw new ResourceError(null, 'client_jar_missing', `Versions-JSON ${version} nennt kein Client-JAR.`, false);
+  if (!jar) throw new ResourceError(null, 'client_jar_missing', `Version JSON ${version} names no client JAR.`, false);
   return { jar, meta };
 }
 
@@ -125,7 +124,7 @@ type State = Omit<MinecraftResources, 'retry'>;
 
 const initial = (): State => ({ phase: 'manifest', done: 0, total: MINECRAFT_ENTRIES.length, urls: {}, soundUrls: {}, error: null });
 
-/** Lädt alle Einträge; `retry` startet nach einem Fehler neu */
+/** Loads all entries; `retry` restarts after an error */
 export function useMinecraftResources(): MinecraftResources {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<State>(initial);
@@ -140,11 +139,11 @@ export function useMinecraftResources(): MinecraftResources {
 
     (async () => {
       const { jar, meta } = await resolveVersion(THEME_ID, MINECRAFT_VERSION, signal);
-      // Töne nebenher: zählen nicht zum Fortschritt und halten das Gate nicht auf
+      // Sounds load on the side: they don't count toward progress and don't hold up the gate
       void resolveSoundUrls(THEME_ID, meta, signal).then((soundUrls) => update({ soundUrls }));
       update({ phase: 'entries' });
       const urls: Record<string, string> = {};
-      // Nacheinander: der erste Eintrag lädt das JAR in den Proxy-Cache, die weiteren treffen ihn
+      // Sequential: the first entry pulls the JAR into the proxy cache, the rest hit it
       for (const [i, entry] of MINECRAFT_ENTRIES.entries()) {
         const url = themeAssetUrl(THEME_ID, jar, { entry });
         const res = await proxied(url, entry, signal);

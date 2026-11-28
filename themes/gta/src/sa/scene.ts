@@ -1,11 +1,9 @@
-// Vorort bei Sonnenuntergang im Stil San Andreas als Daten: Hochhäuser in der Ferne, Häuser mit Dächern und Fenstern,
-// Strommasten mit Leitungen, Fahrbahnmarkierung und Palmen auf einer Fläche 1440 × 900. Selbst gezeichnet nach der
-// Preview; ein fester Zufallsstartwert sorgt dafür, dass die Szene immer gleich aussieht.
+// San Andreas sunset suburb as 1440 × 900 data; a fixed random seed keeps the scene identical
 import { random, type Palm, type Rect } from '../shared/scene.js';
 
 export interface SaSceneData {
   far: Rect[];
-  houses: string[]; // Pfade: Hauskörper und Dach
+  houses: string[]; // paths: house body and roof
   windows: Rect[];
   poles: { d: string; width: number }[];
   dashes: Rect[];
@@ -15,7 +13,7 @@ export interface SaSceneData {
 const int = (n: number) => n | 0;
 const fix = (n: number) => Math.round(n);
 
-// Hochhäuser der Innenstadt hinter dem Hügel, in der Mitte am höchsten
+// Downtown towers behind the hill, tallest in the middle
 function farRow(next: () => number): Rect[] {
   const out: Rect[] = [];
   for (let x = 150; x < 720; ) {
@@ -27,7 +25,7 @@ function farRow(next: () => number): Rect[] {
   return out;
 }
 
-// Flache Häuser, gut die Hälfte mit Satteldach, je bis zu drei erleuchtete Fenster
+// Low houses, over half with a gable roof, each with up to three lit windows
 function houseRow(next: () => number): { houses: string[]; windows: Rect[] } {
   const houses: string[] = [];
   const windows: Rect[] = [];
@@ -48,7 +46,7 @@ function houseRow(next: () => number): { houses: string[]; windows: Rect[] } {
   return { houses, windows };
 }
 
-// Strommasten mit zwei Querträgern und durchhängenden Leitungen dazwischen
+// Power poles with two crossbars and sagging lines between them
 function poleRow(): { d: string; width: number }[] {
   const xs = [118, 452, 800, 1150, 1496];
   const out: { d: string; width: number }[] = [];
@@ -65,7 +63,7 @@ function poleRow(): { d: string; width: number }[] {
   return out;
 }
 
-// Palme wie in der Preview: gebogener Stamm, acht Wedel, Krone als Punkt
+// Palm from the preview: curved trunk, eight fronds, crown as a dot
 function palm(x: number, y: number, h: number, lean: number, L: number): Palm {
   const tx = x + lean;
   const ty = y - h;
@@ -106,7 +104,7 @@ function build(): SaSceneData {
 
 let cached: SaSceneData | null = null;
 
-/** Die Szene; einmal berechnet, danach aus dem Speicher */
+/** The scene, computed once and then cached */
 export function saSceneData(): SaSceneData {
   cached ??= build();
   return cached;

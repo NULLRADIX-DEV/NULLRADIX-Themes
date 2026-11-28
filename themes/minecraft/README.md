@@ -1,84 +1,84 @@
-# Minecraft-Theme
+# Minecraft theme
 
-Referenz-Theme für Code-Themes mit fremden Ressourcen. Es ersetzt die Slots `Shell` und `NavIcon`
-und lädt Schrift-Atlas, Button-Texturen, Panorama, Hotbar, Logo und Item-Symbole aus dem
-Minecraft-Client von Mojang.
+Reference theme for code themes with third-party resources. It replaces the `Shell` and `NavIcon` slots
+and loads the font atlas, button textures, panorama, hotbar, logo and item icons from Mojang's
+Minecraft client.
 
-## Menü-Layout
+## Menu layout
 
-Die Shell sieht aus wie der Titelbildschirm des Spiels:
+The shell looks like the title screen of the game:
 
-- **Hintergrund:** die 6 Panorama-Bilder als Würfel um den Betrachter, langsam drehend. Bei
-  „Bewegung reduzieren“ (`prefers-reduced-motion`) steht das Bild still. Ohne Ressourcen ein ruhiger
-  Erdbraun-Verlauf.
-- **Hotbar** (unten, `navigation` „Hauptnavigation“): 9 Felder, eins je Navigationsziel, mit einem
-  Item-Symbol (Karte = Board, Uhr = Dashboard, Bündel = Meine Aufgaben, Buch und Feder = Sessions,
-  Buch = Fragen, beschriebenes Buch = Dokumente, Fernrohr = Suche, Kompass = Anleitung, Redstone =
-  Einstellungen). Das aktive Feld trägt den Auswahl-Rahmen, sein Name steht darüber.
-  - Klick auf ein Feld öffnet die Seite.
-  - Tasten **1–9** wählen das Feld (nicht beim Tippen in Feldern, nicht mit Strg/Alt).
-  - **Mausrad** über der Hotbar wechselt zum Nachbarfeld, am Rand rundherum.
-- **Titelmenü** (`menu` „Hauptmenü“): öffnet über den Knopf „Menü“ oben links oder mit **Esc**
-  (außerhalb von Feldern und Dialogen) und erscheint auch, wenn keine Seite offen ist. Die
-  Navigationsziele stehen als große Minecraft-Knöpfe darin, dazu „Suchen …“ für die globale Suche.
-  Pfeiltasten wandern, Enter öffnet, Esc schließt und gibt den Fokus an den Knopf „Menü“ zurück.
-- **Kopfzeile:** Suche, Board-Auswahl, Claude-Verbrauch und Verbindungsstatus des Hosts.
-- **Seite:** im Panel mit halbtransparentem dunklem Grund; Fließtext in normaler Schrift.
+- **Background:** the 6 panorama images as a cube around the viewer, turning slowly. With
+  "reduce motion" (`prefers-reduced-motion`) the image stands still. Without resources, a calm
+  earth-brown gradient.
+- **Hotbar** (bottom, `navigation` "Main navigation"): 9 slots, one per navigation target, each with an
+  item icon (map = Board, clock = Dashboard, bundle = My tasks, book and quill = Sessions,
+  book = Questions, written book = Documents, spyglass = Search, compass = Guide, redstone =
+  Settings). The active slot carries the selection frame, its name is shown above it.
+  - Clicking a slot opens the page.
+  - Keys **1–9** pick the slot (not while typing in fields, not with Ctrl/Alt).
+  - The **mouse wheel** over the hotbar moves to the neighbouring slot and wraps at the ends.
+- **Title menu** (`menu` "Main menu"): opens with the "Menu" button at the top left or with **Esc**
+  (outside fields and dialogs) and also appears when no page is open. The navigation targets are
+  listed as large Minecraft buttons, plus "Search…" for the global search.
+  Arrow keys move, Enter opens, Esc closes and returns focus to the "Menu" button.
+- **Header:** search, board switcher, Claude usage and the host's connection status.
+- **Page:** in a panel on a semi-transparent dark background; body text in the normal font.
 
-Knöpfe, Hotbar-Namen und Überschriften nutzen die Bitmap-Schrift aus `ascii.png`
-(`src/BitmapText.tsx`). Der Text bleibt im DOM (unsichtbar über den Glyphen), Screenreader und
-Kopieren funktionieren also. Zeichen außerhalb von ASCII (Umlaute, „…“) und alles vor dem Laden des
-Atlas erscheinen in einer Rückfallschrift.
+Buttons, hotbar names and headings use the bitmap font from `ascii.png` (`src/BitmapText.tsx`).
+The text stays in the DOM (invisible above the glyphs), so screen readers and copying work.
+Characters outside ASCII (umlauts, "…") and everything before the atlas has loaded appear in a
+fallback font.
 
-## Keine Mojang-Dateien im Paket
+## No Mojang files in the package
 
-Texturen, Schriften und das Client-JAR gehören Mojang (EULA) und werden **nie** mitverteilt –
-weder im Repo noch im `.nullradix`-Paket, auch nicht als Test-Fixture. Das Paket enthält nur
-`manifest.json`, `theme.css` und `main.js`. Ein Test (`tests/package.test.ts`) prüft das.
+Textures, fonts and the client JAR belong to Mojang (EULA) and are **never** distributed, neither
+in the repo nor in the `.nullradix` package, not even as a test fixture. The package holds only
+`manifest.json`, `theme.css` and `main.js`. A test (`tests/package.test.ts`) checks this.
 
-## Laden beim ersten Start
+## Loading on first start
 
-`src/resources.ts` fragt alles über den Asset-Proxy von NULLRADIX an (`/api/v1/themes/minecraft/fetch`):
+`src/resources.ts` requests everything through the NULLRADIX asset proxy (`/api/v1/themes/minecraft/fetch`):
 
-1. Versionsliste `piston-meta.mojang.com/mc/game/version_manifest_v2.json`
-2. Versions-JSON der festen Version (`MINECRAFT_VERSION`, derzeit 1.21.4) → URL des Client-JARs
-3. Je Eintrag des JARs (`entry=…`) nacheinander: der erste lädt das JAR (rund 30 MiB) in den
-   Proxy-Cache, die weiteren lesen daraus
+1. Version list `piston-meta.mojang.com/mc/game/version_manifest_v2.json`
+2. Version JSON of the pinned version (`MINECRAFT_VERSION`, currently 1.21.4) → URL of the client JAR
+3. One request per JAR entry (`entry=…`), one after another: the first loads the JAR (about 30 MiB)
+   into the proxy cache, the others read from it
 
-Oben in der Shell steht dabei „Minecraft-Ressourcen werden geladen … n/21“. Jeder Schritt wird in
-der Browser-Konsole als `[minecraft] … { cache: 'miss' | 'hit' }` geloggt.
+Meanwhile the top of the shell shows "Loading Minecraft resources… n/21". Every step is logged to
+the browser console as `[minecraft] … { cache: 'miss' | 'hit' }`.
 
 ## Cache
 
-Der Proxy legt die Antworten unter `~/.nullradix/themes/minecraft/cache/` ab. Ab dem zweiten Start
-kommt alles aus dem Cache (`cache: hit`), es geht nichts mehr ins Netz. Wer den Ordner löscht,
-lädt beim nächsten Start neu.
+The proxy stores the responses under `~/.nullradix/themes/minecraft/cache/`. From the second start
+on everything comes from the cache (`cache: hit`) and nothing goes to the network. Deleting the
+folder downloads everything again on the next start.
 
 ## Offline
 
-Ohne Netz (oder wenn Mojang nicht antwortet, Proxy-Status 502) zeigt die Shell den Hinweis
-„Keine Verbindung zu Mojang …“ mit dem Knopf „Erneut versuchen“. Die Seite bleibt bedienbar,
-nur die Texturen fehlen; dann gelten die Rückfall-Farben aus `theme.css`. Antwortet der Proxy
-mit 403, fehlt die Domain-Freigabe im Manifest – der Hinweis nennt das.
+Without network (or when Mojang does not answer, proxy status 502) the shell shows the notice
+"No connection to Mojang…" with a "Try again" button. The page stays usable, only the textures
+are missing; the fallback colors from `theme.css` apply. If the proxy answers 403, the domain is
+missing from the manifest's permissions, and the notice says so.
 
 ## Sounds
 
-Knöpfe klicken, ein Feldwechsel der Hotbar (Klick, Tasten 1–9, Mausrad) macht „pop“, das
-Öffnen des Titelmenüs spielt einen eigenen Ton. Die Töne liegen nicht im Client-JAR, sondern
-im Asset-Index der Version: Versions-JSON → `assetIndex.url` → Hash → 
-`resources.download.minecraft.net/<ab>/<hash>`, alles über den Asset-Proxy. Fehlt der Index
-oder ein Eintrag, bleibt das Theme still und voll bedienbar.
+Buttons click, a hotbar slot change (click, keys 1–9, mouse wheel) makes a "pop", and opening the
+title menu plays its own sound. The sounds are not in the client JAR but in the version's asset
+index: version JSON → `assetIndex.url` → hash → `resources.download.minecraft.net/<ab>/<hash>`,
+all through the asset proxy. If the index or an entry is missing, the theme stays silent and fully
+usable.
 
-Der Schalter „Sounds“ unter Einstellungen → Darstellung (Theme-Einstellung `sounds`,
-standardmäßig an) schaltet die Töne ab; der Wert wird je Theme gespeichert.
+The "Sounds" switch under Settings → Appearance (theme setting `sounds`, on by default) turns the
+sounds off; the value is stored per theme.
 
-## Freigegebene Domains
+## Allowed domains
 
 `permissions.network`: `piston-meta.mojang.com`, `piston-data.mojang.com`,
-`launchermeta.mojang.com`, `launcher.mojang.com`, `resources.download.minecraft.net` (Sounds).
-Andere Domains lehnt der Proxy ab.
+`launchermeta.mojang.com`, `launcher.mojang.com`, `resources.download.minecraft.net` (sounds).
+The proxy refuses other domains.
 
-## Bauen
+## Build
 
 ```
 cd themes/minecraft

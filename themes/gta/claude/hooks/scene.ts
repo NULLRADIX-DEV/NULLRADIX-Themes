@@ -1,19 +1,11 @@
-// Szenen des Claude-Themes „GTA“: eigene Kunst aus Rechtecken und Kurven, keine Logos, Figuren, Karten oder
-// Schriften der Spiele. GTA V: Küstenstadt in der Abenddämmerung (Skyline rechts, Palmen links, tiefe Sonne im
-// Hitzeflimmern, ein Flugzeug zieht oben vorbei). San Andreas: dunstiger, orange-grüner Smog der Neunziger mit
-// Hügeln links, flacher Skyline rechts und leichtem Filmkorn.
-//
-// Aufbau: Zeichenfläche 1600 × 1000 mit `xMidYMid slice`. Ein verschachteltes <svg> mit eigenem
-// preserveAspectRatio hilft hier nicht, weil `slice` die Ränder der Zeichenfläche selbst abschneidet. Die Randmotive
-// liegen deshalb in Gruppen .L (links unten), .R (rechts unten) und .B (Boden über die ganze Breite), die per
-// @media (aspect-ratio) so verschoben und verkleinert werden, dass sie vom hohen Handy bis zum breiten Fenster im
-// sichtbaren Ausschnitt bleiben. Die Mitte (Text) und der Fuß (Eingabefeld) tragen nur Himmel, Glühen und Dunst.
-// Bewegung nur über CSS im eigenen <style>; prefers-reduced-motion hält alles an.
+// GTA Claude scenes: original art from rectangles and curves, V coastal dusk, SA hazy smog.
+
+// Edge motifs sit in groups .L, .R, .B and shift via @media to stay visible at any aspect ratio.
 import type { NullradixScene } from './nullradix-look'
 
 export type Style = 'v' | 'sa'
 
-/** Zufallszahlen mit festem Startwert (mulberry32), damit jede Variante bei jedem Start dasselbe SVG liefert */
+/** Seeded mulberry32 random, same SVG for each variant on every start */
 function rng(seed: number): () => number {
   let a = seed >>> 0
   return () => {
@@ -25,12 +17,12 @@ function rng(seed: number): () => number {
   }
 }
 
-/** Zahl mit höchstens einer Nachkommastelle, damit das SVG klein bleibt */
+/** Number with at most one decimal place to keep the SVG small */
 const n = (v: number): string => String(Math.round(v * 10) / 10)
 
 type Point = readonly [number, number]
 
-/** Geschlossener Hügelzug durch die Punkte (Mittelpunkt-Glättung), unten bis y = 1200 aufgefüllt */
+/** Closed hill range through the points with midpoint smoothing, filled down to y = 1200 */
 function ridge(points: readonly Point[]): string {
   const first = points[0]!
   const last = points[points.length - 1]!
@@ -43,17 +35,14 @@ function ridge(points: readonly Point[]): string {
   return `${d}L${n(last[0])} ${n(last[1])}V1200Z`
 }
 
-/** Gebäude: linke Kante, Breite, Oberkante; unten reicht es bis y = 1200 */
+/** Building: left edge, width, top edge; reaches down to y = 1200 */
 type Building = readonly [number, number, number]
 
 function blocks(list: readonly Building[]): string {
   return list.map(([x, w, top]) => `M${x} 1200V${top}H${x + w}V1200Z`).join('')
 }
 
-/**
- * Fenster der Gebäude, nach Eimern getrennt: je Eimer ein Pfad aus kleinen Rechtecken. `twinkle` Eimer mit den
- * Klassen t0…t(n-1) gehen langsam an und aus; die übrigen leuchten still.
- */
+/** Building windows in buckets, one rect path each; the first `twinkle` buckets blink slowly */
 function windows(
   list: readonly Building[],
   rand: () => number,
@@ -76,7 +65,7 @@ function windows(
   return out
 }
 
-/** CSS für die Fenster-Klassen: verschiedene Längen und Startpunkte, damit nie zwei Gruppen im Gleichtakt blinken */
+/** CSS for the window classes with varied lengths and offsets to avoid blinking in sync */
 function twinkleCss(count: number, base: number): string {
   const lengths = [9, 13, 17, 11, 19, 23, 15, 21, 27, 12]
   let css = ''
@@ -84,13 +73,13 @@ function twinkleCss(count: number, base: number): string {
     const kf = i % 2 === 0 ? 'tw' : 'tu'
     css += `.t${i}{animation:${kf} ${n(lengths[i % lengths.length]! * base)}s ${-((i * 3.7) % 11).toFixed(1)}s infinite}`
   }
-  // tw: meist an, kurz aus; tu: meist aus, kurz an
+  // tw: mostly on, briefly off; tu: mostly off, briefly on
   css += '@keyframes tw{0%,70%{opacity:1}75%,92%{opacity:.08}97%,100%{opacity:1}}'
   css += '@keyframes tu{0%,62%{opacity:.08}67%,90%{opacity:1}95%,100%{opacity:.08}}'
   return css
 }
 
-/** Palme: Stamm von (bx, 1200) zur Krone (cx, cy), Wedel mit Schwanken um die Krone */
+/** Palm: trunk from the base at bx to the crown at cx, cy, fronds swaying around the crown */
 function palm(bx: number, cx: number, cy: number, size: number, bend: number, sway: string, fill: string): string {
   const by = 1200
   const wb = 9 * size
@@ -100,7 +89,7 @@ function palm(bx: number, cx: number, cy: number, size: number, bend: number, sw
   const trunk =
     `M${n(bx - wb)} ${by}Q${n(kx - wb * 0.7)} ${n(ky)} ${n(cx - wt)} ${n(cy)}` +
     `L${n(cx + wt)} ${n(cy)}Q${n(kx + wb * 0.7)} ${n(ky)} ${n(bx + wb)} ${by}Z`
-  // Winkel in Grad, 0 = rechts, positiv nach unten; Länge relativ zur Größe
+  // Angle in degrees, 0 = right, positive downwards; length relative to size
   const fronds: [number, number][] = [
     [-172, 1], [-150, 1.05], [-128, 0.9], [-104, 0.7], [-80, 0.72], [-56, 0.92], [-32, 1.05], [-8, 1],
     [18, 0.85], [160, 0.85], [196, 0.7],
@@ -111,7 +100,7 @@ function palm(bx: number, cx: number, cy: number, size: number, bend: number, sw
     const L = 92 * size * len
     const ca = Math.cos(a)
     const sa = Math.sin(a)
-    // Spitze hängt umso tiefer, je waagerechter der Wedel steht
+    // Tip hangs lower the more horizontal the frond is
     const tx = cx + ca * L
     const ty = cy + sa * L + Math.abs(ca) * L * 0.42
     const mx = cx + ca * L * 0.55
@@ -129,10 +118,9 @@ function palm(bx: number, cx: number, cy: number, size: number, bend: number, sw
   ).replace(/<path /g, `<path fill="${fill}" `).replace('<circle ', `<circle fill="${fill}" `)
 }
 
-/** Feste Lage der Randmotive je Seitenverhältnis (siehe Kopf). Werte für 1600 × 1000 */
+/** Fixed edge motif positions per aspect ratio, see header. Values for 1600 x 1000 */
 function pinCss(): string {
-  // Schmaler als 8:5: die Zeichenfläche verliert links und rechts je 800 − 500·a; a = untere Grenze der Stufe.
-  // Die erste Stufe endet knapp unter 8:5, damit genau 8:5 (1440 × 900) unverschoben bleibt
+  // Steps move the edge motifs by the canvas crop; the first ends just below 8:5, keeping 8:5 fixed
   const narrow: [string, number, number][] = [
     ['159/100', 150, 1],
     ['13/10', 300, 0.9],
@@ -140,7 +128,7 @@ function pinCss(): string {
     ['3/4', 520, 0.62],
     ['14/25', 590, 0.5],
   ]
-  // Breiter als 8:5: unten fehlen 500 − 800/a; der Boden rückt so weit hoch, wie an der unteren Grenze fehlt
+  // Wider than 8:5 the bottom misses 500 - 800/a; the ground rises by the miss at the lower bound
   const wide: [string, number][] = [
     ['19/10', 79],
     ['23/10', 152],
@@ -160,7 +148,7 @@ const STILL = '@media (prefers-reduced-motion:reduce){*{animation:none!important
 const ROOT =
   '<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">'
 
-// ==== GTA V: Küstenstadt in der Abenddämmerung ====
+// ==== GTA V: coastal city at dusk ====
 
 const V_SKYLINE: Building[] = [
   [1030, 50, 905],
@@ -175,7 +163,7 @@ const V_SKYLINE: Building[] = [
   [1482, 36, 792],
   [1516, 58, 720],
   [1572, 52, 812],
-  // Jenseits des Rands: füllen die Lücke, die zwischen zwei Stufen der Verschiebung entsteht
+  // Beyond the edge: fill the gap between two shift steps
   [1624, 60, 758],
   [1684, 46, 846],
   [1730, 90, 704],
@@ -184,7 +172,7 @@ const V_SKYLINE: Building[] = [
 function sceneV(accent: string): string {
   const rand = rng(1985)
 
-  // Sterne nur im oberen Drittel, schwach; einige funkeln
+  // Stars only in the upper third, faint; some twinkle
   let stars = ''
   for (let i = 0; i < 34; i++) {
     const x = rand() * 1600
@@ -196,7 +184,7 @@ function sceneV(accent: string): string {
   const win = windows(V_SKYLINE, rand, { lit: 0.24, twinkle: 10, cool: 0.2, dim: 0.18, floor: 1000 })
   const tw = win.tw.map((d, i) => (d ? `<path class="t${i}" d="${d}"/>` : '')).join('')
 
-  // Spiegelung der Sonne auf dem Wasser
+  // Sun reflection on the water
   let glints = ''
   for (let i = 0; i < 7; i++) {
     const y = 938 + i * 8
@@ -244,7 +232,7 @@ function sceneV(accent: string): string {
     '</defs>' +
     '<rect width="1600" height="1000" fill="url(#sky)"/>' +
     `<g fill="#fff">${stars}</g>` +
-    // Glühen über dem Horizont und Wasser liegen am Boden
+    // Glow above the horizon, water at the ground
     '<rect class="B" x="-200" y="560" width="2000" height="640" fill="url(#glow)"/>' +
     '<g class="R"><circle cx="1040" cy="806" r="330" fill="url(#halo)"/><circle cx="1040" cy="806" r="56" fill="url(#sun)"/>' +
     `<path fill="#3b2b46" fill-opacity=".6" d="${ridge([[560, 912], [700, 884], [840, 896], [980, 868], [1120, 886], [1270, 856], [1420, 874], [1660, 860], [1880, 872]])}"/></g>` +
@@ -253,7 +241,7 @@ function sceneV(accent: string): string {
     '<g class="B"><rect x="-200" y="926" width="2000" height="300" fill="url(#sea)"/>' +
     '<path d="M-200 926H1800" stroke="#f6b06a" stroke-opacity=".45" stroke-width="1.5"/></g>' +
     `<g class="R" stroke="#ffc07a" stroke-width="2.2">${glints}</g>` +
-    // Skyline mit Dachaufbauten, Neonkanten in der Akzentfarbe und Fenstern
+    // Skyline with rooftop gear, neon edges in the accent color and windows
     '<g class="R">' +
     `<path fill="url(#bld)" d="${blocks(V_SKYLINE)}M1226 702V676H1272V702ZM1240 678V660H1258V678ZM1328 642V618H1368V642ZM1344 620L1348 556L1352 620ZM1530 722V708H1548V722Z"/>` +
     '<path d="M1440 684V640M1466 684V656M1182 792V770" stroke="#0b0e17" stroke-width="2"/>' +
@@ -264,13 +252,13 @@ function sceneV(accent: string): string {
     '<circle class="bc" cx="1348" cy="556" r="8" fill="#ff4b3a" opacity=".3"/><circle class="bc" cx="1348" cy="556" r="2.6" fill="#ff6a50"/>' +
     '</g>' +
     `<g class="L">${palms}</g>` +
-    // Flugzeug: rotes Positionslicht, weißer Blitz
+    // Plane: red position light, white flash
     '<g class="pl"><circle cx="0" cy="232" r="2.1" fill="#ff5a48" opacity=".85"/><circle class="bk" cx="-7" cy="232" r="1.6" fill="#ffffff"/></g>' +
     '</svg>'
   )
 }
 
-// ==== San Andreas: Smog der Neunziger ====
+// ==== San Andreas: nineties smog ====
 
 const SA_BACK: Building[] = [
   [990, 70, 820],
@@ -300,7 +288,7 @@ const SA_FRONT: Building[] = [
   [1702, 120, 852],
 ]
 
-/** Kachel des Filmkorns: helle und dunkle Punkte, je ein Pfad */
+/** Film grain tile: light and dark dots, one path each */
 function grainTile(id: string, size: number, rand: () => number): string {
   let light = ''
   let dark = ''
@@ -325,7 +313,7 @@ function sceneSa(accent: string): string {
 
   const palms = palm(70, 94, 432, 0.62, 10, 's0', '#17120a') + palm(128, 116, 496, 0.56, -8, 's1', '#1b150c')
 
-  // Strommast links mit drei durchhängenden Leitungen, die zum Rand laufen
+  // Pylon left with three sagging wires running to the edge
   const pole =
     '<g fill="#17120a"><path d="M245 1200V556H252V1200Z"/><path d="M224 574H274V579H224ZM230 592H268V596H230Z"/></g>' +
     '<path fill="none" stroke="#17120a" stroke-width="1.4" d="M226 574Q60 660 -260 600M249 572Q80 650 -260 576M272 574Q90 680 -260 628"/>'
@@ -365,9 +353,9 @@ function sceneSa(accent: string): string {
     '</defs>' +
     '<rect width="1600" height="1000" fill="url(#sky)"/>' +
     '<rect class="B" x="-200" y="540" width="2000" height="660" fill="url(#glow)"/>' +
-    // Sonne als blasse Scheibe im Dunst über den Hügeln
+    // Sun as a pale disc in the haze above the hills
     '<g class="L"><circle cx="390" cy="610" r="260" fill="url(#halo)"/><circle cx="390" cy="610" r="44" fill="#f3d79c" opacity=".5"/>' +
-    // Hügelzüge laufen nach rechts sanft unter den Rand aus, damit keine senkrechte Kante stehen bleibt
+    // Hill ranges fade out right below the edge to avoid a vertical cut
     `<path fill="#5d4a2b" fill-opacity=".8" d="${ridge([[-260, 690], [-60, 702], [80, 668], [220, 690], [380, 652], [540, 690], [700, 722], [860, 772], [1000, 830], [1120, 930], [1200, 1080], [1230, 1200]])}"/>` +
     `<path fill="#3d311d" d="${ridge([[-260, 730], [-60, 738], [110, 714], [260, 744], [420, 732], [600, 792], [780, 860], [900, 950], [970, 1090], [990, 1200]])}"/></g>` +
     '<g class="R">' +
@@ -378,7 +366,7 @@ function sceneSa(accent: string): string {
     '<ellipse class="h1" cx="1120" cy="850" rx="820" ry="90" fill="url(#ho)"/>' +
     '<ellipse class="h3" cx="900" cy="560" rx="900" ry="70" fill="url(#hg)" opacity=".55"/>' +
     '</g>' +
-    // Grünlicher Smog liegt über Ferne und Mitte, der Vordergrund bleibt satt
+    // Greenish smog over distance and middle, the foreground stays rich
     '<rect class="B" x="-200" y="300" width="2000" height="900" fill="url(#smog)"/>' +
     `<g class="L"><path fill="#231b10" d="${ridge([[-260, 790], [-60, 806], [90, 784], [240, 818], [420, 884], [580, 960], [660, 1060], [690, 1200]])}"/>${pole}${palms}</g>` +
     '<g class="R">' +
@@ -397,11 +385,11 @@ function sceneSa(accent: string): string {
 }
 
 const ALT: Record<Style, string> = {
-  v: 'Küstenstadt in der Abenddämmerung: Skyline mit funkelnden Fenstern rechts, Palmen links, tiefe Sonne über dem Wasser',
-  sa: 'Dunstiger, orange-grüner Smog über der Stadt: Hügel und Strommast links, flache Skyline rechts, leichtes Filmkorn',
+  v: 'Coastal city at dusk: skyline with twinkling windows right, palms left, low sun over the water',
+  sa: 'Hazy orange-green smog over the city: hills and pylon left, flat skyline right, light film grain',
 }
 
-/** Szene des Stils; `accent` färbt Neon und Leuchtfeuer, `tint` ist surface-0 für das Glas der Panels */
+/** Scene of the style; `accent` tints neon and beacons, `tint` is surface-0 for panel glass */
 export function sceneFor(style: Style, accent: string, tint: string): NullradixScene {
   return {
     svg: style === 'sa' ? sceneSa(accent) : sceneV(accent),

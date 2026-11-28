@@ -5,312 +5,312 @@ import { describe, expect, it } from 'vitest';
 
 const root = join(import.meta.dirname, '..');
 
-// Je Gruppe: Selektor so, wie er (ohne Präfix) in einer Regel von theme.css steht – Name zur Lesbarkeit im Testlauf
+// Per group: selector as in a theme.css rule without prefix; the name is for readable test output
 const HOST: Record<string, Record<string, string>> = {
-  grundbausteine: {
-    Knopf: '.btn',
-    'primärer Knopf': '.btn.primary',
-    'gefährlicher Knopf': '.btn.danger',
-    'gesperrter Knopf': '.btn:disabled',
-    'Knopf nur mit Icon': '.icon-btn',
-    'Knopf als Link': '.link-btn',
-    Eingabefeld: 'input',
-    Textbereich: 'textarea',
-    Auswahlliste: 'select',
-    'Feld mit Beschriftung': '.field',
-    Kontrollkästchen: "input[type='checkbox']",
-    Schalter: ".setting-control > input[type='checkbox']",
-    Registerkarten: '.tabs',
-    Registerkarte: '.tab',
-    'aktive Registerkarte': '.tab.on',
-    Umschalter: '.segmented',
-    Filterchip: '.fchip',
-    Label: '.tag',
-    Zustandsmarke: '.badge',
-    Tooltip: '.info-pop',
-    'Tooltip im Diagramm': '.runs-tip',
-    Menü: '.doc-open-menu',
-    'Menü im Theme-Store': '.theme-install-menu',
-    'Auswahl-Popup': '.branch-combo-list',
-    Dialog: '.db-modal',
-    'kleiner Dialog': '.db-dialog',
-    Abdunkelung: '.db-modal-backdrop',
-    Hinweis: '.banner',
-    'Hinweis erfolgreich': '.notice-ok',
-    Fehlermeldung: '.field-error',
-    'leerer Zustand': '.state.empty',
-    Ladezustand: '.state.loading',
-    Tabellenkopf: 'th',
-    Taste: 'kbd',
-    Verbindungsanzeige: '.connection-slot',
-    Seitentitel: '.page-title',
-    Werkzeugleiste: '.filters',
+  basics: {
+    button: '.btn',
+    'primary button': '.btn.primary',
+    'danger button': '.btn.danger',
+    'disabled button': '.btn:disabled',
+    'icon-only button': '.icon-btn',
+    'link button': '.link-btn',
+    'input field': 'input',
+    'text area': 'textarea',
+    'select list': 'select',
+    'labeled field': '.field',
+    checkbox: "input[type='checkbox']",
+    switch: ".setting-control > input[type='checkbox']",
+    'tab bar': '.tabs',
+    tab: '.tab',
+    'active tab': '.tab.on',
+    'segmented control': '.segmented',
+    'filter chip': '.fchip',
+    label: '.tag',
+    'state badge': '.badge',
+    tooltip: '.info-pop',
+    'chart tooltip': '.runs-tip',
+    menu: '.doc-open-menu',
+    'theme store menu': '.theme-install-menu',
+    'picker popup': '.branch-combo-list',
+    dialog: '.db-modal',
+    'small dialog': '.db-dialog',
+    backdrop: '.db-modal-backdrop',
+    notice: '.banner',
+    'success notice': '.notice-ok',
+    'error message': '.field-error',
+    'empty state': '.state.empty',
+    'loading state': '.state.loading',
+    'table header': 'th',
+    key: 'kbd',
+    'connection indicator': '.connection-slot',
+    'page title': '.page-title',
+    toolbar: '.filters',
   },
   markdown: {
-    'Markdown-Überschrift': '.markdown h2',
-    'Markdown-Code-Block': '.markdown pre',
-    'Markdown-Code inline': '.markdown :not(pre) > code',
-    'Markdown-Zitat': '.markdown blockquote',
-    'Markdown-Tabelle': '.markdown table',
-    'Markdown-Link': '.markdown a',
+    'markdown heading': '.markdown h2',
+    'markdown code block': '.markdown pre',
+    'markdown inline code': '.markdown :not(pre) > code',
+    'markdown quote': '.markdown blockquote',
+    'markdown table': '.markdown table',
+    'markdown link': '.markdown a',
   },
-  suche: {
-    Suche: '.search-dialog',
-    Suchfeld: '.search-dialog-input',
-    Treffer: '.search-hit',
-    'markierter Treffer': '.search-hit.active',
-    Trefferkopf: '.search-group-title',
-    'Knopf Suchen': '.global-search',
+  search: {
+    search: '.search-dialog',
+    'search field': '.search-dialog-input',
+    hit: '.search-hit',
+    'highlighted hit': '.search-hit.active',
+    'hit group title': '.search-group-title',
+    'search button': '.global-search',
   },
   board: {
-    Board: '.page.db-board',
-    'Kopf des Boards': '.db-board-head',
-    Spaltenreihe: '.db-columns',
-    Spalte: '.db-column',
-    Spaltenkopf: '.db-column .column-head',
-    Spaltenpunkt: '.db-column .column-dot',
-    Spaltenzähler: '.column-head .count',
-    'leere Spalte': '.column-empty',
-    'gesperrte Spalte': '.db-column.locked',
-    Ablagefläche: '.db-column.drop',
-    'gesperrte Ablage': '.db-column.drop-blocked',
-    Karte: '.db-card',
-    'Karte beim Überfahren': '.db-card:is(:hover, :focus-within)',
-    'ausgewählte Karte': '.db-card:focus-within',
-    'blockierte Karte': '.db-card:has(.badge.blocked)',
-    'wartende Karte': '.db-card.is-waiting',
-    'Karte beim Ziehen': '.db-card:active',
-    Kartennummer: '.card-id',
-    Kartentitel: '.card-title',
-    Wartehinweis: '.card-waiting',
-    Fortschrittsbalken: '.card-steps-bar',
-    Fortschritt: '.card-steps-fill',
-    'Marke Frage auf der Karte': '.db-card .badge.question',
-    'Marke Planung auf der Karte': '.db-card .badge.waiting',
-    'Knopf Ticket anlegen': '.db-fab-dot',
+    board: '.page.db-board',
+    'board head': '.db-board-head',
+    'column row': '.db-columns',
+    column: '.db-column',
+    'column head': '.db-column .column-head',
+    'column dot': '.db-column .column-dot',
+    'column counter': '.column-head .count',
+    'empty column': '.column-empty',
+    'locked column': '.db-column.locked',
+    'drop area': '.db-column.drop',
+    'blocked drop': '.db-column.drop-blocked',
+    card: '.db-card',
+    'card on hover': '.db-card:is(:hover, :focus-within)',
+    'selected card': '.db-card:focus-within',
+    'blocked card': '.db-card:has(.badge.blocked)',
+    'waiting card': '.db-card.is-waiting',
+    'card while dragging': '.db-card:active',
+    'card number': '.card-id',
+    'card title': '.card-title',
+    'waiting hint': '.card-waiting',
+    'progress bar': '.card-steps-bar',
+    progress: '.card-steps-fill',
+    'question badge on the card': '.db-card .badge.question',
+    'planning badge on the card': '.db-card .badge.waiting',
+    'new ticket button': '.db-fab-dot',
   },
   'ticket-panel': {
-    'Ticket-Panel': '.db-panel',
-    'Kopf des Panels': '.db-panel-head',
-    Titel: '.db-title',
-    Felder: '.db-fields',
-    'Feld zum Ankreuzen': '.db-field-check',
-    Seitenleiste: '.db-panel-side',
-    'Titel der Seitenleiste': '.db-side-title',
-    Reiterleiste: '.db-tablist',
-    Reiter: ".db-tablist [role='tab']",
-    'aktiver Reiter': ".db-tablist [role='tab'].active",
-    Schritt: '.db-step',
-    'erledigter Schritt': '.db-step.done',
-    Kommentar: '.db-entries > .entry',
-    Verlaufseintrag: '.tl-body',
-    Verlaufspunkt: '.tl-dot',
-    Abhängigkeit: '.dep',
-    'offene Abhängigkeit': '.dep.is-open',
-    'Titel eines Bereichs': '.db-drawer-title',
-    Review: '.db-review',
-    'Diff im Review': '.db-review-patch',
+    'ticket panel': '.db-panel',
+    'panel head': '.db-panel-head',
+    title: '.db-title',
+    fields: '.db-fields',
+    'check field': '.db-field-check',
+    sidebar: '.db-panel-side',
+    'sidebar title': '.db-side-title',
+    'tab bar': '.db-tablist',
+    tab: ".db-tablist [role='tab']",
+    'active tab': ".db-tablist [role='tab'].active",
+    step: '.db-step',
+    'done step': '.db-step.done',
+    comment: '.db-entries > .entry',
+    'timeline entry': '.tl-body',
+    'timeline dot': '.tl-dot',
+    dependency: '.dep',
+    'open dependency': '.dep.is-open',
+    'section title': '.db-drawer-title',
+    review: '.db-review',
+    'review diff': '.db-review-patch',
   },
-  'meine-aufgaben': {
-    Seitentitel: '.questions-head > h1',
-    Liste: '.inbox-list',
-    Eintrag: '.inbox-row',
-    'Eintrag beim Überfahren': '.inbox-row:is(:hover, :focus-within)',
-    'Eintrag zum Ziehen': ".inbox-row[draggable='true']",
-    'Ablage beim Ziehen': '.inbox-row.drop-target',
-    'Marke der Art': '.badge.inbox-badge',
-    Titel: '.inbox-title',
-    Nummer: '.inbox-id',
-    Detail: '.inbox-detail',
-    'Zähler im Filter': '.tab-count',
+  'my-tasks': {
+    'page title': '.questions-head > h1',
+    list: '.inbox-list',
+    entry: '.inbox-row',
+    'entry on hover': '.inbox-row:is(:hover, :focus-within)',
+    'draggable entry': ".inbox-row[draggable='true']",
+    'drop target while dragging': '.inbox-row.drop-target',
+    'kind badge': '.badge.inbox-badge',
+    title: '.inbox-title',
+    number: '.inbox-id',
+    detail: '.inbox-detail',
+    'filter counter': '.tab-count',
   },
   dashboard: {
-    Dashboard: '.page.dashboard',
-    Seitentitel: '.dash-title > h1',
-    Kopf: '.dash-head',
-    Kennzahl: '.kpi',
-    'Name der Kennzahl': '.kpi-label',
-    'Wert der Kennzahl': '.kpi-value',
-    Kachel: '.dash-card',
-    'Titel der Kachel': '.dash-card h2',
-    Säulendiagramm: '.runs-plot',
-    Säule: '.runs-seg',
-    Legende: '.chart-legend .dot',
-    Leiter: '.ladder-bar',
-    Abbruchgrund: '.reason-track',
-    Hindernis: '.obstacle-count',
-    Aufgabengruppe: '.todo-group',
-    'Kopf der Gruppe': '.todo-head',
-    'Zähler der Gruppe': '.todo-count',
-    Aufgabe: '.todo-row',
-    'Knopf der Aufgabe': '.todo-action',
-    'Hinweis des Dashboards': '.dashboard-note',
-    'Notiz als Seitenblatt': '.note-slide',
+    dashboard: '.page.dashboard',
+    'page title': '.dash-title > h1',
+    head: '.dash-head',
+    kpi: '.kpi',
+    'kpi name': '.kpi-label',
+    'kpi value': '.kpi-value',
+    tile: '.dash-card',
+    'tile title': '.dash-card h2',
+    'bar chart': '.runs-plot',
+    bar: '.runs-seg',
+    legend: '.chart-legend .dot',
+    ladder: '.ladder-bar',
+    'abort reason': '.reason-track',
+    obstacle: '.obstacle-count',
+    'task group': '.todo-group',
+    'group head': '.todo-head',
+    'group counter': '.todo-count',
+    task: '.todo-row',
+    'task button': '.todo-action',
+    'dashboard notice': '.dashboard-note',
+    'note as side sheet': '.note-slide',
   },
   sessions: {
-    Gruppe: '.card.group',
-    'Kopf der Gruppe': '.group-head',
-    Session: '.session-row',
-    'wartende Session': '.session-row.waiting',
-    Zustandspunkt: '.state-dot',
-    'laufende Session': '.state-dot.running',
-    Titel: '.session-title',
-    Subagent: '.subagents li',
-    Detailansicht: '.sheet.session-panel',
-    'Kopf der Detailansicht': '.sp-head',
-    'Titel der Session': '.sheet-head.sp-head h2',
-    Eingabe: '.tx-bubble',
-    Werkzeugaufruf: '.tx-tool',
-    'Kopf des Werkzeugaufrufs': '.tx-tool-head',
-    Ausgabe: '.tx-code',
-    Befehl: '.tx-command',
-    Nachdenken: '.tx-thinking-head',
-    Systemmeldung: '.tx-system',
-    'läuft noch': '.tx-live-dot',
-    Dateiliste: '.fc-list',
-    'Kennzahl des Laufs': '.ri-stat',
-    'Werte des Laufs': '.ri-list',
+    group: '.card.group',
+    'group head': '.group-head',
+    session: '.session-row',
+    'waiting session': '.session-row.waiting',
+    'state dot': '.state-dot',
+    'running session': '.state-dot.running',
+    title: '.session-title',
+    subagent: '.subagents li',
+    'detail view': '.sheet.session-panel',
+    'detail view head': '.sp-head',
+    'session title': '.sheet-head.sp-head h2',
+    input: '.tx-bubble',
+    'tool call': '.tx-tool',
+    'tool call head': '.tx-tool-head',
+    output: '.tx-code',
+    command: '.tx-command',
+    thinking: '.tx-thinking-head',
+    'system message': '.tx-system',
+    'still running': '.tx-live-dot',
+    'file list': '.fc-list',
+    'run stat': '.ri-stat',
+    'run values': '.ri-list',
   },
-  fragen: {
-    Seitenkopf: '.qx-head',
-    Liste: '.qx-list',
-    Frage: '.qx-row',
-    'neue Frage': '.qx-row.fresh',
-    'gewählte Frage': '.qx-row.current',
-    Titel: '.qx-row-title',
-    'Titel der gewählten Frage': '.qx-title h2',
-    Bezüge: '.qx-rail',
-    Knopf: '.qx-btn',
-    Marke: '.qx-chip',
-    Reiter: '.qx-tab',
-    Umschalter: '.qx-seg-tab',
-    Entscheidung: '.qx-decide',
-    Lösungsoption: '.qx-option',
-    'gewählte Option': '.qx-option.on',
-    'Titel der Option': '.qx-option-title',
-    'eigene Antwort': '.qx-custom',
-    Vorteile: '.qx-pc.pros .qx-pc-label',
-    'getroffene Entscheidung': '.qx-outcome',
-    Folgefrage: '.qx-followup',
-    'frühere Recherche': '.qx-older',
+  questions: {
+    'page head': '.qx-head',
+    list: '.qx-list',
+    question: '.qx-row',
+    'new question': '.qx-row.fresh',
+    'selected question': '.qx-row.current',
+    title: '.qx-row-title',
+    'selected question title': '.qx-title h2',
+    references: '.qx-rail',
+    button: '.qx-btn',
+    chip: '.qx-chip',
+    tab: '.qx-tab',
+    'segmented control': '.qx-seg-tab',
+    decision: '.qx-decide',
+    'solution option': '.qx-option',
+    'selected option': '.qx-option.on',
+    'option title': '.qx-option-title',
+    'custom answer': '.qx-custom',
+    pros: '.qx-pc.pros .qx-pc-label',
+    'decision made': '.qx-outcome',
+    'follow-up question': '.qx-followup',
+    'earlier research': '.qx-older',
   },
   docs: {
-    Werkbank: '.docs-workbench',
-    Explorer: '.docs-explorer',
-    'Kopf des Explorers': '.docs-explorer-head',
-    Zähler: '.docs-explorer-count',
-    'Board-Umschalter': '.docs-boards-trigger',
-    'Liste der Boards': '.docs-boards-pop',
-    Ziehgriff: '.docs-gutter',
-    Baumzeile: '.doc-tree-row',
-    'aktives Dokument': '.doc-tree-row.on',
-    Hilfslinie: '.doc-tree-group::before',
-    'neues Dokument': '.doc-tree-new',
-    Dokument: '.doc',
-    Pfad: '.doc-path',
-    Werkzeugspalte: '.doc-side',
-    Werkzeug: '.doc-tool-title',
-    'Kommentare am Rand': '.doc-comments',
-    Kommentar: '.doc-comment-item',
-    'Zitat des Kommentars': '.doc-comment-quote',
-    'Markierung im Text': 'mark.doc-comment',
-    'Kommentar beim Überfahren': '.comment-hover',
-    'Popup der Auswahl': '.selection-popover',
-    'Knopf des Popups': '.selection-popover-trigger',
-    'Ticket an der Überschrift': '.doc-ticket-chip',
-    'Abschnitt bearbeiten': '.section-editor',
-    'Knopf Überschrift bearbeiten': '.heading-edit',
-    'Kachel eines Entwurfs': '.draft-tile',
-    'gewählter Entwurf': '.draft-tile.is-active',
-    'Liste der Entwürfe': '.draft-tiles-pane',
-    'Ticket-Erzeugung läuft': '.doc-job',
+    workbench: '.docs-workbench',
+    explorer: '.docs-explorer',
+    'explorer head': '.docs-explorer-head',
+    counter: '.docs-explorer-count',
+    'board switcher': '.docs-boards-trigger',
+    'board list': '.docs-boards-pop',
+    'drag handle': '.docs-gutter',
+    'tree row': '.doc-tree-row',
+    'active document': '.doc-tree-row.on',
+    'guide line': '.doc-tree-group::before',
+    'new document': '.doc-tree-new',
+    document: '.doc',
+    path: '.doc-path',
+    'tool column': '.doc-side',
+    tool: '.doc-tool-title',
+    'margin comments': '.doc-comments',
+    comment: '.doc-comment-item',
+    'comment quote': '.doc-comment-quote',
+    'highlight in text': 'mark.doc-comment',
+    'comment on hover': '.comment-hover',
+    'selection popup': '.selection-popover',
+    'popup button': '.selection-popover-trigger',
+    'ticket at the heading': '.doc-ticket-chip',
+    'edit section': '.section-editor',
+    'edit heading button': '.heading-edit',
+    'draft tile': '.draft-tile',
+    'selected draft': '.draft-tile.is-active',
+    'draft list': '.draft-tiles-pane',
+    'ticket generation running': '.doc-job',
   },
-  anleitung: {
-    Sprungmarken: '.guide-nav a',
-    Phase: '.phase-no',
-    Schritt: '.step',
-    Nummer: '.num',
-    'Titel des Schritts': '.step-title',
-    'Ort des Schritts': '.step-place',
-    Begriffe: '.terms dt',
-    'Frage zum Aufklappen': 'summary',
-    Einleitung: '.lead',
+  guide: {
+    'jump links': '.guide-nav a',
+    phase: '.phase-no',
+    step: '.step',
+    number: '.num',
+    'step title': '.step-title',
+    'step location': '.step-place',
+    terms: '.terms dt',
+    'expandable question': 'summary',
+    intro: '.lead',
   },
-  einstellungen: {
-    Navigation: '.settings-nav',
-    'Eintrag der Navigation': '.settings-nav a',
-    'aktiver Eintrag': '.settings-nav a.active',
-    'Unternavigation': '.settings-subnav',
-    'Titel eines Abschnitts': '.settings-section-title h3',
-    Fläche: '.settings-card',
-    Zeile: '.setting-row',
-    'Name der Einstellung': '.setting-title label',
-    Hinweis: '.setting-hint',
-    Speicherstand: '.save-status',
-    Fußleiste: '.settings-footer',
-    Meldung: '.notice',
-    Auswahlkarte: '.choice',
-    'gewählte Auswahlkarte': '.choice.selected',
-    Projekt: '.project-row',
-    Token: '.token-row',
-    Account: '.account-tile',
-    Telegram: '.tg-hero',
-    'Karte bei Telegram': '.tg-card',
-    'Leiste zum Speichern': '.tg-savebar',
-    'Vorschlag des Dispatchers': '.suggestion-card',
-    'Tabelle des Dispatchers': '.dispatch-row.head',
-    'Board-Datenbank': '.provider-switch',
+  settings: {
+    navigation: '.settings-nav',
+    'navigation entry': '.settings-nav a',
+    'active entry': '.settings-nav a.active',
+    subnavigation: '.settings-subnav',
+    'section title': '.settings-section-title h3',
+    surface: '.settings-card',
+    row: '.setting-row',
+    'setting name': '.setting-title label',
+    hint: '.setting-hint',
+    'save status': '.save-status',
+    footer: '.settings-footer',
+    message: '.notice',
+    'choice card': '.choice',
+    'selected choice card': '.choice.selected',
+    project: '.project-row',
+    token: '.token-row',
+    account: '.account-tile',
+    telegram: '.tg-hero',
+    'telegram card': '.tg-card',
+    'save bar': '.tg-savebar',
+    'dispatcher suggestion': '.suggestion-card',
+    'dispatcher table': '.dispatch-row.head',
+    'board database': '.provider-switch',
   },
   'theme-store': {
-    Themekarte: '.theme-card',
-    'aktives Theme': '.theme-card.active',
-    Vorschau: '.theme-preview',
-    'Marke aktuell': '.theme-badge.current',
-    Merkmal: '.theme-chip',
-    Filter: '.theme-filter',
-    'Filter gewählt': ".theme-filter button[aria-pressed='true']",
-    'leere Liste': '.theme-empty',
-    'Kopf des Stores': '.theme-modal-head',
-    Storekarte: '.store-card',
-    'Vorschau im Store': '.store-card-preview',
-    'Knopf Installieren': '.store-card-btn',
-    installiert: '.store-card-btn.is-installed',
-    Version: '.store-card-version',
-    'Zustand der Stores': '.store-status',
-    Statusmarke: '.store-pill',
-    'Suche im Store': '.store-search',
-    'Zeile eines Stores': '.store-row',
+    'theme card': '.theme-card',
+    'active theme': '.theme-card.active',
+    preview: '.theme-preview',
+    'current badge': '.theme-badge.current',
+    feature: '.theme-chip',
+    filter: '.theme-filter',
+    'selected filter': ".theme-filter button[aria-pressed='true']",
+    'empty list': '.theme-empty',
+    'store head': '.theme-modal-head',
+    'store card': '.store-card',
+    'store preview': '.store-card-preview',
+    'install button': '.store-card-btn',
+    installed: '.store-card-btn.is-installed',
+    version: '.store-card-version',
+    'store status': '.store-status',
+    'status pill': '.store-pill',
+    'store search': '.store-search',
+    'store row': '.store-row',
   },
   diff: {
-    Diffzeile: '.diff-line',
-    'hinzugefügte Zeile': '.diff-add',
-    'Zeichen der Zeile': '.diff-sign',
-    Zeilennummer: '.fd-num',
-    Hunk: '.fd-hunk-head',
-    Dateikopf: '.fc-head',
-    'hinzugefügt im Review': '.db-review-patch .add',
-    'entfernt im Review': '.db-review-patch .del',
-    'Hunk im Review': '.db-review-patch .hunk',
-    'Datei im Review': '.db-review-path',
-    'Diff beim Überarbeiten': '.revise-diff',
-    'Diff des Prompts': '.prompt-diff',
-    Befehl: '.code',
+    'diff line': '.diff-line',
+    'added line': '.diff-add',
+    'line sign': '.diff-sign',
+    'line number': '.fd-num',
+    hunk: '.fd-hunk-head',
+    'file head': '.fc-head',
+    'added in review': '.db-review-patch .add',
+    'removed in review': '.db-review-patch .del',
+    'hunk in review': '.db-review-patch .hunk',
+    'file in review': '.db-review-path',
+    'revision diff': '.revise-diff',
+    'prompt diff': '.prompt-diff',
+    command: '.code',
   },
-  diagramme: {
-    Diagramm: '.diagram',
-    'Knopf Vollbild': '.diagram-expand',
-    'Leiste im Vollbild': '.diagram-viewer-bar',
-    Abhängigkeiten: '.dep-graph-head',
-    'Fläche der Abhängigkeiten': '.dep-graph-stage',
-    Knoten: '.dep-graph-box',
-    'Nummer im Knoten': '.dep-graph-id',
-    Legende: '.dep-graph-legend',
-    Merkmalchip: '.dep-graph-chip',
+  diagrams: {
+    diagram: '.diagram',
+    'fullscreen button': '.diagram-expand',
+    'fullscreen bar': '.diagram-viewer-bar',
+    dependencies: '.dep-graph-head',
+    'dependency stage': '.dep-graph-stage',
+    node: '.dep-graph-box',
+    'node number': '.dep-graph-id',
+    legend: '.dep-graph-legend',
+    'feature chip': '.dep-graph-chip',
   },
   rest: {
-    'Fehler als ganze Seite': '.page > .state',
-    'Ladebild': '.loader-n',
-    'Hinweis zum Theme': '.theme-notice',
+    'full-page error': '.page > .state',
+    'loading image': '.loader-n',
+    'theme notice': '.theme-notice',
   },
 };
 
@@ -319,7 +319,7 @@ const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
 const norm = (text: string) => text.replace(/"/g, "'").replace(/\s+/g, ' ').trim();
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// Teile einer Selektorliste, nur Kommas außerhalb von Klammern trennen
+// Parts of a selector list: only commas outside parentheses split
 function topLevel(selector: string): string[] {
   const parts = [''];
   let depth = 0;
@@ -332,7 +332,7 @@ function topLevel(selector: string): string[] {
   return parts.map(norm);
 }
 
-// Alle Selektoren aus Regeln mit Inhalt (ohne @-Regeln), ohne das Präfix des Themes und der Stile
+// All selectors of non-empty rules without @-rules, minus the theme and style prefix
 function selectors(text: string): string[] {
   return [...stripComments(text).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter((m) => m[2]!.trim() !== '' && !m[1]!.trim().startsWith('@'))
@@ -340,7 +340,7 @@ function selectors(text: string): string[] {
     .map((s) => s.replace(/^:root\[data-theme='gta'\](:not\(\[data-gta-style='sa'\]\)|\[data-gta-style='sa'\])?/, '').trim());
 }
 
-// Steht vor der Fundstelle ein Vorfahre (Kombinator außerhalb von Klammern)? Dann gestaltet die Regel nur einen Sonderfall
+// An ancestor before the match, a top-level combinator, means the rule styles only a special case
 function nested(prefix: string): boolean {
   let depth = 0;
   for (const ch of prefix) {
@@ -351,14 +351,13 @@ function nested(prefix: string): boolean {
   return false;
 }
 
-// Der Selektor beginnt eine Regel (auch innerhalb einer :is()-Liste), nicht nur als Anfang eines längeren Namens und
-// nicht nur unter einem Vorfahren wie „.db-search input“ oder „.gta-v kbd“
+// The selector starts a rule, also inside :is, not as a longer name's prefix or under an ancestor
 function covered(rules: string[], selector: string): boolean {
   const pattern = new RegExp(`(^|[\\s,(])${escape(norm(selector))}(?![\\w-])`, 'g');
   return rules.some((rule) => [...rule.matchAll(pattern)].some((m) => !nested(rule.slice(0, m.index + m[1]!.length))));
 }
 
-// Selektoren nur aus dem Abschnitt eines Stils (ohne dessen Präfix)
+// Selectors from one style's section only, minus its prefix
 const STYLE_PREFIX = { v: ":root[data-theme='gta']:not([data-gta-style='sa'])", sa: ":root[data-theme='gta'][data-gta-style='sa']" };
 function styleSelectors(text: string, style: keyof typeof STYLE_PREFIX): string[] {
   const prefix = STYLE_PREFIX[style];
@@ -369,11 +368,11 @@ function styleSelectors(text: string, style: keyof typeof STYLE_PREFIX): string[
     .map((s) => s.slice(prefix.length).trim());
 }
 
-// Board und Ticket-Panel bekommen in jedem Stil einen eigenen Look, nicht nur die gemeinsame Form
+// Board and ticket panel get their own look in each style, not just the shared shape
 const PER_STYLE = ['.db-column .column-head', '.column-head .count', '.db-card', '.db-card:is(:hover, :focus-within)', '.card-id', '.card-title', '.card-steps-bar', '.card-waiting', '.db-fab-dot', '.db-title', ".db-tablist [role='tab'].active",
-  // Meine Aufgaben, Dashboard, Sessions und Fragen
+  // My tasks, dashboard, sessions and questions
   '.inbox-row', '.badge.inbox-badge', '.kpi-value', '.dash-card', '.todo-head', '.session-row', '.tx-tool', '.qx-row', '.qx-option', '.qx-option.on',
-  // Docs, Anleitung, Einstellungen und Theme-Store
+  // Docs, guide, settings and theme store
   '.doc-tree-row', '.doc-tree-row.on', '.doc', '.guide-nav a', '.step', '.settings-nav a', '.settings-nav a.active', '.setting-row', '.theme-card', '.theme-card.active', '.store-card'];
 
 // Kinds of the entries of the inbox and the color theme.css sets per kind
@@ -383,7 +382,7 @@ function kindColor(text: string, kind: string, prefix = ''): string | undefined 
   return rule?.[1]!.match(/--inbox-color:\s*([^;]+)/)?.[1]!.trim();
 }
 
-// Farbe einer Art im Stil: Regel des Stils vor der gemeinsamen, Tokens aus dem ersten Block des Stils aufgelöst
+// Kind color in a style: style rule before the shared one, tokens from the style's first block
 function kindValue(text: string, kind: string, style: keyof typeof STYLE_PREFIX): string | undefined {
   const prefix = STYLE_PREFIX[style];
   const tokens = stripComments(text).match(new RegExp(`${escape(prefix)}\\s*\\{([^}]*)\\}`))![1]!;
@@ -395,22 +394,22 @@ function kindValue(text: string, kind: string, style: keyof typeof STYLE_PREFIX)
 const rules = selectors(readFileSync(join(root, 'theme.css'), 'utf8'));
 const entries = Object.entries(HOST).flatMap(([group, list]) => Object.entries(list).map(([name, selector]) => ({ group, name, selector })));
 
-describe('Abdeckung der Host-Selektoren in theme.css', () => {
-  it('die Liste ist nicht leer, theme.css hat Regeln am Theme', () => {
+describe('Coverage of host selectors in theme.css', () => {
+  it('the list is not empty and theme.css has theme rules', () => {
     expect(entries.length).toBeGreaterThan(40);
     expect(rules.length).toBeGreaterThan(100);
     expect(readFileSync(join(root, 'theme.css'), 'utf8')).toContain(ROOT);
   });
 
-  it.each(entries)('$group: $name ($selector) hat eine Regel', ({ selector }) => {
+  it.each(entries)('$group: $name ($selector) has a rule', ({ selector }) => {
     expect(covered(rules, selector)).toBe(true);
   });
 
-  it.each((['v', 'sa'] as const).flatMap((style) => PER_STYLE.map((selector) => ({ style, selector }))))('Stil $style gestaltet $selector', ({ style, selector }) => {
+  it.each((['v', 'sa'] as const).flatMap((style) => PER_STYLE.map((selector) => ({ style, selector }))))('style $style styles $selector', ({ style, selector }) => {
     expect(covered(styleSelectors(readFileSync(join(root, 'theme.css'), 'utf8'), style), selector)).toBe(true);
   });
 
-  it('jede Art unter „Meine Aufgaben“ hat eine Kennfarbe, die sich in jedem Stil von den anderen unterscheidet', () => {
+  it('every My tasks kind has a color that differs from the others in each style', () => {
     const css = readFileSync(join(root, 'theme.css'), 'utf8');
     expect(inboxKinds).toEqual(expect.arrayContaining(['question', 'accept', 'merge', 'blocked', 'planning', 'note']));
     for (const kind of inboxKinds) expect(kindColor(css, kind), kind).toMatch(/^var\(--gta-/);
@@ -421,13 +420,13 @@ describe('Abdeckung der Host-Selektoren in theme.css', () => {
     }
   });
 
-  it('die Abschnitte der Stile werden getrennt gelesen', () => {
+  it('reads the style sections separately', () => {
     const css = ":root[data-theme='gta']:not([data-gta-style='sa']) .a { color: red; } :root[data-theme='gta'][data-gta-style='sa'] .b { color: red; } :root[data-theme='gta'] .c { color: red; }";
     expect(styleSelectors(css, 'v')).toEqual(['.a']);
     expect(styleSelectors(css, 'sa')).toEqual(['.b']);
   });
 
-  it('die Prüfung erkennt fehlende und nur angefangene Selektoren', () => {
+  it('the check spots missing and merely prefixed selectors', () => {
     expect(covered(['.btn.primary:hover'], '.btn.primary')).toBe(true);
     expect(covered([':is(.tab, .fchip).on'], '.tab')).toBe(true);
     expect(covered(['.btn-group'], '.btn')).toBe(false);

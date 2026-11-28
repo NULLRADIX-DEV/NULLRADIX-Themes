@@ -1,5 +1,4 @@
-// Alles, was die Rahmen anzeigen, an einer Stelle: Board-Stand, Spielwerte, Banner, Anruf, Einblendungen, Cheats und
-// Tasten. Die Rahmen lesen nur über useGame(); Logik und Daten bleiben hier.
+// Everything the frames show in one place; frames read only via useGame, logic and data stay here
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBoards, useNav, useNavigate, useUsage, type NavItem } from '@nullradix/theme-sdk';
 import { useActiveStyle, useGtaSettings, type GtaSettings } from '../settings.js';
@@ -19,42 +18,42 @@ const PHONE_MS = 15_000;
 const ZONE_MS = 2500;
 const STATION_MS = 3000;
 const CHEAT_MS = 3000;
-/** So lange meldet `declined` einen abgelehnten Anruf (ms) */
+/** How long `declined` reports a declined call, in ms */
 export const DECLINED_MS = 4000;
 
 export interface Game extends GameState {
   pid: string;
   settings: GtaSettings & { loading: boolean };
   style: 'v' | 'sa';
-  boardName: string | null; // Name des aktuellen Boards
+  boardName: string | null; // name of the current board
   nav: NavItem[];
   active: NavItem | undefined;
   now: Date;
-  wanted: number; // angezeigte Sterne: blocked, von Cheats überschrieben, bis sich blocked ändert
-  moneyShown: number; // money + Cheat-Bonus (bis zum Neuladen)
+  wanted: number; // shown stars: blocked, overridden by cheats until blocked changes
+  moneyShown: number; // money plus cheat bonus until reload
   banner: GameEvent | null;
   dismissBanner(): void;
-  phone: { count: number } | null; // neue Fragen; nur wenn settings.banners
-  declined: boolean; // kurz nach dem Ablehnen eines Anrufs
-  dismissPhone(): void; // ablehnen
-  answerPhone(): void; // zur Seite „Fragen“ und schließen
-  zone: string | null; // Name der Seite nach einem Seitenwechsel
-  station: string | null; // Name des Boards nach einem Board-Wechsel
-  cheat: CheatId | null; // zuletzt ausgelöster Cheat
+  phone: { count: number } | null; // new questions; only with settings.banners
+  declined: boolean; // shortly after declining a call
+  dismissPhone(): void; // decline
+  answerPhone(): void; // go to the questions page and close
+  zone: string | null; // page name after a page change
+  station: string | null; // board name after a board switch
+  cheat: CheatId | null; // last triggered cheat
   statsOpen: boolean;
   setStatsOpen(open: boolean): void;
 }
 
 export const GameContext = createContext<Game | null>(null);
 
-/** Spiel-Zustand des Rahmens; nur innerhalb des GameProvider */
+/** Game state of the frame; only inside the GameProvider */
 export function useGame(): Game {
   const game = useContext(GameContext);
-  if (!game) throw new Error('useGame braucht den GameProvider des GTA-Themes – die Komponente läuft außerhalb des Rahmens.');
+  if (!game) throw new Error('useGame needs the GTA theme GameProvider; the component is rendered outside the frame.');
   return game;
 }
 
-// Banner aus Änderungen des Board-Stands und des 5-Stunden-Kontingents
+// Banners from changes to the board state and the 5-hour quota
 function useGameEvents(view: BoardView | null, percent: number | null, push: (events: GameEvent[]) => void): void {
   const prevView = useRef<BoardView | null>(null);
   useEffect(() => {
@@ -72,7 +71,7 @@ function useGameEvents(view: BoardView | null, percent: number | null, push: (ev
   }, [percent, push]);
 }
 
-// Cheat-Bonus und überschriebene Sterne; die Sterne gelten nur, bis sich die Zahl blockierter Tickets ändert
+// Cheat bonus and overridden stars; the stars hold only until the blocked count changes
 function useCheats(blocked: number) {
   const [bonus, setBonus] = useState(0);
   const [override, setOverride] = useState<{ wanted: number; blocked: number } | null>(null);
@@ -100,7 +99,7 @@ function useCheats(blocked: number) {
   return { bonus, wanted, cheat: cheat?.id ?? null, onCheat };
 }
 
-// Nächster bzw. vorheriger Eintrag der Navigation, am Rand umlaufend
+// Next or previous nav item, wrapping at the edges
 function neighbour(nav: NavItem[], step: 1 | -1): NavItem | undefined {
   if (nav.length === 0) return undefined;
   const at = nav.findIndex((item) => item.active);

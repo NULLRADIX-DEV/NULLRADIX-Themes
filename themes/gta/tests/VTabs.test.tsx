@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Reiterzeile des Pausenmenüs: ein Link je Eintrag der Navigation, Zähler als rotes Kästchen, aktiver Reiter markiert
+// Pause-menu tab row: one link per nav entry, badges as red boxes, the active tab marked
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { VTabs } from '../src/v/VTabs.js';
@@ -8,22 +8,22 @@ import { fakeGame, fakeHost, fakeNav, renderWithGame } from './helpers/fakes.js'
 afterEach(cleanup);
 
 describe('VTabs', () => {
-  it('ist eine Navigation mit einem Link je Eintrag in der Reihenfolge des Hosts', () => {
+  it('is a navigation with one link per entry in host order', () => {
     renderWithGame(<VTabs />);
-    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
     const links = within(nav).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual(fakeNav().map((item) => item.href));
     expect(links.map((link) => link.querySelector('.gta-v-tab-label')?.textContent)).toEqual(fakeNav().map((item) => item.label));
     expect(links.every((link) => link.classList.contains('gta-v-tab'))).toBe(true);
   });
 
-  it('zeigt Zähler nur, wo der Host einen hat', () => {
+  it('shows badges only where the host has one', () => {
     renderWithGame(<VTabs />, fakeGame(), fakeHost({ nav: fakeNav('board', { inbox: 2, questions: 1 }) }));
     const badges = [...document.querySelectorAll('.gta-v-tab')].map((tab) => tab.querySelector('.gta-v-badge')?.textContent ?? null);
     expect(badges).toEqual([null, '2', null, '1', null, null]);
   });
 
-  it('markiert den aktiven Reiter als aktuelle Seite', () => {
+  it('marks the active tab as the current page', () => {
     const host = fakeHost({ nav: fakeNav('sessions') });
     renderWithGame(<VTabs />, fakeGame(), host);
     const current = screen.getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page');
@@ -31,7 +31,7 @@ describe('VTabs', () => {
     expect(current[0]!.getAttribute('href')).toBe('/sessions');
   });
 
-  it('holt den aktiven Reiter in den sichtbaren Bereich', () => {
+  it('scrolls the active tab into view', () => {
     const scrolled: string[] = [];
     const original = HTMLElement.prototype.scrollIntoView;
     HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
@@ -48,7 +48,7 @@ describe('VTabs', () => {
     }
   });
 
-  it('ein Klick wechselt über den Host die Seite', () => {
+  it('a click changes the page through the host', () => {
     const host = fakeHost();
     renderWithGame(<VTabs />, fakeGame(), host);
     fireEvent.click(screen.getByRole('link', { name: /Sessions/ }));

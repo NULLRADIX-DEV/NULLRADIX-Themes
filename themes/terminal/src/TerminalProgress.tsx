@@ -1,9 +1,9 @@
 import type { ProgressProps } from '@nullradix/theme-sdk';
 
-/** Breite des Balkens in Zeichen */
+/** Bar width in characters */
 export const PROGRESS_WIDTH = 10;
 
-// Fortschritt wie in einer Shell: „[#####·····] 5/10 Schritte erledigt“
+// Shell-style progress: "[#####·····] 5/10 steps done"
 export function TerminalProgress({ done, total, label, caption }: ProgressProps) {
   const ratio = total > 0 ? Math.min(1, Math.max(0, done / total)) : 0;
   const filled = Math.round(ratio * PROGRESS_WIDTH);

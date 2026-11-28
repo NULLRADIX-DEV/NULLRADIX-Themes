@@ -37,14 +37,14 @@ const card = (id: string, title: string, column: ColumnId, over: Partial<Card> =
 });
 
 const NOVA_CARDS: Card[] = [
-  card('NOVA-0001', 'Produktliste', 'done', { stepsDone: 4, stepsTotal: 4 }),
-  card('NOVA-0002', 'Warenkorb', 'done', { stepsDone: 3, stepsTotal: 3 }),
-  card('NOVA-0003', 'Kasse', 'in_progress', { stepsDone: 2, stepsTotal: 5, assignee: 'junior-NOVA-0003', priority: 'high' }),
-  card('NOVA-0004', 'Zahlungsanbieter', 'blocked', { stepsDone: 1, stepsTotal: 4, blockedReason: 'Zugang zur Sandbox fehlt' }),
-  card('NOVA-0005', 'Gutscheine', 'planned', { stepsTotal: 3 }),
-  card('NOVA-0006', 'Wunschliste', 'backlog'),
-  card('NOVA-0007', 'Versandkosten', 'waiting'),
-  card('NOVA-0008', 'Alter Checkout', 'not_needed'),
+  card('NOVA-0001', 'Product list', 'done', { stepsDone: 4, stepsTotal: 4 }),
+  card('NOVA-0002', 'Cart', 'done', { stepsDone: 3, stepsTotal: 3 }),
+  card('NOVA-0003', 'Checkout', 'in_progress', { stepsDone: 2, stepsTotal: 5, assignee: 'junior-NOVA-0003', priority: 'high' }),
+  card('NOVA-0004', 'Payment provider', 'blocked', { stepsDone: 1, stepsTotal: 4, blockedReason: 'Sandbox access missing' }),
+  card('NOVA-0005', 'Coupons', 'planned', { stepsTotal: 3 }),
+  card('NOVA-0006', 'Wishlist', 'backlog'),
+  card('NOVA-0007', 'Shipping costs', 'waiting'),
+  card('NOVA-0008', 'Old checkout', 'not_needed'),
 ];
 
 /** Answer of GET /api/v1/tickets for "Nova Shop"; `changes` as for fakeView */
@@ -103,7 +103,7 @@ export function fakeHostWithSearch(overrides: Partial<ThemeHost> = {}): ThemeHos
   return { ...host, parts: { ...host.parts, search: <button type="button">search-part</button> } };
 }
 
-/** Vollständiger Host wie im Kern, Bausteine als erkennbare Platzhalter */
+/** Full host as in the core, parts as recognizable placeholders */
 export function fakeHost(overrides: Partial<ThemeHost> = {}): ThemeHost {
   return {
     nav: fakeNav(),
@@ -125,18 +125,18 @@ export function fakeHost(overrides: Partial<ThemeHost> = {}): ThemeHost {
     openSearch: vi.fn(),
     parts: {
       search: null,
-      boardSwitcher: <span>teil-board</span>,
-      usage: <span>teil-verbrauch</span>,
+      boardSwitcher: <span>part-board</span>,
+      usage: <span>part-usage</span>,
       navItems: {},
-      outlet: <span>teil-seite</span>,
-      connection: <span>teil-banner</span>,
-      status: <span>teil-status</span>,
+      outlet: <span>part-page</span>,
+      connection: <span>part-banner</span>,
+      status: <span>part-status</span>,
     },
     ...overrides,
   };
 }
 
-/** Vollständiges Spiel mit den Werten von „Nova Shop“; Aktionen sind vi.fn() */
+/** Full game with the values of "Nova Shop"; actions are vi.fn */
 export function fakeGame(overrides: Partial<Game> = {}): Game {
   const nav = fakeNav();
   const state = deriveGame(fakeView(), fakeUsage(), nav);
@@ -166,7 +166,7 @@ export function fakeGame(overrides: Partial<Game> = {}): Game {
   };
 }
 
-/** Rendert in Host und Spiel */
+/** Renders inside host and game */
 export function renderWithGame(ui: ReactElement, game: Game = fakeGame(), host: ThemeHost = fakeHost()) {
   return render(
     <ThemeHostProvider value={host}>

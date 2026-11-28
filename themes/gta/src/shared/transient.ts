@@ -1,9 +1,9 @@
-// Kurz eingeblendete Werte: Zonenname nach Seitenwechsel, Board-Name nach Board-Wechsel, Anruf bei neuen Fragen.
+// Briefly shown values: zone after a page change, board after a board switch, call on new questions
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type Timer = ReturnType<typeof setTimeout> | undefined;
 
-// Timer, der beim Abbauen sicher weggeräumt wird
+// Timer cleared on unmount
 function useTimer(): { start(ms: number, done: () => void): void; stop(): void } {
   const timer = useRef<Timer>(undefined);
   const stop = useCallback(() => clearTimeout(timer.current), []);
@@ -15,10 +15,10 @@ function useTimer(): { start(ms: number, done: () => void): void; stop(): void }
   return useMemo(() => ({ start, stop }), [start, stop]);
 }
 
-/** Liefert den neuen Wert für `ms` Millisekunden, nachdem er sich geändert hat. Der erste definierte Wert löst nichts aus. */
+/** Returns the new value for `ms` after it changed; the first defined value triggers nothing */
 export function useChanged<T>(value: T | null | undefined, ms: number): T | null {
   const [shown, setShown] = useState<{ value: T } | null>(null);
-  // Letzter definierter Wert; null und undefined dazwischen zählen nicht als Änderung
+  // Last defined value; null and undefined in between do not count as a change
   const known = useRef<{ value: T } | null>(null);
   const timer = useTimer();
 
@@ -34,7 +34,7 @@ export function useChanged<T>(value: T | null | undefined, ms: number): T | null
   return shown ? shown.value : null;
 }
 
-/** Schalter, der nach `fire()` für `ms` Millisekunden an ist; ein weiteres `fire()` startet die Zeit neu */
+/** Flag on for `ms` after `fire`; another `fire` restarts the timer */
 export function useFlash(ms: number): { on: boolean; fire(): void } {
   const [on, setOn] = useState(false);
   const timer = useTimer();
@@ -45,18 +45,18 @@ export function useFlash(ms: number): { on: boolean; fire(): void } {
   return useMemo(() => ({ on, fire }), [on, fire]);
 }
 
-/** Anlaufzeit nach dem Mount: Der Host liefert Zähler erst als 0, dann die echte Zahl – das ist kein Anstieg. */
+/** Settle time after mount: host reports counters as 0 first, then the real number; no increase */
 export const SETTLE_MS = 5000;
-/** So lange gilt nach einem Fall auf 0 der alte Stand weiter als Grundlinie (Projektwechsel, Neuladen). */
+/** How long the old count stays the baseline after a drop to 0, like project switch or reload */
 export const HOLD_MS = 30_000;
 
-/** Meldet, wenn ein Zähler steigt (nicht in der Anlaufzeit); bleibt bis `clear()` oder `ms` Millisekunden */
+/** Reports a counter increase, not while settling; stays until `clear` or `ms` */
 export function useIncrease(count: number, ms: number, enabled: boolean): { value: number | null; clear(): void } {
-  // Zahl der neuen seit dem Einblenden; weitere Anstiege zählen dazu
+  // Number of new items since shown; further increases add up
   const [value, setValue] = useState<number | null>(null);
   const known = useRef<number | null>(null);
   const settled = useRef(false);
-  // Stand vor einem Fall auf 0, solange die Haltezeit läuft
+  // Count before a drop to 0, while the hold time runs
   const held = useRef<number | null>(null);
   const timer = useTimer();
   const settle = useTimer();

@@ -938,7 +938,7 @@
 }
 
 :root[data-theme='gta'] .search-dialog::before {
-  content: 'Suche' / '';
+  content: 'Search' / '';
   color: var(--gta-title-color);
   font-family: var(--gta-head-family);
   font-size: 26px;
@@ -950,7 +950,7 @@
 }
 
 :root[data-theme='gta'] .search-dialog::after {
-  content: '↑ ↓  Wählen     Enter  Öffnen     Esc  Schließen' / '';
+  content: '↑ ↓  Select     Enter  Open     Esc  Close' / '';
   padding-top: 10px;
   border-top: 1px solid var(--gta-line);
   color: var(--gta-text-dim);
@@ -6177,7 +6177,7 @@
 }
 
 :root[data-theme='gta'][data-gta-style='sa'] .inbox-list::before {
-  content: 'Wartet auf dich' / '';
+  content: 'Waiting for you' / '';
   padding: 12px 2px 9px;
   color: #ffffff;
   font: 400 24px/1 var(--gta-font-script);

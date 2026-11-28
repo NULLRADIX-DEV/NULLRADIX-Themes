@@ -5,19 +5,18 @@ import { SceneArt } from './VScene.js';
 
 export { BOOT_MS } from '../shared/useBoot.js';
 
-/** Tipps zum Board; einer erscheint zufällig */
+/** Board tips; one is picked at random */
 export const TIPS = [
-  'Jedes blockierte Ticket bringt dir einen Fahndungsstern ein.',
-  'Mit Q und E wechselst du zwischen den Reitern, Strg und K öffnet die Suche.',
-  'Ein erledigtes Ticket bringt $40.000, jeder erledigte Schritt $2.500.',
-  'Der grüne Balken unter der Minimap ist der Fortschritt des Boards, der blaue und der gelbe sind die Kontingente von Claude.',
-  'Fragen der Agenten kommen als Nachricht aufs Handy. Wer schnell entscheidet, hält die Agenten in Bewegung.',
-  'Ein Klick auf die Minimap bringt dich zum Board zurück.',
-  'Unter „Stats“ steht, welche Tickets als Nächstes dran sind.',
+  'Every blocked ticket earns you a wanted star.',
+  'Q and E switch between tabs, Ctrl and K opens the search.',
+  'A finished ticket pays $40,000, every finished step $2,500.',
+  'The green bar under the minimap is the board progress, the blue and yellow ones are Claude\'s quotas.',
+  'Agent questions arrive as a message on your phone. Decide fast and the agents keep moving.',
+  'A click on the minimap takes you back to the board.',
+  '"Stats" shows which tickets are up next.',
 ];
 
-// Ladebildschirm im Stil GTA V: zwei schräg geteilte Bildflächen mit der Abendszene in Rasterpunkten, unten links die
-// Wortmarke, rechts ein Tipp und der Lade-Kreis. Ablauf, Abbruch und Schalter: useBoot.
+// GTA V loading screen: two slanted scene panels, wordmark, tip and spinner; timing in useBoot
 export function VBoot({ onDone }: StartAnimationProps) {
   const enabled = useBoot(onDone);
   const tip = useTip(TIPS);
@@ -38,12 +37,12 @@ export function VBoot({ onDone }: StartAnimationProps) {
         <em>Board</em>
       </div>
       <div className="gta-v-boot-tip">
-        <b>Tipp</b>
+        <b>Tip</b>
         <p>{tip}</p>
       </div>
       <div className="gta-v-boot-spin">
         <i aria-hidden="true" />
-        Lade Board
+        Loading Board
       </div>
     </div>
   );

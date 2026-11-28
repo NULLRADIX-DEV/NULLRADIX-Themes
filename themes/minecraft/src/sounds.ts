@@ -1,11 +1,10 @@
-// Klick- und Menü-Töne: liegen nicht im Client-JAR, sondern im Asset-Index der Version auf resources.download.minecraft.net.
-// Alles läuft über den Asset-Proxy; fehlt etwas, bleibt das Theme still.
+// UI sounds live in the version's asset index, not the JAR; fetched via proxy, silent if missing
 import { themeAssetUrl } from '@nullradix/theme-sdk';
 
-/** Objekt-Server von Mojang für die Dateien aus dem Asset-Index */
+/** Mojang's object server for the files listed in the asset index */
 export const RESOURCES_URL = 'https://resources.download.minecraft.net';
 
-/** Schlüssel im Asset-Index je Ton */
+/** Asset index key per sound */
 export const MINECRAFT_SOUNDS = {
   click: 'minecraft/sounds/random/click.ogg',
   menuOpen: 'minecraft/sounds/random/wood_click.ogg',
@@ -14,10 +13,10 @@ export const MINECRAFT_SOUNDS = {
 
 export type SoundKey = keyof typeof MINECRAFT_SOUNDS;
 
-/** Proxy-URL je Ton; fehlende Töne fehlen */
+/** Proxy URL per sound; missing sounds are left out */
 export type SoundUrls = Partial<Record<SoundKey, string>>;
 
-/** Liest den Asset-Index aus der Versions-JSON und liefert die Proxy-URLs der Töne; jeder Fehler ergibt ein leeres Ergebnis */
+/** Reads the asset index named in the version JSON and returns sound proxy URLs; errors yield {} */
 export async function resolveSoundUrls(themeId: string, versionJson: { assetIndex?: { url?: string } }, signal?: AbortSignal): Promise<SoundUrls> {
   const index = versionJson.assetIndex?.url;
   if (!index) return {};

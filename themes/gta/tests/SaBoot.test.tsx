@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Ladebildschirm im Stil San Andreas: Szene, Wortmarke, Tipp und Ladebalken; endet nach Zeit, Klick oder Taste
+// San Andreas loading screen: scene, wordmark, tip and bar; ends after a timeout, click or key
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { SaBoot, TIPS } from '../src/sa/SaBoot.js';
@@ -31,7 +31,7 @@ afterEach(() => {
 const boot = () => document.querySelector('[data-gta-part="boot"]') as HTMLElement | null;
 
 describe('SaBoot', () => {
-  it('zeigt die Szene, die Wortmarke im gotischen Look, einen Tipp und den Ladebalken', () => {
+  it('shows the scene, the gothic wordmark, a tip and the loading bar', () => {
     render(<SaBoot onDone={vi.fn()} />);
     const screen = boot()!;
     expect(screen.classList.contains('gta-boot')).toBe(true);
@@ -42,20 +42,20 @@ describe('SaBoot', () => {
     expect(TIPS).toContain(screen.querySelector('.gta-sa-boot-tip')?.textContent);
   });
 
-  it('hat mindestens sechs eigene deutsche Tipps im Ton von San Andreas', () => {
+  it('has at least six unique tips of its own in the tone of San Andreas', () => {
     expect(TIPS.length).toBeGreaterThanOrEqual(6);
     expect(new Set(TIPS).size).toBe(TIPS.length);
-    expect(TIPS).toContain('Erledigte Aufträge bringen Respekt. Respekt bringt Fortschritt.');
+    expect(TIPS).toContain('Finished missions earn respect. Respect earns progress.');
     for (const tip of TIPS) expect(V_TIPS).not.toContain(tip);
   });
 
-  it('nimmt den Tipp zufällig', () => {
+  it('picks the tip at random', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
     render(<SaBoot onDone={vi.fn()} />);
     expect(boot()!.querySelector('.gta-sa-boot-tip')?.textContent).toBe(TIPS.at(-1));
   });
 
-  it('endet nach BOOT_MS genau einmal', () => {
+  it('ends exactly once after BOOT_MS', () => {
     const onDone = vi.fn();
     render(<SaBoot onDone={onDone} />);
     act(() => vi.advanceTimersByTime(BOOT_MS - 1));
@@ -66,7 +66,7 @@ describe('SaBoot', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('endet sofort bei Klick oder Taste', () => {
+  it('ends at once on click or key', () => {
     const onDone = vi.fn();
     render(<SaBoot onDone={onDone} />);
     fireEvent.pointerDown(window);
@@ -78,7 +78,7 @@ describe('SaBoot', () => {
     expect(onKey).toHaveBeenCalledTimes(1);
   });
 
-  it('ist der Schalter Ladebildschirm aus, endet er sofort und zeigt nichts', () => {
+  it('with the loading screen setting off it ends at once and renders nothing', () => {
     window.localStorage.setItem(BOOT_KEY, 'off');
     const onDone = vi.fn();
     const { container } = render(<SaBoot onDone={onDone} />);
@@ -86,7 +86,7 @@ describe('SaBoot', () => {
     expect(container.innerHTML).toBe('');
   });
 
-  it('räumt Timer und Listener beim Abbauen weg', () => {
+  it('clears timers and listeners on unmount', () => {
     const onDone = vi.fn();
     const { unmount } = render(<SaBoot onDone={onDone} />);
     unmount();

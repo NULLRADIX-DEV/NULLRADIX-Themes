@@ -11,8 +11,8 @@ const NavIcon = theme.slots.NavIcon!;
 const Icon = theme.slots.Icon!;
 const Progress = theme.slots.Progress!;
 
-describe('Pixel-Symbole „Windows 95“', () => {
-  it('hat je Symbol höchstens 16 Zeilen zu je 16 Pixeln aus der Palette', () => {
+describe('Pixel icons "Windows 95"', () => {
+  it('has at most 16 rows of 16 palette pixels per icon', () => {
     for (const [name, rows] of Object.entries(WIN95_ICONS)) {
       expect(rows.length, name).toBeLessThanOrEqual(16);
       for (const row of rows) expect(row, name).toMatch(/^[.kwsgyobnrmtcGp]{16}$/);
@@ -30,7 +30,7 @@ describe('Pixel-Symbole „Windows 95“', () => {
     expect(win95.container.querySelector('.w95-px-y')).toBeTruthy();
   });
 
-  it('hat für jedes Symbol des Slots „Icon“ ein Pixel-Symbol', () => {
+  it('has a pixel icon for every icon of the Icon slot', () => {
     for (const icon of Object.values(WIN95_CORE_ICONS)) expect(WIN95_ICONS[icon], icon).toBeDefined();
   });
 
@@ -50,7 +50,7 @@ describe('Pixel-Symbole „Windows 95“', () => {
     expect(container.querySelectorAll('svg.w95-pixel-icon')).toHaveLength(2);
   });
 
-  it('zeichnet Mermaid wie erhabene Knöpfe in der Systemschrift', () => {
+  it('draws Mermaid like raised buttons in the system font', () => {
     const look = theme.mermaid?.();
     expect(look?.theme).toBe('base');
     expect(look?.themeCSS).toContain('drop-shadow');
@@ -58,21 +58,21 @@ describe('Pixel-Symbole „Windows 95“', () => {
   });
 });
 
-describe('Schrittanzeige „Windows 95“', () => {
-  it('zeigt die Belegungs-Torte mit Erledigt, Offen und Gesamt', () => {
-    const { container } = render(<Progress done={2} total={4} label="Fortschritt der Schritte" caption="Schritte erledigt" />);
-    expect(screen.getByRole('img', { name: 'Fortschritt der Schritte: 50 %' })).toBeTruthy();
-    expect(screen.getByText('50 % erledigt')).toBeTruthy();
+describe('Step progress "Windows 95"', () => {
+  it('shows the usage pie with Done, Open and Total', () => {
+    const { container } = render(<Progress done={2} total={4} label="Step progress" caption="Steps done" />);
+    expect(screen.getByRole('img', { name: 'Step progress: 50 %' })).toBeTruthy();
+    expect(screen.getByText('50 % done')).toBeTruthy();
     const values = [...container.querySelectorAll('.w95-pie-legend dd')].map((dd) => dd.textContent);
     expect(values).toEqual(['2', '2', '4']);
     expect(container.querySelector('path.w95-pie-done')).toBeTruthy();
   });
 
-  it('füllt die Oberseite bei allen Schritten ganz und lässt sie ohne Schritte leer', () => {
-    const full = render(<Progress done={3} total={3} label="Schritte" caption="erledigt" />);
+  it('fills the top face when all steps are done and leaves it empty without steps', () => {
+    const full = render(<Progress done={3} total={3} label="Steps" caption="done" />);
     expect(full.container.querySelector('ellipse.w95-pie-done')).toBeTruthy();
     full.unmount();
-    const empty = render(<Progress done={0} total={0} label="Schritte" caption="erledigt" />);
+    const empty = render(<Progress done={0} total={0} label="Steps" caption="done" />);
     expect(empty.container.querySelector('.w95-pie-done')).toBeNull();
     expect(empty.container.querySelector('.w95-pie-done-side')).toBeNull();
   });

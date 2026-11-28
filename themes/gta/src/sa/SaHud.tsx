@@ -4,9 +4,9 @@ import { formatClockSa, formatMoneySa, MONEY_UNKNOWN_SA, percentOf } from '../sh
 import { useCountUp } from '../shared/useCountUp.js';
 
 const STAR = 'M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z';
-const EMPTY = 'Claude-Verbrauch nicht verfügbar';
+const EMPTY = 'Claude usage unavailable';
 
-// Faust der Preview, selbst gezeichnet: Handgelenk, Handballen, vier Finger, Daumen
+// Hand-drawn fist from the preview: wrist, palm, four fingers, thumb
 function Fist() {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
@@ -23,10 +23,10 @@ function Fist() {
   );
 }
 
-// Waffenfeld: die Faust, darunter offene Aufgaben und Fragen wie die Munitionsanzeige
+// Weapon slot: the fist, with open tasks and questions shown like the ammo counter
 function Weapon({ tasks, questions }: { tasks: number; questions: number }) {
   return (
-    <div className="gta-sa-weapon" title={`${tasks} offene Aufgaben, ${questions} offene Fragen`}>
+    <div className="gta-sa-weapon" title={`${tasks} open tasks, ${questions} open questions`}>
       <Fist />
       <span className="gta-sa-ammo">
         {tasks}-{questions}
@@ -35,43 +35,42 @@ function Weapon({ tasks, questions }: { tasks: number; questions: number }) {
   );
 }
 
-// HUD-Balken mit schwarzem Rand; ohne Wert leer und gedimmt
 function Meter({ kind, name, quota, value }: { kind: 'armor' | 'health'; name: string; quota: string; value: number | null }) {
   const p = value === null ? null : percentOf(value);
   return (
     <i
       className={`gta-sa-bar gta-sa-${kind}`}
       role="progressbar"
-      aria-label={`${name}: Rest des ${quota}s`}
+      aria-label={`${name}: remaining ${quota}`}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={p ?? undefined}
-      title={p === null ? EMPTY : `${name} (${quota}): ${p} % frei`}
+      title={p === null ? EMPTY : `${name} (${quota}): ${p} % free`}
       data-empty={p === null ? '' : undefined}
       style={{ '--sa-p': `${p ?? 0}%` } as CSSProperties}
     />
   );
 }
 
-// Kontostand in Grün mit acht Stellen; zählt bei Änderung hoch, ohne Board-Stand acht Striche
+// Eight-digit balance; counts up on change, eight dashes until the board has loaded
 function Cash({ money, loaded }: { money: number; loaded: boolean }) {
   const { value, counting } = useCountUp(money, loaded);
   return (
-    <div className="gta-sa-cash" title="Spielgeld: verdient mit erledigten Schritten und Tickets" data-up={counting ? '' : undefined}>
+    <div className="gta-sa-cash" title="Game money: earned with finished steps and tickets" data-up={counting ? '' : undefined}>
       {loaded ? formatMoneySa(value) : MONEY_UNKNOWN_SA}
     </div>
   );
 }
 
-// Sechs Sterne, von rechts gefüllt; bei sechs blinken sie
+// Six stars filled from the right; all six blink
 function Stars({ wanted }: { wanted: number }) {
   const on = Math.max(0, Math.min(wanted, MAX_WANTED));
   return (
     <div
       className="gta-sa-stars"
       role="img"
-      aria-label={`Fahndungslevel ${on} von ${MAX_WANTED}`}
-      title="Fahndungslevel = blockierte Tickets"
+      aria-label={`Wanted level ${on} of ${MAX_WANTED}`}
+      title="Wanted level = blocked tickets"
       data-blink={on >= MAX_WANTED ? '' : undefined}
     >
       {Array.from({ length: MAX_WANTED }, (_, i) => (
@@ -83,8 +82,7 @@ function Stars({ wanted }: { wanted: number }) {
   );
 }
 
-// HUD-Block oben rechts wie in der Preview: Faust, Uhr, Panzerung (7-Tage-Kontingent) und Gesundheit
-// (5-Stunden-Kontingent), darunter Geld und Sterne
+// Armor tracks the 7-day quota, health the 5-hour quota
 export function SaHud() {
   const game = useGame();
   return (
@@ -92,8 +90,8 @@ export function SaHud() {
       <Weapon tasks={game.tasks} questions={game.questions} />
       <div className="gta-sa-status">
         <span className="gta-sa-clock">{formatClockSa(game.now)}</span>
-        <Meter kind="armor" name="Panzerung" quota="7-Tage-Kontingent" value={game.quota7d} />
-        <Meter kind="health" name="Gesundheit" quota="5-Stunden-Kontingent" value={game.quota5h} />
+        <Meter kind="armor" name="Armor" quota="7-day quota" value={game.quota7d} />
+        <Meter kind="health" name="Health" quota="5-hour quota" value={game.quota5h} />
       </div>
       <Cash money={game.moneyShown} loaded={game.loaded} />
       <Stars wanted={game.wanted} />

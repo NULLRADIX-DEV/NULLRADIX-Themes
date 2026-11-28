@@ -1,17 +1,17 @@
-// Spielt Klick- und Menü-Töne, solange die Theme-Einstellung „Sounds“ an ist; fehlende Töne und Autoplay-Sperren bleiben still
+// Plays UI sounds while the "Sounds" setting is on; missing sounds and autoplay blocks stay silent
 import { useThemeSettings } from '@nullradix/theme-sdk';
 import { useCallback } from 'react';
 import { useSounds } from './context.js';
 import type { MINECRAFT_SETTINGS } from './settings.js';
 import type { SoundKey } from './sounds.js';
 
-/** Feste Lautstärke der Töne */
+/** Fixed sound volume */
 const VOLUME = 0.5;
 
-/** Liefert `play(key)`; tut nichts, wenn Sounds aus sind, die Einstellungen noch laden oder der Ton fehlt */
+/** Returns a play function; no-op while sounds are off, settings load or the sound is missing */
 export function useSound(): (key: SoundKey) => void {
   const { values, loading } = useThemeSettings<typeof MINECRAFT_SETTINGS>();
-  // Ein Audio je URL, erst beim ersten Abspielen (nach einer Nutzergeste) angelegt
+  // One Audio per URL, created on first play after a user gesture
   const { urls, players } = useSounds();
   const enabled = !loading && values.sounds !== false;
 
@@ -29,7 +29,7 @@ export function useSound(): (key: SoundKey) => void {
         audio.currentTime = 0;
         void audio.play()?.catch(() => {});
       } catch {
-        // Ton ist Beiwerk; Fehler dürfen die Bedienung nicht stören
+        // Sound is decoration; errors must not disrupt the UI
       }
     },
     [enabled, urls, players],

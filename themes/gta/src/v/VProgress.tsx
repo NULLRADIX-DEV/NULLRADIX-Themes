@@ -1,11 +1,11 @@
 import type { ProgressProps } from '@nullradix/theme-sdk';
 
-/** Bis zu dieser Schrittzahl gibt es ein Segment je Schritt, darüber einen durchgehenden Balken */
+/** Up to this many steps there is one segment per step, above it one continuous bar */
 export const MAX_SEGMENTS = 12;
 
 const count = (n: number) => Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
 
-// Fortschritt als Segmentbalken wie auf den Karten der Preview: „▮▮▯▯ 2/4 SCHRITTE“, bei vielen Schritten ein Balken in Prozent
+// Segmented progress like the preview cards, "▮▮▯▯ 2/4 STEPS"; many steps get a percentage bar
 export function VProgress({ done, total, label, caption }: ProgressProps) {
   const all = count(total);
   const value = Math.min(all, count(done));

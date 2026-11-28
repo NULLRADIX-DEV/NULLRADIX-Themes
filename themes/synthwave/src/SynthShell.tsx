@@ -14,10 +14,7 @@ import { useCassetteSide } from './cassette.js';
 import { useOverdrive } from './overdrive.js';
 import { OverdriveCar } from './OverdriveCar.js';
 
-// Rahmen im Schema „Synthwave“ als Kassettendeck: oben das Display mit Schriftzug, Board-Auswahl und Suche, links die
-// Navigation als Titelliste der eingelegten Kassette, rechts die Seite und unten die Deck-Leiste mit dem Etikett des
-// laufenden Titels. Hinter dem Inhalt liegt der Horizont; die Einstellungen und die Phase des Himmels landen als
-// data-synth-* auf <html>. Seite B der Kassette ist die Nachtfahrt: der Himmel wird Nacht, egal was eingestellt ist.
+// Cassette-deck shell; settings and sky phase go onto <html> as data-synth-*, side B forces night
 export function SynthShell({ content }: ShellProps) {
   const active = useNav().find((item) => item.active);
   const hasSearch = useShellParts().search !== null;
@@ -28,7 +25,7 @@ export function SynthShell({ content }: ShellProps) {
   useRootAttributes(settings, sky, side);
   useTracking(active?.id, settings.vhs);
 
-  // Startanimation läuft vor der Shell: Schalter und Farbschema für den nächsten Start merken
+  // The start animation runs before the shell: remember switch and palette for the next start
   useEffect(() => {
     if (settings.loading) return;
     rememberBoot(settings.boot);

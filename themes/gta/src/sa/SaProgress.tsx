@@ -3,7 +3,7 @@ import type { ProgressProps } from '@nullradix/theme-sdk';
 
 const count = (n: number) => Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
 
-// Fortschritt als durchgehender Balken mit schwarzem Rand wie die HUD-Balken der Preview, darunter „2/4 Schritte“
+// One solid bar with a black border like the HUD bars, with "2/4 steps" below
 export function SaProgress({ done, total, label, caption }: ProgressProps) {
   const all = count(total);
   const value = Math.min(all, count(done));

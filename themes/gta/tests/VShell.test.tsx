@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Rahmen im Stil GTA V: Szene, Kopf mit Wortmarke, Hinweisfeld und HUD, Reiterzeile, Inhalt und Fußleiste
+// GTA V frame: scene, header with wordmark, notice and HUD, tab row, content and footer
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { VShell } from '../src/v/VShell.js';
@@ -8,10 +8,10 @@ import { fakeGame, fakeHost, fakeHostWithSearch, NOVA_BOARD, renderWithGame } fr
 afterEach(cleanup);
 
 const part = (name: string) => document.querySelector(`[data-gta-part="${name}"]`) as HTMLElement | null;
-const content = <main className="shell-main">seiten-inhalt</main>;
+const content = <main className="shell-main">page-content</main>;
 
 describe('VShell', () => {
-  it('trägt die Prüfmarke shell und zeigt Wortmarke, HUD, Reiter und Inhalt', () => {
+  it('carries the shell test mark and shows wordmark, HUD, tabs and content', () => {
     renderWithGame(<VShell content={content} />);
     const shell = part('shell')!;
     expect(shell.classList.contains('gta-v')).toBe(true);
@@ -19,19 +19,19 @@ describe('VShell', () => {
     expect(within(header).getByRole('img', { name: 'NULLRADIX' }).getAttribute('data-wordmark')).toBe('nullradix');
     expect(header.contains(part('hud'))).toBe(true);
     expect(screen.getAllByRole('navigation')).toHaveLength(1);
-    // Der Kern liefert das <main> selbst; der Rahmen legt nur einen Scroll-Bereich darum
+    // The core renders <main> itself; the frame only wraps it in a scroll area
     expect(screen.getAllByRole('main')).toHaveLength(1);
-    expect(shell.querySelector('.gta-v-main')?.textContent).toBe('seiten-inhalt');
+    expect(shell.querySelector('.gta-v-main')?.textContent).toBe('page-content');
   });
 
-  it('legt die Szene als Schmuck hinter alles', () => {
+  it('puts the scene behind everything as decoration', () => {
     renderWithGame(<VShell content={content} />);
     const scene = part('shell')!.querySelector('.gta-v-scene') as HTMLElement;
     expect(scene.getAttribute('aria-hidden')).toBe('true');
     expect(scene.querySelector('svg')).not.toBeNull();
   });
 
-  it('zeigt unten rechts Board und Seite in Schreibschrift, hervorgehoben nur nach einem Wechsel', () => {
+  it('shows board and page in script bottom right, highlighted only after a change', () => {
     const view = renderWithGame(<VShell content={content} />);
     const zone = part('zone')!;
     expect(zone.querySelector('.gta-v-zone-board')?.textContent).toBe('Nova Shop');
@@ -42,7 +42,7 @@ describe('VShell', () => {
     expect(part('zone')!.hasAttribute('data-flash')).toBe(true);
   });
 
-  it('nennt mit aktuellem Board auch das Projekt davor', () => {
+  it('with a current board it also names the project in front', () => {
     const host = fakeHost({ boards: { ...fakeHost().boards, current: { project: 'NOVA', board: NOVA_BOARD } } });
     renderWithGame(<VShell content={content} />, fakeGame(), host);
     expect(part('zone')!.querySelector('.gta-v-zone-board')?.textContent).toBe('Nova · Nova Shop');
@@ -52,26 +52,26 @@ describe('VShell', () => {
     renderWithGame(<VShell content={content} />);
     const keys = part('shell')!.querySelector('.gta-v-keys') as HTMLElement;
     expect([...keys.querySelectorAll('kbd')].map((kbd) => kbd.textContent)).toEqual(['Q', 'E']);
-    expect(within(keys).queryByRole('button', { name: /Suchen/ })).toBeNull();
+    expect(within(keys).queryByRole('button', { name: /Search/ })).toBeNull();
   });
 
-  it('Tastenhinweise: Q und E für die Reiter, Strg K öffnet per Klick die Suche', () => {
+  it('key hints: Q and E for the tabs, a click on Ctrl K opens the search', () => {
     const host = fakeHostWithSearch();
     renderWithGame(<VShell content={content} />, fakeGame(), host);
     const keys = part('shell')!.querySelector('.gta-v-keys') as HTMLElement;
-    expect([...keys.querySelectorAll('kbd')].map((kbd) => kbd.textContent)).toEqual(['Q', 'E', 'Strg', 'K']);
-    fireEvent.click(within(keys).getByRole('button', { name: /Suchen/ }));
+    expect([...keys.querySelectorAll('kbd')].map((kbd) => kbd.textContent)).toEqual(['Q', 'E', 'Ctrl', 'K']);
+    fireEvent.click(within(keys).getByRole('button', { name: /Search/ }));
     expect(host.openSearch).toHaveBeenCalledTimes(1);
   });
 
-  it('der Stats-Knopf öffnet das Stats-Menü', () => {
+  it('the Stats button opens the stats menu', () => {
     const game = fakeGame();
     renderWithGame(<VShell content={content} />, game);
     fireEvent.click(part('stats-button')!);
     expect(game.setStatsOpen).toHaveBeenCalledWith(true);
   });
 
-  it('die Minimap folgt dem Schalter Radar', () => {
+  it('the minimap follows the Radar switch', () => {
     const view = renderWithGame(<VShell content={content} />);
     expect(part('radar')).not.toBeNull();
     view.unmount();
@@ -80,22 +80,22 @@ describe('VShell', () => {
     expect(part('radar')).toBeNull();
   });
 
-  it('Handy, Banner und Stats-Menü erscheinen nur, wenn das Spiel sie meldet', () => {
+  it('phone, banner and stats menu appear only when the game reports them', () => {
     const view = renderWithGame(<VShell content={content} />);
     for (const name of ['phone', 'banner', 'stats']) expect(part(name), name).toBeNull();
     view.unmount();
     renderWithGame(
       <VShell content={content} />,
-      fakeGame({ phone: { count: 1 }, banner: { kind: 'passed', ticketId: 'NOVA-0003', title: 'Kasse', reward: 40_000 }, statsOpen: true }),
+      fakeGame({ phone: { count: 1 }, banner: { kind: 'passed', ticketId: 'NOVA-0003', title: 'Checkout', reward: 40_000 }, statsOpen: true }),
     );
     for (const name of ['phone', 'banner', 'stats']) expect(part(name), name).not.toBeNull();
   });
 
-  it('Busted und Wasted legen den grauen Filter auf den Rahmen, Mission Passed nicht', () => {
+  it('Busted and Wasted grey out the frame, Mission Passed does not', () => {
     const events = [
-      [{ kind: 'busted', ticketId: 'NOVA-0004', title: 'Zahlungsanbieter', reason: null }, true],
+      [{ kind: 'busted', ticketId: 'NOVA-0004', title: 'Payment provider', reason: null }, true],
       [{ kind: 'wasted' }, true],
-      [{ kind: 'passed', ticketId: 'NOVA-0003', title: 'Kasse', reward: 40_000 }, false],
+      [{ kind: 'passed', ticketId: 'NOVA-0003', title: 'Checkout', reward: 40_000 }, false],
     ] as const;
     for (const [banner, dead] of events) {
       const view = renderWithGame(<VShell content={content} />, fakeGame({ banner }));
@@ -105,16 +105,16 @@ describe('VShell', () => {
     expect(document.documentElement.getAttribute('style')).toBeNull();
   });
 
-  it('das Hinweisfeld erscheint nur bei Bedarf: Cheat-Meldung oder Board-Wechsel', () => {
+  it('the notice appears only when needed: cheat message or board change', () => {
     const view = renderWithGame(<VShell content={content} />);
     expect(part('cheat')).toBeNull();
     expect(part('station')).toBeNull();
     view.unmount();
 
     const cheats = [
-      ['money', 'Cheat aktiviert – +$250.000'],
-      ['clear', 'Cheat aktiviert – Fahndungslevel aufgehoben'],
-      ['wanted', 'Cheat aktiviert – Fünf Sterne'],
+      ['money', 'Cheat activated – +$250,000'],
+      ['clear', 'Cheat activated – Wanted level cleared'],
+      ['wanted', 'Cheat activated – Five stars'],
     ] as const;
     for (const [cheat, text] of cheats) {
       const shown = renderWithGame(<VShell content={content} />, fakeGame({ cheat }));

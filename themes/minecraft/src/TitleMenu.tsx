@@ -1,4 +1,4 @@
-// Titelbildschirm: Logo und das Hauptmenü als große Minecraft-Knöpfe. Pfeiltasten wandern, Enter öffnet, Esc schließt.
+// Title screen: logo and main menu as big Minecraft buttons; arrows move, Enter opens, Esc closes
 import { NavLink, useNav, useOpenSearch, useShellParts } from '@nullradix/theme-sdk';
 import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { McText } from './BitmapText.js';
@@ -14,7 +14,7 @@ export function TitleMenu({ onClose, sound = false }: { onClose: (focusMenuButto
   const logo = useResourceUrl(LOGO);
   const play = useSound();
 
-  // Beim Öffnen Fokus auf den ersten Eintrag und, wenn vom Nutzer geöffnet, der Menü-Ton
+  // On open, focus the first item and play the menu sound if the user opened it
   useEffect(() => {
     menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     if (sound) play('menuOpen');
@@ -42,7 +42,7 @@ export function TitleMenu({ onClose, sound = false }: { onClose: (focusMenuButto
         {logo ? <img className="mc-title-logo-image" src={logo} alt="" draggable={false} /> : null}
         <McText className="mc-title-edition">NULLRADIX</McText>
       </div>
-      <div ref={menu} className="mc-title-menu" role="menu" aria-label="Hauptmenü" onKeyDown={onKeyDown}>
+      <div ref={menu} className="mc-title-menu" role="menu" aria-label="Main menu" onKeyDown={onKeyDown}>
         {nav.map((item) => (
           <NavLink key={item.id} id={item.id} role="menuitem" className="mc-button mc-button--wide" onClick={() => onClose(false)}>
             {() => <McText>{item.label}</McText>}
@@ -58,7 +58,7 @@ export function TitleMenu({ onClose, sound = false }: { onClose: (focusMenuButto
               openSearch();
             }}
           >
-            <McText>Suchen …</McText>
+            <McText>Search…</McText>
           </button>
         ) : null}
       </div>

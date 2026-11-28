@@ -1,7 +1,6 @@
 import type { DraculaPalette } from './mermaid.js';
 
-/** Alucard-Palette, das helle Gegenstück von Dracula (draculatheme.com), mit lavendelgetönten Flächen; dieselben Werte wie
- *  --dracula-* in theme.css */
+/** Alucard, Dracula's light twin with lavender surfaces; same values as --dracula-* in theme.css */
 export const ALUCARD: DraculaPalette = {
   bg: '#fefefe',
   'bg-deep': '#f1edfa',

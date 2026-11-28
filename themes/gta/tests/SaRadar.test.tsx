@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Rundes Radar im Stil San Andreas: Ring, Nordmarke, Straßen, je offenem Ticket ein Blip, als Ganzes ein Link zum Board
+// Round San Andreas radar: ring, north mark, streets, one blip per open ticket, links to the board
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { RADAR_INNER, SaRadar } from '../src/sa/SaRadar.js';
@@ -11,22 +11,22 @@ const radar = () => document.querySelector('[data-gta-part="radar"]') as HTMLEle
 const blips = () => [...radar().querySelectorAll<SVGElement>('[data-blip]')];
 
 describe('SaRadar', () => {
-  it('ist ein Link zum Board, der die Zahl offener Tickets nennt', () => {
+  it('is a link to the board that names the number of open tickets', () => {
     const host = fakeHost();
     renderWithGame(<SaRadar />, fakeGame(), host);
-    const link = screen.getByRole('link', { name: 'Radar: 5 offene Tickets, zum Board' });
+    const link = screen.getByRole('link', { name: 'Radar: 5 open tickets, to the board' });
     expect(link.getAttribute('href')).toBe('/board');
     expect(radar().contains(link)).toBe(true);
     fireEvent.click(link);
     expect(host.navigate).toHaveBeenCalledWith('/board');
   });
 
-  it('ohne Board-Stand nennt der Link keine Zahl', () => {
+  it('without board data the link names no number', () => {
     renderWithGame(<SaRadar />, fakeGame({ loaded: false, open: 0, blips: [] }));
-    expect(screen.getByRole('link', { name: 'Radar, zum Board' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Radar, to the board' })).toBeTruthy();
   });
 
-  it('ist rund: Ring und Kreis-Ausschnitt, „N“ am Rand, Karte nur Schmuck', () => {
+  it('is round: ring and circular clip, "N" at the edge, map purely decorative', () => {
     renderWithGame(<SaRadar />);
     const svg = radar().querySelector('svg')!;
     expect(svg.getAttribute('aria-hidden')).toBe('true');
@@ -35,7 +35,7 @@ describe('SaRadar', () => {
     expect(svg.querySelector('text')?.textContent).toBe('N');
   });
 
-  it('zeigt je offenem Ticket einen Blip in der Farbe seiner Spalte an seiner Position im Kreis', () => {
+  it('shows one blip per open ticket in its column color at its position in the circle', () => {
     const game = fakeGame();
     renderWithGame(<SaRadar />, game);
     expect(blips().map((blip) => blip.getAttribute('data-blip'))).toEqual(game.blips.map((b) => b.id));
@@ -49,14 +49,14 @@ describe('SaRadar', () => {
     }
   });
 
-  it('nur blockierte Blips blinken', () => {
+  it('only blocked blips blink', () => {
     renderWithGame(<SaRadar />);
     expect(blips().filter((blip) => blip.hasAttribute('data-blink')).map((blip) => blip.getAttribute('data-blip'))).toEqual(['NOVA-0004']);
   });
 
-  it('nennt die Einzahl richtig und hat ohne Tickets keine Blips', () => {
+  it('uses the singular correctly and has no blips without tickets', () => {
     renderWithGame(<SaRadar />, fakeGame({ open: 1, blips: fakeGame().blips.slice(0, 1) }));
-    expect(screen.getByRole('link', { name: 'Radar: 1 offenes Ticket, zum Board' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Radar: 1 open ticket, to the board' })).toBeTruthy();
     cleanup();
     renderWithGame(<SaRadar />, fakeGame({ open: 0, blips: [] }));
     expect(blips()).toHaveLength(0);

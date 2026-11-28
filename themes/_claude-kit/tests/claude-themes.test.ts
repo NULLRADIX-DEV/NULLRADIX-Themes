@@ -1,18 +1,17 @@
-// Prüft jedes Claude-Theme unter themes/<id>/claude/ (Manifest mit "claudeTheme": true): Aufbau,
-// Kit-Kopien, Farben jeder Variante, Szenen und den Ablauf von register mit einem gefälschten $.
+// Checks each Claude theme in themes/<id>/claude/: layout, kit copies, colours, scenes, register
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { describe, expect, it, vi } from 'vitest';
 
-// @ts-expect-error reines JavaScript ohne Typen
+// @ts-expect-error plain JavaScript without types
 import { claudeThemes, defaultsOf, expectedFiles } from '../../../scripts/sync-claude-kit.mjs';
 import { checkColors, makeColors } from '../make-colors.js';
 import type { NullradixLook, NullradixSettings } from '../nullradix-look';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
-/** Höchstlänge einer Szene (SvgProps.source) */
+/** Maximum scene length, SvgProps.source */
 const MAX_SCENE = 131072;
 
 type Spec = { type: 'boolean'; default: boolean } | { type: 'select'; default: string; options: { value: string }[] };
@@ -21,13 +20,13 @@ type LookModule = { CLAUDE_SETTINGS: readonly string[]; lookFor: (settings: Null
 
 const themes: { dir: string; manifest: Manifest }[] = claudeThemes(ROOT);
 
-/** Alle Kombinationen der Schlüssel, die das Claude-Theme liest; übrige Einstellungen Standard */
+/** All combinations of the keys the Claude theme reads; other settings stay default */
 function combinations(manifest: Manifest, keys: readonly string[]): NullradixSettings[] {
   const schema = manifest.settingsSchema ?? {};
   let combos: Record<string, string | boolean>[] = [defaultsOf(schema)];
   for (const key of keys) {
     const spec = schema[key];
-    if (!spec) throw new Error(`CLAUDE_SETTINGS nennt ${key}, das settingsSchema nicht`);
+    if (!spec) throw new Error(`CLAUDE_SETTINGS names ${key}, settingsSchema does not`);
     const values = spec.type === 'boolean' ? [false, true] : spec.options.map((option) => option.value);
     combos = combos.flatMap((combo) => values.map((value) => ({ ...combo, [key]: value })));
   }
@@ -35,19 +34,19 @@ function combinations(manifest: Manifest, keys: readonly string[]): NullradixSet
 }
 
 function label(settings: NullradixSettings): string {
-  return Object.entries(settings).map(([key, value]) => `${key}=${value}`).join(' ') || 'Standard';
+  return Object.entries(settings).map(([key, value]) => `${key}=${value}`).join(' ') || 'default';
 }
 
 async function importHooks<T>(dir: string, file: string): Promise<T> {
   return (await import(pathToFileURL(join(dir, 'claude', 'hooks', file)).href)) as T;
 }
 
-it('mindestens ein Theme bringt ein Claude-Theme mit', () => {
+it('at least one theme ships a Claude theme', () => {
   expect(themes.length).toBeGreaterThan(0);
 });
 
-describe.each(themes.map((theme) => [theme.manifest.id, theme] as const))('Claude-Theme %s', (_id, { dir, manifest }) => {
-  it('hat hooks.json mit register.tsx als einzigem Modul', () => {
+describe.each(themes.map((theme) => [theme.manifest.id, theme] as const))('Claude theme %s', (_id, { dir, manifest }) => {
+  it('has hooks.json with register.tsx as its only module', () => {
     const hooks = JSON.parse(readFileSync(join(dir, 'claude', 'hooks', 'hooks.json'), 'utf8'));
     expect(hooks).toEqual({ modules: ['./register.tsx'] });
     expect(existsSync(join(dir, 'claude', 'hooks', 'register.tsx'))).toBe(true);
@@ -60,7 +59,7 @@ describe.each(themes.map((theme) => [theme.manifest.id, theme] as const))('Claud
     }
   });
 
-  it('jede Variante malt in Claude Desktop, nur im Farbschema des Themes', async () => {
+  it('every variant paints in Claude Desktop, only in the colour scheme of the theme', async () => {
     const { CLAUDE_SETTINGS, lookFor } = await importHooks<LookModule>(dir, 'look.ts');
     for (const settings of combinations(manifest, CLAUDE_SETTINGS)) {
       const look = lookFor(settings);
@@ -71,7 +70,7 @@ describe.each(themes.map((theme) => [theme.manifest.id, theme] as const))('Claud
     }
   });
 
-  it('jede Szene ist ein eigenständiges SVG ohne Skript und fremde Adressen', async () => {
+  it('every scene is a standalone SVG without scripts or external URLs', async () => {
     const { CLAUDE_SETTINGS, lookFor } = await importHooks<LookModule>(dir, 'look.ts');
     for (const settings of combinations(manifest, CLAUDE_SETTINGS)) {
       const scene = lookFor(settings).scene;
@@ -88,7 +87,7 @@ describe.each(themes.map((theme) => [theme.manifest.id, theme] as const))('Claud
     }
   });
 
-  it('register setzt den Look beim Sitzungsstart und zeichnet die Szene nur auf Desktop und Mobile', async () => {
+  it('register sets the look on session start and draws the scene only on desktop and mobile', async () => {
     const { lookFor } = await importHooks<LookModule>(dir, 'look.ts');
     const look = lookFor(defaultsOf(manifest.settingsSchema));
     const { register } = await importHooks<{ register: (on: unknown) => void }>(dir, 'register.tsx');
@@ -120,6 +119,6 @@ describe.each(themes.map((theme) => [theme.manifest.id, theme] as const))('Claud
     expect(drawn.props.source).toBe(look.scene.svg);
     const passed = vi.fn(() => 'engine');
     expect(hooks['ui.render']($, { surface: 'terminal', props: { scene: 'nullradix' } }, passed)).toBe('engine');
-    expect(hooks['ui.render']($, { surface: 'desktop', props: { scene: 'fremd' } }, passed)).toBe('engine');
+    expect(hooks['ui.render']($, { surface: 'desktop', props: { scene: 'other' } }, passed)).toBe('engine');
   });
 });

@@ -1,4 +1,4 @@
-// Claude-Theme „Synthwave“: setzt Farben und Szene aus look.ts mit den Einstellungen, die NULLRADIX schreibt.
+// Claude theme Synthwave: applies colors and scene from look.ts with the NULLRADIX settings.
 import type { Register } from 'claude-code'
 
 import { lookFor } from './look'

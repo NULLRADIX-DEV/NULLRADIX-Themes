@@ -1,4 +1,4 @@
-// Slot „NavIcon“: Item-Symbol aus dem Client-JAR; ohne Ressourcen ein Pixel-Feld mit dem Anfangsbuchstaben
+// NavIcon slot: item icon from the client JAR; without assets a pixel box with the initial letter
 import type { NavIconName } from '@nullradix/theme-sdk';
 import { useResourceUrl } from './context.js';
 import { NAV_ITEM_TEXTURE } from './navIcons.js';

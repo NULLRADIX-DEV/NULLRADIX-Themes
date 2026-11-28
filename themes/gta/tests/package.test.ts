@@ -1,5 +1,4 @@
-// Paket: Vite-Build nach dist/ mit main.js (ESM, export default), manifest.json, theme.css, den Schriften und claude/; React und SDK
-// bleiben extern. Dazu der Aufbau von theme.css: gemeinsamer Teil, GTA V und San Andreas mit denselben Tokens.
+// Package: Vite build to dist/ with externals React and SDK, plus the theme.css layout per style
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,9 +14,10 @@ let dist: string;
 const ROOT = ":root[data-theme='gta']";
 const V = ":root[data-theme='gta']:not([data-gta-style='sa'])";
 const SA = ":root[data-theme='gta'][data-gta-style='sa']";
+// Section markers are CSS comments in theme.css and stay as written there
 const MARKS = ['/* ==== Gemeinsam ==== */', '/* ==== GTA V ==== */', '/* ==== San Andreas ==== */'];
 
-// Tokens, die jeder Stil setzt (spätere Pakete dürfen weitere ergänzen, aber immer in beiden Stilen)
+// Tokens every style sets; later packages may add more, but always in both styles
 const TOKENS = [
   '--gta-font-ui',
   '--gta-font-title',
@@ -48,7 +48,7 @@ const TOKENS = [
 const css = () => readFileSync(join(root, 'theme.css'), 'utf8');
 const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
 
-// Teile einer Selektorliste: nur Kommas außerhalb von Klammern trennen
+// Parts of a selector list: only commas outside parentheses split
 function topLevel(selector: string): string[] {
   const parts = [''];
   let depth = 0;
@@ -61,7 +61,7 @@ function topLevel(selector: string): string[] {
   return parts.map((p) => p.trim());
 }
 
-// Alle Selektoren von Regeln (ohne @-Regeln und Keyframe-Schritte), aufgeteilt in ihre Teile
+// All rule selectors without @-rules or keyframe steps, split into their parts
 function selectorParts(text: string): string[] {
   const frame = /^(from|to|\d+(\.\d+)?%)$/;
   return [...stripComments(text).matchAll(/([^{}]+)\{/g)]
@@ -70,7 +70,7 @@ function selectorParts(text: string): string[] {
     .flatMap(topLevel);
 }
 
-// Abschnitt zwischen zwei Kommentarzeilen (ohne Ende: bis zum Dateiende)
+// Section between two comment lines; without an end it runs to the end of the file
 function section(text: string, start: string, end?: string): string {
   const from = text.indexOf(start);
   return text.slice(from + start.length, end ? text.indexOf(end) : undefined);
@@ -86,24 +86,24 @@ beforeAll(async () => {
 
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
-describe('GTA-Theme-Paket', () => {
-  it('baut main.js als ESM mit default-Export, React und SDK werden nicht mitgebündelt', () => {
+describe('GTA theme package', () => {
+  it('builds main.js as ESM with a default export, without bundling React and the SDK', () => {
     const main = readFileSync(join(dist, 'main.js'), 'utf8');
     expect(main).toMatch(/export\s*\{[^}]*\bas default\b[^}]*\}|export default/);
     expect(main).not.toContain('react.transitional.element');
     expect(main).not.toContain('useSyncExternalStore');
   });
 
-  it('legt manifest.json, theme.css, die Schriften und das Claude-Theme neben main.js', () => {
+  it('puts manifest.json, theme.css, the fonts and the Claude theme next to main.js', () => {
     expect(JSON.parse(readFileSync(join(dist, 'manifest.json'), 'utf8')).id).toBe('gta');
     expect(readFileSync(join(dist, 'theme.css'), 'utf8')).toBe(css());
     expect(readdirSync(join(dist, 'assets', 'fonts')).sort()).toEqual(readdirSync(join(root, 'assets', 'fonts')).sort());
-    // Das Claude-Theme reist im Paket mit; mit claudeTheme verlangt NULLRADIX claude/hooks/hooks.json
+    // The Claude theme ships in the package; claudeTheme means NULLRADIX needs hooks.json there
     expect(readdirSync(join(dist, 'claude', 'hooks')).sort()).toEqual(readdirSync(join(root, 'claude', 'hooks')).sort());
     expect(existsSync(join(dist, 'src'))).toBe(false);
   });
 
-  it('das Manifest beschreibt ein dunkles Theme mit Rahmen und ohne fremde Domains', () => {
+  it('the manifest describes a dark theme with a frame and no foreign domains', () => {
     const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
     expect(manifest).toMatchObject({
       id: 'gta',
@@ -117,19 +117,19 @@ describe('GTA-Theme-Paket', () => {
     });
   });
 
-  it('liefert das Vorschaubild als PNG mit 640 × 320 und höchstens 300 KB im Paket', () => {
+  it('ships the preview as a 640 × 320 PNG of at most 300 KB', () => {
     const manifest = JSON.parse(readFileSync(join(dist, 'manifest.json'), 'utf8'));
     expect(manifest.preview).toBe('assets/preview.png');
     const preview = join(dist, manifest.preview);
     expect(existsSync(preview)).toBe(true);
     const png = readFileSync(preview);
     expect(png.subarray(1, 4).toString()).toBe('PNG');
-    // Breite und Höhe stehen im IHDR-Block ab Byte 16
+    // Width and height sit in the IHDR chunk from byte 16
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([640, 320]);
     expect(statSync(preview).size).toBeLessThanOrEqual(300 * 1024);
   });
 
-  it('Schema und Slots stehen gleich im Manifest und im Code', () => {
+  it('schema and slots match in the manifest and the code', () => {
     const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
     expect(manifest.settingsSchema).toEqual(GTA_SETTINGS);
     expect(theme.settingsSchema).toEqual(GTA_SETTINGS);
@@ -138,14 +138,14 @@ describe('GTA-Theme-Paket', () => {
     expect(Object.keys(theme.slots)).toEqual(manifest.slots);
   });
 
-  it('jede Regel hängt an :root[data-theme=\'gta\'], kein @import', () => {
+  it('every rule hangs off :root[data-theme=\'gta\'], no @import', () => {
     const parts = selectorParts(css());
     expect(parts.length).toBeGreaterThan(0);
     expect(parts.filter((p) => !p.startsWith(ROOT))).toEqual([]);
     expect(stripComments(css())).not.toMatch(/@import/);
   });
 
-  it('gliedert sich in Schriften, Gemeinsam, GTA V und San Andreas; die Stil-Abschnitte tragen ihr Präfix', () => {
+  it('splits into fonts, shared, GTA V and San Andreas; style sections carry their prefix', () => {
     const text = css();
     const at = MARKS.map((mark) => text.indexOf(mark));
     expect(at.every((i) => i > 0)).toBe(true);
@@ -159,7 +159,7 @@ describe('GTA-Theme-Paket', () => {
     expect(sa.filter((p) => !p.startsWith(SA))).toEqual([]);
   });
 
-  it('GTA V und San Andreas definieren dieselben --gta-*-Tokens', () => {
+  it('GTA V and San Andreas define the same --gta-* tokens', () => {
     const text = css();
     const v = tokens(section(text, MARKS[1]!, MARKS[2]));
     const sa = tokens(section(text, MARKS[2]!));
@@ -167,7 +167,7 @@ describe('GTA-Theme-Paket', () => {
     expect([...sa].sort()).toEqual([...v].sort());
   });
 
-  it('beide Stile färben den Akzent für Grün und Orange um', () => {
+  it('both styles recolor the accent for green and orange', () => {
     const text = stripComments(css());
     for (const prefix of [V, SA]) {
       for (const accent of ['gruen', 'orange']) {
@@ -181,7 +181,7 @@ describe('GTA-Theme-Paket', () => {
     }
   });
 
-  it('url() zeigt nur auf Schriften im Paket (oder data:), jede Schrift steckt in einem @font-face', () => {
+  it('url() points only to packaged fonts (or data:), each font sits in one @font-face', () => {
     const text = stripComments(css());
     const urls = [...text.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]!);
     for (const url of urls.filter((u) => !u.startsWith('data:'))) {
@@ -199,14 +199,14 @@ describe('GTA-Theme-Paket', () => {
     }
   });
 
-  it('der Kopfkommentar nennt jede Schriftfamilie, ihre Lizenz und jedes data-gta-*-Attribut', () => {
+  it('the header comment names every font family, its license and every data-gta-* attribute', () => {
     const text = css();
     const head = text.match(/^\/\*[\s\S]*?\*\//)?.[0] ?? '';
     const families = new Set([...stripComments(text).matchAll(/@font-face\s*\{[^}]*font-family:\s*'([^']+)'/g)].map((m) => m[1]!));
     expect(families.size).toBe(8);
     for (const family of families) expect(head, family).toContain(family);
     expect(head).toContain('SIL Open Font License 1.1');
-    // Yellowtail steht laut den Namensdaten der Schrift unter der Apache-Lizenz, nicht unter der OFL
+    // Per the font's name table, Yellowtail is under the Apache license, not the OFL
     expect(head).toMatch(/Yellowtail[^\n]*\n?[^\n]*Apache License 2\.0/);
     expect(head).toContain('Google Fonts');
     expect(head).toContain('assets/fonts/licenses.json');
@@ -215,18 +215,18 @@ describe('GTA-Theme-Paket', () => {
     for (const attribute of attributes) expect(head, attribute).toContain(attribute);
   });
 
-  describe('Lizenztexte der Schriften (assets/fonts/licenses.json)', () => {
+  describe('Font license texts (assets/fonts/licenses.json)', () => {
     interface Licenses {
       fonts: { family: string; files: string[]; copyright: string[]; license: string }[];
       texts: Record<string, string>;
     }
     const licenses = (): Licenses => JSON.parse(readFileSync(join(dist, 'assets', 'fonts', 'licenses.json'), 'utf8'));
 
-    it('liegt im gebauten Paket', () => {
+    it('is in the built package', () => {
       expect(existsSync(join(dist, 'assets', 'fonts', 'licenses.json'))).toBe(true);
     });
 
-    it('jede Schriftdatei steht in genau einem Eintrag, mit Copyright und Lizenz', () => {
+    it('every font file is in exactly one entry, with copyright and license', () => {
       const { fonts } = licenses();
       const files = readdirSync(join(root, 'assets', 'fonts')).filter((name) => name.endsWith('.woff2'));
       for (const file of files) expect(fonts.filter((f) => f.files.includes(file)), file).toHaveLength(1);
@@ -238,12 +238,12 @@ describe('GTA-Theme-Paket', () => {
       expect(fonts.find((f) => f.family === 'Yellowtail')?.license).toBe('Apache-2.0');
     });
 
-    it('jede genannte Lizenz hat ihren Text', () => {
+    it('every listed license has its text', () => {
       const { fonts, texts } = licenses();
       for (const license of new Set(fonts.map((f) => f.license))) expect(texts[license], license).toBeTruthy();
     });
 
-    it('OFL 1.1 vollständig, ohne den Platzhalter-Kopf', () => {
+    it('OFL 1.1 complete, without the placeholder header', () => {
       const ofl = licenses().texts['OFL-1.1']!;
       expect(ofl).toContain('SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007');
       expect(ofl).toContain('PERMISSION & CONDITIONS');
@@ -251,7 +251,7 @@ describe('GTA-Theme-Paket', () => {
       expect(ofl.length).toBeGreaterThanOrEqual(4000);
     });
 
-    it('Apache 2.0 vollständig', () => {
+    it('Apache 2.0 complete', () => {
       const apache = licenses().texts['Apache-2.0']!;
       expect(apache).toContain('Version 2.0, January 2004');
       expect(apache).toContain('TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION');
@@ -259,22 +259,22 @@ describe('GTA-Theme-Paket', () => {
     });
   });
 
-  it('am Ende des gemeinsamen Abschnitts stehen Animationen und Übergänge bei reduzierter Bewegung still', () => {
+  it('the end of the shared section stops animations and transitions for reduced motion', () => {
     const shared = stripComments(section(css(), MARKS[0]!, MARKS[1]));
     const at = shared.lastIndexOf('@media (prefers-reduced-motion: reduce)');
     expect(at).toBeGreaterThan(0);
     const reduced = shared.slice(at);
     expect(reduced).toMatch(/animation:\s*none\s*!important/);
     expect(reduced).toMatch(/transition:\s*none\s*!important/);
-    // Danach folgt im gemeinsamen Abschnitt keine Regel mehr
+    // No further rule follows in the shared section
     expect(reduced.replace(/\s+/g, ' ').trim()).toMatch(/\}\s*\}$/);
     expect(reduced.split('@media').length).toBe(2);
   });
 
-  it('@keyframes animieren nur transform, opacity, filter und clip-path', () => {
+  it('@keyframes animate only transform, opacity, filter and clip-path', () => {
     const text = stripComments(css());
     const blocks = text.match(/@keyframes [\w-]+\s*\{(?:[^{}]*\{[^}]*\})*\s*\}/g) ?? [];
-    // Jede @keyframes-Regel wird erfasst, sonst prüfte der Test nichts
+    // Every @keyframes rule is captured, otherwise the test would check nothing
     expect(blocks.length).toBeGreaterThan(0);
     expect(blocks).toHaveLength(text.match(/@keyframes\s/g)!.length);
     for (const block of blocks) {
@@ -283,14 +283,14 @@ describe('GTA-Theme-Paket', () => {
     }
   });
 
-  it('vite.config.ts gleicht der Vorlage, nur dass claude/ (das Claude-Theme) mit nach dist/ kommt', () => {
+  it('vite.config.ts matches the template, except that claude/ (the Claude theme) goes to dist/ too', () => {
     const template = readFileSync(join(root, '..', '_template', 'vite.config.ts'), 'utf8');
     expect(readFileSync(join(root, 'vite.config.ts'), 'utf8')).toBe(
       template.replace("['manifest.json', 'theme.css', 'assets']", "['manifest.json', 'theme.css', 'assets', 'claude']"),
     );
   });
 
-  it('src/ importiert nur react, react/jsx-runtime, @nullradix/theme-sdk und relative Pfade mit .js', () => {
+  it('src/ imports only react, react/jsx-runtime, @nullradix/theme-sdk and relative .js paths', () => {
     const allowed = new Set(['react', 'react/jsx-runtime', '@nullradix/theme-sdk']);
     const files = readdirSync(join(root, 'src'), { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f));
     expect(files.length).toBeGreaterThan(0);

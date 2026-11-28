@@ -34,15 +34,12 @@ function WastedBanner() {
   return (
     <>
       <Wordmark name="wasted" label="Wasted" className="gta-sa-big" />
-      <p className="gta-sa-banner-text">5-Stunden-Kontingent aufgebraucht</p>
+      <p className="gta-sa-banner-text">5-hour quota used up</p>
     </>
   );
 }
 
-// Banner wie in San Andreas, mitten über dem Bild: „mission passed!“ in Gold mit Betrag und „respect +“, oder „busted“
-// bzw. „wasted“ über dem abgedunkelten Rahmen (data-dead an der Shell). Klick auf das Banner oder Esc schließt es (ein
-// Esc, das schon ein Dialog des Kerns verarbeitet hat, nicht); außerhalb gehen Klicks durch (pointer-events in
-// theme.css). Die Hülle mit role="status" bleibt stehen, damit Screenreader jedes Banner ansagen.
+// Click or unhandled Esc dismisses; the role="status" wrapper stays mounted for screen readers
 export function SaBanner() {
   const { banner, dismissBanner } = useGame();
   useBannerEscape(banner, dismissBanner);

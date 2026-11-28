@@ -1,6 +1,6 @@
 import { useGame } from '../data/GameContext.js';
 
-// Klobiges Handy der Preview, selbst gezeichnet: Antenne, Gehäuse, grünes Display, Tastenfeld
+// Hand-drawn chunky phone from the preview: antenna, body, green display, keypad
 function Cell() {
   return (
     <svg className="gta-sa-cell" viewBox="0 0 44 84" aria-hidden="true" focusable="false">
@@ -16,25 +16,22 @@ function Cell() {
   );
 }
 
-// Klingelndes Handy als Zeile am rechten Ende des Fußes, wenn Agenten neue Fragen gestellt haben: kleines Handy, auf
-// dem Display „Neue Frage“, daneben Annehmen (Y, zu den Fragen) und Ablehnen (N). Es ist Teil des Layouts und verdeckt
-// keinen Inhalt. Die Hülle mit role="status" bleibt stehen, damit Screenreader den Anruf ansagen. Die Tasten selbst
-// behandelt der GameProvider; bei reduzierter Bewegung wackelt das Handy nicht (theme.css).
+// In-layout ringing phone; the role="status" wrapper stays mounted, Y/N keys live in GameProvider
 export function SaPhone() {
   const { phone, answerPhone, dismissPhone } = useGame();
-  const text = phone ? (phone.count === 1 ? 'Neue Frage' : `${phone.count} neue Fragen`) : '';
+  const text = phone ? (phone.count === 1 ? 'New question' : `${phone.count} new questions`) : '';
   return (
     <div className="gta-sa-phone-live" role="status">
       {phone ? (
-        <section className="gta-sa-phone" data-gta-part="phone" aria-label={`Anruf: ${text}`}>
+        <section className="gta-sa-phone" data-gta-part="phone" aria-label={`Call: ${text}`}>
           <Cell />
           <span className="gta-sa-phone-display">{text}</span>
           <div className="gta-sa-phone-actions">
             <button type="button" className="gta-sa-phone-answer" onClick={answerPhone}>
-              <kbd>Y</kbd> Annehmen
+              <kbd>Y</kbd> Answer
             </button>
             <button type="button" className="gta-sa-phone-decline" onClick={dismissPhone}>
-              <kbd>N</kbd> Ablehnen
+              <kbd>N</kbd> Decline
             </button>
           </div>
         </section>

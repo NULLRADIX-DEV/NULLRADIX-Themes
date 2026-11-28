@@ -1,5 +1,4 @@
-// Abendszene im Stil GTA V als Daten: zwei Reihen Hochhäuser, Fenster und Palmen auf einer Fläche 1440 × 900.
-// Selbst gezeichnet nach der Preview; ein fester Zufallsstartwert sorgt dafür, dass die Szene immer gleich aussieht.
+// GTA V evening scene as data: towers, windows, palms on 1440 × 900; fixed seed, always identical
 import { random, SCENE_W, type Palm, type Rect } from '../shared/scene.js';
 
 export { SCENE_H, SCENE_W, type Palm, type Rect } from '../shared/scene.js';
@@ -41,7 +40,7 @@ function nearRow(next: () => number): { near: Rect[]; windows: Rect[] } {
   return { near, windows };
 }
 
-// Palme: gebogener Stamm, acht Wedel als gefüllte Bögen, Krone als Punkt
+// Palm: curved trunk, eight filled fronds, a dot as crown
 function palm(x: number, y: number, h: number, lean: number): Palm {
   const tx = x + lean;
   const ty = y - h;
@@ -82,7 +81,7 @@ function build(): SceneData {
 
 let cached: SceneData | null = null;
 
-/** Die Szene; einmal berechnet, danach aus dem Speicher */
+/** The scene; computed once, then cached */
 export function sceneData(): SceneData {
   cached ??= build();
   return cached;

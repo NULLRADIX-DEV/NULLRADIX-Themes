@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { reducedMotion } from './cassette.js';
 
-/** Pause bis zur nächsten Sternschnuppe: zufällig zwischen 20 und 50 s */
+/** Pause until the next shooting star: random between 20 and 50 s */
 export const nextShootingStar = (random: number = Math.random()) => 20_000 + random * 30_000;
 
-/** So lange liegt eine Sternschnuppe im DOM (ms); passt zu synth-shoot in theme.css */
+/** How long a shooting star stays in the DOM in ms; matches synth-shoot in theme.css */
 export const SHOOTING_MS = 1400;
 
 interface Shot {
@@ -13,8 +13,7 @@ interface Shot {
   left: number;
 }
 
-// Ab und zu eine Sternschnuppe: Position zufällig im oberen Himmel. Sichtbar ist sie nur, wo Sterne leuchten (nachts,
-// abgeschwächt in der Dämmerung) – theme.css koppelt sie an --synth-stars-opacity. Ohne Bewegung gibt es keine.
+// Occasional shooting star; only visible where stars shine, tied to --synth-stars-opacity
 function useShootingStar(): Shot | null {
   const [shot, setShot] = useState<Shot | null>(null);
 
@@ -39,8 +38,7 @@ function useShootingStar(): Shot | null {
   return shot;
 }
 
-// Ebene hinter dem Inhalt: Sterne (mit gelegentlicher Sternschnuppe), Mond, Sonne und perspektivisches Neon-Gitter auf
-// dem Boden; Aussehen je Phase und Stufe regelt theme.css. Der Boden schneidet das gekippte Gitter an der Horizontlinie ab.
+// Layer behind the content: stars, moon, sun and a tilted neon grid; theme.css styles it per phase
 export function Horizon() {
   const shot = useShootingStar();
   return (

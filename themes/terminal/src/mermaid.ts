@@ -1,12 +1,12 @@
 import type { MermaidLook } from '@nullradix/theme-sdk';
 
-// Wert einer CSS-Variable auf <html> (beim Zeichnen sind Theme und Farbschema gesetzt); ohne Wert der Rückfall
+// CSS variable on <html>, theme and palette set while drawing, else the fallback
 function cssVar(name: string, fallback: string): string {
   if (typeof document === 'undefined') return fallback;
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
-// Mermaid im Terminal: Farben des gewählten Farbschemas, Festbreitenschrift, eckige Knoten und gerade Linien
+// Mermaid look: colors of the chosen palette, monospace font, square nodes and straight lines
 export function terminalMermaid(): MermaidLook {
   const bg = cssVar('--bg', '#0d1117');
   const alt = cssVar('--surface-alt', '#161b22');

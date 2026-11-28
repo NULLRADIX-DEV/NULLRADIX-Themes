@@ -1,5 +1,4 @@
-// Board state as the theme needs it: only the fields that game values and events come from.
-// parseTicketList takes the answer of GET /api/v1/tickets?boardId= tolerantly and drops the rest.
+// Board state as the theme needs it; parseTicketList reads GET /api/v1/tickets?boardId= tolerantly
 
 export type ColumnId = 'backlog' | 'waiting' | 'in_planning' | 'planned' | 'in_progress' | 'blocked' | 'done' | 'not_needed';
 
