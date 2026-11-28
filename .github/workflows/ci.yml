@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  HARNESS_COMMIT: c05464240b7a8bde500c27dce4865836678f938c
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NULLRADIX_BIN: ${{ github.workspace }}/harness/target/release/nullradix
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NULLRADIX-DEV/NULLRADIX-Harness
+          ref: ${{ env.HARNESS_COMMIT }}
+          path: harness
+          persist-credentials: false
+      - run: rustup toolchain install
+        working-directory: harness
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: harness
+      - run: cargo build --release --locked -p nullradix-cli --bin nullradix
+        working-directory: harness
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: node --test 'scripts/*.test.mjs'
+      - run: npm run build
+      - run: node scripts/catalog-index.mjs --packages dist/themes --themes themes --base https://example.invalid/x --out dist/catalog

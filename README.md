@@ -71,4 +71,26 @@ tile; both are described in `themes/README.md`.
 
 ## Catalog
 
-The catalog index of these packages is published by a workflow.
+The NULLRADIX Harness reads these themes from a catalog index:
+
+```
+https://github.com/NULLRADIX-DEV/NULLRADIX-Themes/releases/download/catalog/index.json
+```
+
+Add that address as a source in the theme store to browse and install the themes.
+
+On every push to `main` that touches themes, the SDK, scripts or the lock file, `.github/workflows/catalog.yml` builds the harness CLI at a pinned commit, packs every theme with `npm run build`, and runs `scripts/catalog-index.mjs`. The script checks every entry with the rules the harness applies to an index and fails the run on a bad one, so a broken index is never published. The workflow then uploads to the release tagged `catalog`:
+
+- `<id>-<version>.nullradix`, the package of each theme
+- `<id>-<version>-preview.<png|jpg|webp>`, the preview image, when the theme has one
+- `index.json`, uploaded last, listing every theme with its download URL and SHA-256
+
+Assets that are no longer part of the catalog are deleted, and the workflow downloads the published index to check that it parses and that every checksum matches. `ci.yml` runs the same build with a dry run of the index on every pull request.
+
+Run the index tests with `node --test 'scripts/*.test.mjs'`.
+
+Version rule: the harness offers an update only when the `version` in `themes/<id>/manifest.json` is higher than the installed one. Bump `version` (semver, no build metadata) with every change that users should receive.
+
+### Signing
+
+The packages are not signed yet. This is item T7 of the harness plan and needs minisign keys owned by the repository owner. When it lands, the signature goes next to each asset as `<file>.minisig`, for the index and for every package. `catalog.yml` creates them from an owner secret after the index is built and before the upload, and the public key is published in this README. The harness then verifies the index signature per source and marks the entries as verified.

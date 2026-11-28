@@ -1,0 +1,102 @@
+name: Catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'themes/**'
+      - 'sdk/**'
+      - 'scripts/**'
+      - package.json
+      - package-lock.json
+      - .github/workflows/catalog.yml
+  workflow_dispatch:
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+env:
+  HARNESS_COMMIT: c05464240b7a8bde500c27dce4865836678f938c
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RELEASE_TAG: catalog
+  BASE_URL: https://github.com/${{ github.repository }}/releases/download/catalog
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    env:
+      NULLRADIX_BIN: ${{ github.workspace }}/harness/target/release/nullradix
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NULLRADIX-DEV/NULLRADIX-Harness
+          ref: ${{ env.HARNESS_COMMIT }}
+          path: harness
+          persist-credentials: false
+      - run: rustup toolchain install
+        working-directory: harness
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: harness
+      - run: cargo build --release --locked -p nullradix-cli --bin nullradix
+        working-directory: harness
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: node --test 'scripts/*.test.mjs'
+      - run: npm run build
+      - run: node scripts/catalog-index.mjs --packages dist/themes --themes themes --base "$BASE_URL" --out dist/catalog
+      - name: Create the release
+        run: |
+          if ! gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" --title Catalog --notes "Theme packages and index.json of the NULLRADIX theme catalog." --latest --target "$GITHUB_SHA"
+          fi
+      - name: Upload packages and previews
+        working-directory: dist/catalog
+        run: |
+          find . -maxdepth 1 -type f ! -name index.json -printf '%f\0' | xargs -0 -r gh release upload "$RELEASE_TAG" --clobber
+      - name: Upload the index
+        working-directory: dist/catalog
+        run: gh release upload "$RELEASE_TAG" --clobber index.json
+      - name: Delete stale assets
+        run: |
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | while IFS= read -r name; do
+            if [ ! -f "dist/catalog/$name" ]; then
+              gh release delete-asset "$RELEASE_TAG" "$name" --yes
+            fi
+          done
+      - name: Verify the published index
+        run: |
+          index="$RUNNER_TEMP/index.json"
+          curl -fsSL --retry 5 --retry-all-errors "$BASE_URL/index.json" -o "$index"
+          jq -e 'type == "array" and length > 0' "$index" >/dev/null
+          cmp "$index" dist/catalog/index.json
+          jq -r '.[] | [.downloadUrl, .sha256, (.preview // "")] | @tsv' "$index" | while IFS=$'\t' read -r url sha preview; do
+            actual=$(curl -fsSL --retry 5 --retry-all-errors "$url" | sha256sum | cut -d' ' -f1)
+            if [ "$actual" != "$sha" ]; then
+              echo "checksum mismatch for $url" >&2
+              exit 1
+            fi
+            if [ -n "$preview" ]; then
+              curl -fsSL --retry 5 --retry-all-errors -o /dev/null "$preview"
+            fi
+          done
