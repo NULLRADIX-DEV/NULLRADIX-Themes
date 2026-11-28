@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 const root = import.meta.dirname;
 
-// Legt manifest.json, theme.css und assets/ neben main.js, damit `nullradix theme pack dist` ein vollständiges Paket baut
+// Copies manifest.json, theme.css and assets/ next to main.js so `nullradix theme pack dist` builds a full package
 function copyThemeFiles(): Plugin {
   let outDir = '';
   return {
@@ -23,17 +23,17 @@ function copyThemeFiles(): Plugin {
 
 export default defineConfig({
   root,
-  // Immer die Produktions-JSX-Runtime (react/jsx-runtime), auch wenn der Build aus einem Test mit NODE_ENV=test läuft
-  esbuild: { jsx: 'automatic', jsxDev: false },
+  // Always the production JSX runtime, even when a test runs the build with NODE_ENV=test
+  oxc: { jsx: { runtime: 'automatic', development: false } },
   plugins: [copyThemeFiles()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    // Kein public/: das Paket enthält nur, was NULLRADIX lädt
+    // No public/: the package holds only what NULLRADIX loads
     copyPublicDir: false,
     lib: { entry: 'src/main.tsx', formats: ['es'], fileName: () => 'main.js' },
     rollupOptions: {
-      // Kommen zur Laufzeit aus NULLRADIX (Import-Map); nie mitbündeln, sonst laufen zwei Reacts
+      // The host provides these at runtime (import map); never bundle them, or two Reacts run
       external: ['react', 'react/jsx-runtime', 'react/jsx-dev-runtime', 'react-dom', '@nullradix/theme-sdk'],
     },
   },
