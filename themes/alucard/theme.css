@@ -6,7 +6,7 @@
    Codeblöcke bleiben dunkel wie im hellen Schema, hier in Dracula.
    Setzt jede Farbvariable des hellen Schemas. --dracula-* sind die Palettenwerte für die Mermaid-Diagramme (main.js liest
    sie beim Zeichnen). Das dunkle Gegenstück ist das Theme „Dracula“. */
-:root[data-theme='alucard'] {
+:root[data-theme-mode='alucard'] {
   color-scheme: light;
   --dracula-bg: #fefefe;
   --dracula-bg-deep: #f1edfa;
@@ -141,11 +141,11 @@
 }
 
 /* Markierter Text: Selection in Lavendel */
-:root[data-theme='alucard'] ::selection { background: #d9d1f0; color: #1f1f1f; }
+:root[data-theme-mode='alucard'] ::selection { background: #d9d1f0; color: #1f1f1f; }
 
 /* Seitenleiste: ruhiges, kühles Grau; der aktive Eintrag ist nur unterstrichen, ohne Fläche */
-:root[data-theme='alucard'] .nav a:hover { background: #e3e5eb; }
-:root[data-theme='alucard'] .nav a.active {
+:root[data-theme-mode='alucard'] .nav a:hover { background: #e3e5eb; }
+:root[data-theme-mode='alucard'] .nav a.active {
   background: transparent;
   box-shadow: none;
   color: var(--text);
@@ -156,7 +156,7 @@
 }
 
 /* Seitentitel im Verlauf Purple → Pink (über die Breite des Worts, nicht der Zeile) */
-:root[data-theme='alucard'] .shell-main h1 {
+:root[data-theme-mode='alucard'] .shell-main h1 {
   width: fit-content;
   background: linear-gradient(90deg, #644ac9, #a3144d);
   -webkit-background-clip: text;
@@ -166,11 +166,11 @@
 
 /* Board: Spalten ohne eigene Fläche; der Spaltenkopf ist flach in der Statusfarbe getönt, jede Karte
    trägt einen Rahmen in derselben Farbe. Gesperrte Spalten behalten ihr Streifenmuster. */
-:root[data-theme='alucard'] .db-column { --dracula-col: var(--status-backlog); background: transparent; }
-:root[data-theme='alucard'] .db-column.locked { background: repeating-linear-gradient(135deg, var(--column-locked-a) 0 8px, var(--column-locked-b) 8px 16px); }
+:root[data-theme-mode='alucard'] .db-column { --dracula-col: var(--status-backlog); background: transparent; }
+:root[data-theme-mode='alucard'] .db-column.locked { background: repeating-linear-gradient(135deg, var(--column-locked-a) 0 8px, var(--column-locked-b) 8px 16px); }
 /* Der Kopf klebt beim Scrollen oben und deckt mit Seitenhintergrund die ganze Spaltenbreite samt Rand ab, damit die
    Karten dahinter verschwinden; die getönte, abgerundete Leiste liegt als ::before darin, bündig mit den Karten. */
-:root[data-theme='alucard'] .db-column .column-head {
+:root[data-theme-mode='alucard'] .db-column .column-head {
   top: -6px;
   margin: -6px -6px 0;
   padding: 16px 18px 14px;
@@ -178,7 +178,7 @@
   background: var(--bg);
   box-shadow: none;
 }
-:root[data-theme='alucard'] .db-column .column-head::before {
+:root[data-theme-mode='alucard'] .db-column .column-head::before {
   content: '';
   position: absolute;
   inset: 6px;
@@ -186,19 +186,19 @@
   border-radius: 10px;
   background: color-mix(in srgb, var(--dracula-col) 16%, #fefefe);
 }
-:root[data-theme='alucard'] .db-column[data-status='waiting'] { --dracula-col: var(--status-waiting); }
-:root[data-theme='alucard'] .db-column[data-status='in_planning'] { --dracula-col: var(--status-in-planning); }
-:root[data-theme='alucard'] .db-column[data-status='planned'] { --dracula-col: var(--status-planned); }
-:root[data-theme='alucard'] .db-column[data-status='in_progress'] { --dracula-col: var(--status-in-progress); }
-:root[data-theme='alucard'] .db-column[data-status='blocked'] { --dracula-col: var(--status-blocked); }
-:root[data-theme='alucard'] .db-column[data-status='done'] { --dracula-col: var(--status-done); }
-:root[data-theme='alucard'] .db-column[data-status='not_needed'] { --dracula-col: var(--status-not-needed); }
-:root[data-theme='alucard'] .db-column .card { border: 1.5px solid var(--dracula-col); }
-:root[data-theme='alucard'] .db-column .card:hover { border-color: var(--dracula-col); box-shadow: 0 4px 14px color-mix(in srgb, var(--dracula-col) 22%, transparent); }
+:root[data-theme-mode='alucard'] .db-column[data-status='waiting'] { --dracula-col: var(--status-waiting); }
+:root[data-theme-mode='alucard'] .db-column[data-status='in_planning'] { --dracula-col: var(--status-in-planning); }
+:root[data-theme-mode='alucard'] .db-column[data-status='planned'] { --dracula-col: var(--status-planned); }
+:root[data-theme-mode='alucard'] .db-column[data-status='in_progress'] { --dracula-col: var(--status-in-progress); }
+:root[data-theme-mode='alucard'] .db-column[data-status='blocked'] { --dracula-col: var(--status-blocked); }
+:root[data-theme-mode='alucard'] .db-column[data-status='done'] { --dracula-col: var(--status-done); }
+:root[data-theme-mode='alucard'] .db-column[data-status='not_needed'] { --dracula-col: var(--status-not-needed); }
+:root[data-theme-mode='alucard'] .db-column .card { border: 1.5px solid var(--dracula-col); }
+:root[data-theme-mode='alucard'] .db-column .card:hover { border-color: var(--dracula-col); box-shadow: 0 4px 14px color-mix(in srgb, var(--dracula-col) 22%, transparent); }
 
 /* Tags in zartem Lavendel */
-:root[data-theme='alucard'] .tag { color: #4a3d8f; }
+:root[data-theme-mode='alucard'] .tag { color: #4a3d8f; }
 
 /* Dokumentbaum: Symbole in Cyan (Dokument) und Purple (Glossar) */
-:root[data-theme='alucard'] .doc-tree-icon.is-doc { color: #036a96; }
-:root[data-theme='alucard'] .doc-tree-icon.is-glossary { color: #644ac9; }
+:root[data-theme-mode='alucard'] .doc-tree-icon.is-doc { color: #036a96; }
+:root[data-theme-mode='alucard'] .doc-tree-icon.is-glossary { color: #644ac9; }

@@ -76,7 +76,7 @@ afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 describe.each(THEMES)('Paket „$name“', ({ id, name, scheme, palette, start }) => {
   const css = () => read(`${id}/theme.css`);
-  const own = () => variables(css(), `:root[data-theme='${id}'] {`);
+  const own = () => variables(css(), `:root[data-theme-mode='${id}'] {`);
 
   it('hat ein Manifest mit Slot Progress, Vorschaubild und ohne Netz', () => {
     const manifest = JSON.parse(read(`${id}/manifest.json`));
@@ -101,7 +101,7 @@ describe.each(THEMES)('Paket „$name“', ({ id, name, scheme, palette, start }
     expect(existsSync(join(tmp, id, 'src'))).toBe(false);
   });
 
-  it('gilt in theme.css nur für das eigene data-theme, ohne @import und fremde Adressen', () => {
+  it('gilt in theme.css nur für das eigene data-theme-mode, ohne @import und fremde Adressen', () => {
     const plain = css().replace(/\/\*[\s\S]*?\*\//g, '');
     const selectors = plain
       .replace(/\{[^}]*\}/g, '{}')
@@ -109,7 +109,7 @@ describe.each(THEMES)('Paket „$name“', ({ id, name, scheme, palette, start }
       .flatMap((s) => s.split(','))
       .map((s) => s.trim())
       .filter(Boolean);
-    expect(selectors.filter((selector) => !selector.startsWith(`:root[data-theme='${id}']`))).toEqual([]);
+    expect(selectors.filter((selector) => !selector.startsWith(`:root[data-theme-mode='${id}']`))).toEqual([]);
     expect(plain).not.toMatch(/@import|url\(/);
   });
 
@@ -140,8 +140,8 @@ describe('Alucard: Board-Karten und Navigation', () => {
   ];
 
   it('rahmt jede Karte in der Statusfarbe ihrer Spalte, die Spalten selbst haben keine Fläche', () => {
-    expect(css).toContain(":root[data-theme='alucard'] .db-column .card { border: 1.5px solid var(--dracula-col); }");
-    expect(css).toContain(":root[data-theme='alucard'] .db-column { --dracula-col: var(--status-backlog); background: transparent; }");
+    expect(css).toContain(":root[data-theme-mode='alucard'] .db-column .card { border: 1.5px solid var(--dracula-col); }");
+    expect(css).toContain(":root[data-theme-mode='alucard'] .db-column { --dracula-col: var(--status-backlog); background: transparent; }");
     for (const [status, name] of STATUS) {
       expect(css, status).toContain(`.db-column[data-status='${status}'] { --dracula-col: var(--status-${name}); }`);
     }
@@ -151,7 +151,7 @@ describe('Alucard: Board-Karten und Navigation', () => {
   const [, share, base] = /\.column-head::before \{[^}]*color-mix\(in srgb, var\(--dracula-col\) (\d+)%, (#[0-9a-f]{6})\)/.exec(css)!;
   const mix = (a: string) =>
     '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (Number(share) / 100) + parseInt(base.slice(i, i + 2), 16) * (1 - Number(share) / 100)).toString(16).padStart(2, '0')).join('');
-  const vars = variables(css, ":root[data-theme='alucard'] {");
+  const vars = variables(css, ":root[data-theme-mode='alucard'] {");
   const statuses = ['backlog', ...STATUS.map(([, name]) => name)];
 
   it.each(statuses)('Spaltenkopf in --status-%s bleibt lesbar (Text und gedämpfte Schrift ≥ 4,5:1)', (name) => {

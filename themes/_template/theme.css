@@ -1,5 +1,5 @@
 /* Theme colors: selector with the manifest id; variables as in the built-in themes */
-:root[data-theme='my-theme'] {
+:root[data-theme-mode='my-theme'] {
   color-scheme: dark;
   --bg: #101418;
   --surface: #171d23;
@@ -18,14 +18,14 @@
 }
 
 /* Example shell of src/main.tsx: header on top, navigation left, content right */
-[data-theme='my-theme'] .template-shell {
+[data-theme-mode='my-theme'] .template-shell {
   display: grid;
   grid-template-columns: 200px 1fr;
   grid-template-rows: auto 1fr;
   min-height: 100vh;
 }
 
-[data-theme='my-theme'] .template-shell-header {
+[data-theme-mode='my-theme'] .template-shell-header {
   grid-column: 1 / -1;
   display: flex;
   gap: 12px;
@@ -34,7 +34,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-[data-theme='my-theme'] .template-shell-nav {
+[data-theme-mode='my-theme'] .template-shell-nav {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -42,7 +42,7 @@
   background: var(--sidebar-bg);
 }
 
-[data-theme='my-theme'] .template-shell-main {
+[data-theme-mode='my-theme'] .template-shell-main {
   min-width: 0;
   overflow: auto;
 }

@@ -1,7 +1,7 @@
 /* „Signal“: helles Schema mit Farbe, die etwas bedeutet – dunkle Seitenleiste in Petrol, Petrol als Akzent, Board-Spalten
    und Karten im Ton ihres Status. Übernimmt die hellen Werte und ändert nur Abweichungen; --side-* gilt nur
    in der Seitenleiste. */
-:root[data-theme='signal'] {
+:root[data-theme-mode='signal'] {
   --bg: #f4f6f8;
   --surface: #ffffff;
   --surface-alt: #f8fafc;
@@ -62,8 +62,8 @@
 /* Farbe zeigt Information. Seitenleiste dunkel: Die Bedienelemente darin bekommen die --side-*-Werte als ihre üblichen
    Variablen. Board-Auswahl und Dialoge, die im DOM in der Seitenleiste liegen, bleiben hell – deshalb nur die Elemente
    selbst, nicht die ganze Leiste. */
-[data-theme='signal'] :is(.shell-sidebar, .settings-nav) { border-right-color: var(--sidebar-bg); }
-[data-theme='signal'] :is(.shell-sidebar .global-search, .shell-sidebar .bp-field, .shell-sidebar .nav, .shell-sidebar .usage-dock, .settings-nav) {
+[data-theme-mode='signal'] :is(.shell-sidebar, .settings-nav) { border-right-color: var(--sidebar-bg); }
+[data-theme-mode='signal'] :is(.shell-sidebar .global-search, .shell-sidebar .bp-field, .shell-sidebar .nav, .shell-sidebar .usage-dock, .settings-nav) {
   color-scheme: dark;
   --surface: var(--side-surface);
   --nav-active-bg: var(--side-active);
@@ -82,12 +82,12 @@
   --shadow-soft: var(--side-shadow);
   color: var(--text);
 }
-[data-theme='signal'] .settings-nav-title { color: var(--side-text); }
+[data-theme-mode='signal'] .settings-nav-title { color: var(--side-text); }
 
 /* Board: jede Spalte im Ton ihres Status (Farbe aus data-status), der Kopf als kräftiger getöntes Band;
    die Karten nehmen den Ton nur in ihrem Rahmen auf. Gesperrte Spalten behalten ihr Streifenmuster. */
-[data-theme='signal'] .db-column[data-status]:not(.locked) { background: color-mix(in srgb, var(--node-status) 7%, var(--bg)); }
-[data-theme='signal'] .db-column[data-status] .column-head { margin-bottom: 4px; background: color-mix(in srgb, var(--node-status) 18%, var(--bg)); }
-[data-theme='signal'] .db-column[data-status] .column-head h2 { color: color-mix(in srgb, var(--node-status) 45%, var(--text)); }
-[data-theme='signal'] .db-column[data-status] .db-card { border-color: color-mix(in srgb, var(--node-status) 28%, var(--line)); }
-[data-theme='signal'] .db-column[data-status] .db-card:hover { border-color: color-mix(in srgb, var(--node-status) 55%, var(--line)); }
+[data-theme-mode='signal'] .db-column[data-status]:not(.locked) { background: color-mix(in srgb, var(--node-status) 7%, var(--bg)); }
+[data-theme-mode='signal'] .db-column[data-status] .column-head { margin-bottom: 4px; background: color-mix(in srgb, var(--node-status) 18%, var(--bg)); }
+[data-theme-mode='signal'] .db-column[data-status] .column-head h2 { color: color-mix(in srgb, var(--node-status) 45%, var(--text)); }
+[data-theme-mode='signal'] .db-column[data-status] .db-card { border-color: color-mix(in srgb, var(--node-status) 28%, var(--line)); }
+[data-theme-mode='signal'] .db-column[data-status] .db-card:hover { border-color: color-mix(in srgb, var(--node-status) 55%, var(--line)); }
