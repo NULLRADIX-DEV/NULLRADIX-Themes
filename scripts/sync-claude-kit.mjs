@@ -1,11 +1,5 @@
 #!/usr/bin/env node
-// Syncs the Claude themes under themes/<id>/claude/ with the kit: copies make-colors.js,
-// make-colors.d.ts and nullradix-look.tsx from themes/_claude-kit/ to claude/hooks/ and writes
-// claude/hooks/nullradix-settings.ts with the defaults of the manifest settingsSchema
-// (in the slot the host writes the same file with the chosen values, see claude_slot.rs).
-//
-// Applies to every theme with `"claudeTheme": true` in its manifest.
-// Options: --check (write nothing, exit 1 on drift), --root <dir> (default: this repo).
+// Syncs claude/hooks/ of every Claude theme with themes/_claude-kit; --check only reports drift (exit 1)
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

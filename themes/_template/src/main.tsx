@@ -1,7 +1,7 @@
-// Entry of the theme: Vite builds dist/main.js (ESM) from it; the host provides React and the SDK at runtime
+// Entry of the theme: Vite builds dist/main.js from it; the host provides React and the SDK
 import { SearchButton, type ShellProps, type ThemeDefinition } from '@nullradix/theme-sdk';
 
-// Example shell: header with search (SDK part), board switcher and usage, navigation left, current page right
+// Example shell: header with board switcher and usage, navigation left, page right
 function Shell({ nav, content, parts }: ShellProps) {
   return (
     <div data-testid="template-shell" className="template-shell">

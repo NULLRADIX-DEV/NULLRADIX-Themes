@@ -96,7 +96,7 @@ describe('Terminal-Theme-Paket', () => {
     }
   });
 
-  it('verlangt das SDK 2.0 und hat die Slots des Themes', () => {
+  it('requires SDK 2.0 and has the slots of the theme', () => {
     const manifest = JSON.parse(readFileSync(join(theme, 'manifest.json'), 'utf8'));
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(manifest.sdkVersion).toBe('^2.0');

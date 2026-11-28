@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Slots NavIcon, Icon and Progress and the Mermaid look of the package: rendered straight from the theme definition
+// Slots NavIcon, Icon and Progress and the Mermaid look, rendered from the theme definition
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import theme from '../src/main.js';
@@ -19,7 +19,7 @@ describe('Pixel-Symbole „Windows 95“', () => {
     }
   });
 
-  it('zeigt im Slot NavIcon das Pixel-Symbol jedes Bereichs', () => {
+  it('the slot NavIcon shows the pixel icon of each section', () => {
     const win95 = render(
       <>
         <NavIcon name="board" />
@@ -34,13 +34,13 @@ describe('Pixel-Symbole „Windows 95“', () => {
     for (const icon of Object.values(WIN95_CORE_ICONS)) expect(WIN95_ICONS[icon], icon).toBeDefined();
   });
 
-  it('zeigt im Slot Icon für den Leerzustand das Hinweis-Symbol', () => {
+  it('the slot Icon shows the hint icon for the empty state', () => {
     const { container } = render(<Icon name="empty" />);
     expect(container.querySelectorAll('svg.w95-pixel-icon')).toHaveLength(1);
     expect(container.querySelector('svg.w95-pixel-icon .w95-px-b, svg.w95-pixel-icon rect[class*="w95-px-b"]')).toBeTruthy();
   });
 
-  it('zeigt im Slot Icon für die Textauswahl Bleistift und Sprechblase als Pixel-Symbole', () => {
+  it('the slot Icon shows pencil and speech bubble as pixel icons', () => {
     const { container } = render(
       <>
         <Icon name="edit" />

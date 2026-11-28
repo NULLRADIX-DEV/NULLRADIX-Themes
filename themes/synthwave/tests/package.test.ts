@@ -139,7 +139,7 @@ describe('Synthwave-Theme-Paket', () => {
     expect(synth.get('--synth-glow-cyan')).toContain('var(--synth-glow)');
   });
 
-  it('verlangt das SDK 2.0 und ist ein dunkles Theme', () => {
+  it('requires SDK 2.0 and is a dark theme', () => {
     const manifest = JSON.parse(readFileSync(join(theme, 'manifest.json'), 'utf8'));
     expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(manifest.sdkVersion).toBe('^2.0');

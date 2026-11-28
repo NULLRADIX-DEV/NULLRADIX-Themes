@@ -102,7 +102,7 @@ describe('Theme-Definition', () => {
 });
 
 describe('Hotbar', () => {
-  it('ist die Hauptnavigation mit einem Feld je Seite in der Reihenfolge des Hosts', () => {
+  it('is the main navigation with one slot per page in the order of the host', () => {
     renderShell(fakeHost());
     const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     const links = within(hotbar).getAllByRole('link');
@@ -186,7 +186,7 @@ describe('Titelmenü', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('ohne Suche des Hosts hat das Hauptmenü nur die Ziele', async () => {
+  it('without a host search the main menu holds only the targets', async () => {
     const user = userEvent.setup();
     renderShell(fakeHost());
     await user.click(screen.getByRole('button', { name: 'Menü' }));

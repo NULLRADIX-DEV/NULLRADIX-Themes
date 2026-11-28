@@ -56,7 +56,7 @@ describe('Rahmen „Kassettendeck“', () => {
     expect(theme.slots.Shell).toBe(SynthShell);
   });
 
-  it('zeigt oben das Display mit Schriftzug und Board-Auswahl', () => {
+  it('shows the display with the logo and the board switcher on top', () => {
     renderShell();
     const display = document.querySelector('header.synth-display') as HTMLElement;
     expect(display).toBeTruthy();
@@ -67,7 +67,7 @@ describe('Rahmen „Kassettendeck“', () => {
     expect(display.querySelector('.synth-search')).toBeNull();
   });
 
-  it('zeigt die Suche, wenn der Host einen Suchbaustein hat', () => {
+  it('shows the search when the host has a search part', () => {
     renderShell({}, true);
     expect(within(document.querySelector('.synth-search') as HTMLElement).getByRole('button', { name: 'teil-suche' })).toBeTruthy();
   });

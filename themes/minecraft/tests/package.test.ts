@@ -18,15 +18,15 @@ beforeAll(async () => {
 
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
-describe('Minecraft-Theme-Paket', () => {
-  it('baut main.js als ESM, React und SDK bleiben extern', () => {
+describe('Minecraft theme package', () => {
+  it('builds main.js as ESM and keeps React and the SDK external', () => {
     const main = readFileSync(join(dist, 'main.js'), 'utf8');
     expect(main).toMatch(/from\s*["']@nullradix\/theme-sdk["']/);
     expect(main).toMatch(/from\s*["']react\/jsx-runtime["']/);
     expect(main).not.toContain('react.transitional.element');
   });
 
-  it('liefert nur main.js, manifest.json und theme.css, keine Mojang-Dateien', () => {
+  it('ships only main.js, manifest.json and theme.css, no Mojang files', () => {
     const files = readdirSync(dist, { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => join(entry.parentPath, entry.name).slice(dist.length + 1));

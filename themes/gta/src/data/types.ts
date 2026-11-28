@@ -55,7 +55,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.min(Math.floor(value), MAX_STEPS) : 0);
 const textOrNull = (value: unknown, max: number) => (typeof value === 'string' && value !== '' ? value.slice(0, max) : null);
 
-// A ticket without key or title is broken; the column falls back to the status when the derived column is missing
+// A ticket without key or title is broken; a missing column falls back to the status
 function parseCard(json: unknown): Card | null {
   if (!isRecord(json) || typeof json.key !== 'string' || json.key === '' || typeof json.title !== 'string') return null;
   const column = columnOf(json.column) ?? columnOf(json.status);

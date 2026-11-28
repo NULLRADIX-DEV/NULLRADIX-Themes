@@ -56,7 +56,7 @@ describe('SaMenu', () => {
     expect(game.setStatsOpen).toHaveBeenCalledWith(true);
   });
 
-  it('ohne Suche des Hosts gibt es keinen Suchen-Eintrag und keinen Hinweis Strg K', () => {
+  it('without a host search there is no search entry and no Ctrl K hint', () => {
     renderWithGame(<SaMenu />);
     expect(screen.queryByRole('button', { name: /Suchen/ })).toBeNull();
     expect(document.querySelector('.gta-sa-keys')).toBeNull();

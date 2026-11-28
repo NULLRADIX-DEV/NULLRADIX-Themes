@@ -1,5 +1,4 @@
-// Coverage of the host: theme.css styles the main selectors of the legacy host. The host source is not part of this
-// repo, so the check that each class still exists there is gone; later packages append their group to HOST.
+// theme.css must style the main selectors of the host; the host source is not here, so only rules are checked
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -378,7 +377,7 @@ const PER_STYLE = ['.db-column .column-head', '.column-head .count', '.db-card',
   '.doc-tree-row', '.doc-tree-row.on', '.doc', '.guide-nav a', '.step', '.settings-nav a', '.settings-nav a.active', '.setting-row', '.theme-card', '.theme-card.active', '.store-card'];
 
 // Kinds of the entries of the inbox and the color theme.css sets per kind
-const inboxKinds = ['question', 'accept', 'merge', 'blocked', 'planning', 'note'];
+const inboxKinds = ['question', 'accept', 'merge', 'setup', 'blocked', 'planning', 'note'];
 function kindColor(text: string, kind: string, prefix = ''): string | undefined {
   const rule = stripComments(text).match(new RegExp(`${escape(prefix)}\\s*\\.inbox-row\\.kind-${kind}(?![\\w-])[^{]*\\{([^}]*)\\}`));
   return rule?.[1]!.match(/--inbox-color:\s*([^;]+)/)?.[1]!.trim();

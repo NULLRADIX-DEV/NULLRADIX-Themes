@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 const root = import.meta.dirname;
 
-// Copies manifest.json, theme.css, assets/ and claude/ next to main.js so `nullradix theme pack dist` builds a full package
+// Copies the manifest, theme.css, assets and claude folders next to main.js for `nullradix theme pack dist`
 function copyThemeFiles(): Plugin {
   let outDir = '';
   return {

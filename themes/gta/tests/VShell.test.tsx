@@ -48,7 +48,7 @@ describe('VShell', () => {
     expect(part('zone')!.querySelector('.gta-v-zone-board')?.textContent).toBe('Nova · Nova Shop');
   });
 
-  it('ohne Suche des Hosts zeigen die Tastenhinweise nur Q und E', () => {
+  it('without a host search the key hints show only Q and E', () => {
     renderWithGame(<VShell content={content} />);
     const keys = part('shell')!.querySelector('.gta-v-keys') as HTMLElement;
     expect([...keys.querySelectorAll('kbd')].map((kbd) => kbd.textContent)).toEqual(['Q', 'E']);

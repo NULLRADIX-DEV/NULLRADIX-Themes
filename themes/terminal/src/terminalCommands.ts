@@ -32,7 +32,7 @@ export interface TerminalSection {
 
 /** Was die Befehle in der Oberfläche auslösen und lesen können (umgesetzt mit den Hooks des Theme-SDK) */
 export interface TerminalActions {
-  /** Pfad ohne führenden Schrägstrich, z. B. „board/t/ARC-0001“ (Route /board?ticket=ARC-0001) */
+  /** Path without a leading slash, such as `board/t/ARC-0001` (route /board?ticket=ARC-0001) */
   path(): string;
   /** Bereiche der Hauptnavigation samt Zählern */
   sections(): TerminalSection[];
@@ -91,7 +91,7 @@ interface Command {
   pool?(data: CompletionData): string[];
 }
 
-// Bereiche der Hauptnavigation von NULLRADIX (die Seiten des Hosts); der erste Name ist der angezeigte, die übrigen sind deutsche Zweitnamen
+// Pages of the main navigation; the first name is shown, the others are German aliases
 export const TERMINAL_SECTIONS: Section[] = [
   { route: 'board', names: ['board'] },
   { route: 'inbox', names: ['inbox', 'aufgaben'] },

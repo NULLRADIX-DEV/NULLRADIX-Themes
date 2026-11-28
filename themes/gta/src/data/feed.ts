@@ -1,4 +1,4 @@
-// Keeps the board state fresh: load at once, then reload on stream events (debounced); errors keep the last state.
+// Keeps the board state fresh: load at once, then reload on debounced stream events
 import { useEffect, useState } from 'react';
 import { eventsUrl, fetchBoardView } from './api.js';
 import type { BoardView } from './types.js';
@@ -84,7 +84,7 @@ export function useBoardFeed(boardId: string | null): BoardFeed {
       });
     };
 
-    // Stream and safety net run in the visible tab only (the browser allows 6 connections per origin)
+    // Stream and safety net run in the visible tab only (6 connections per origin)
     let source: EventSource | null = null;
     let safety: ReturnType<typeof setInterval> | undefined;
     let debounce: ReturnType<typeof setTimeout> | undefined;

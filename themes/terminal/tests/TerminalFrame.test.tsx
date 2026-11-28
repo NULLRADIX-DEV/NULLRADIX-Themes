@@ -39,7 +39,7 @@ describe('Rahmen „Terminal“', () => {
     expect(screen.getByText('SESSIONS')).toBeTruthy();
   });
 
-  it('wechselt mit cd den Bereich über die flache Route', async () => {
+  it('cd changes the section through the flat route', async () => {
     const view = openApp('/sessions');
     await type('cd inbox');
     await waitFor(() => expect(screen.getByText('~/inbox')).toBeTruthy());
@@ -48,7 +48,7 @@ describe('Rahmen „Terminal“', () => {
     expect(window.location.pathname).toBe('/inbox');
   });
 
-  it('öffnet mit einer Ticket-ID das Ticket auf dem Board', async () => {
+  it('a ticket id opens the ticket on the board', async () => {
     const view = openApp('/sessions');
     await type('ARC-0042');
     await waitFor(() => expect(screen.getByText('~/board/t/ARC-0042')).toBeTruthy());
@@ -84,7 +84,7 @@ describe('Rahmen „Terminal“', () => {
     expect(document.activeElement).toBe(input);
   });
 
-  it('meldet mit find, dass der Host keine Suche hat, und zeigt keinen Suchhinweis', async () => {
+  it('find says the host has no search and the hint is gone', async () => {
     const view = openApp('/sessions');
     await type('find');
     expect((await screen.findByRole('log', { name: 'Ausgabe' })).textContent).toContain('find: Dieser Host hat keine Suche.');
@@ -92,7 +92,7 @@ describe('Rahmen „Terminal“', () => {
     expect(document.querySelector('.term-keys')?.textContent).not.toContain('Suchen');
   });
 
-  it('öffnet mit find die Suche des Hosts, wenn er eine hat', async () => {
+  it('find opens the host search when there is one', async () => {
     const view = openApp('/sessions', {}, true);
     await type('find');
     expect(await screen.findByRole('dialog')).toBeTruthy();
@@ -109,7 +109,7 @@ describe('Rahmen „Terminal“', () => {
     expect(log.textContent).toContain('nächster');
   });
 
-  it('wechselt mit board <name> das Board über den Host mit String-ID', async () => {
+  it('board <name> switches the board by its string id through the host', async () => {
     const view = openApp('/sessions');
     await type('board nächster');
     await waitFor(() => expect(view.choose).toHaveBeenCalledWith({ project: 'ARC', board: 'b2' }));

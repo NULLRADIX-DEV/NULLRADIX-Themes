@@ -1,10 +1,5 @@
 #!/usr/bin/env node
-// Packs every theme folder `themes/<id>/` with `nullradix theme pack` into `dist/themes/<id>.nullradix`.
-// Code themes with a package.json and a `build` script are built first; their `dist/` is packed then.
-// An invalid theme ends the script with exit code 1.
-//
-// Options: --src <dir> (default themes), --out <dir> (default dist/themes),
-// --nullradix "<command>" (default: NULLRADIX_BIN, else `nullradix` from PATH).
+// Builds and packs every theme into dist/themes; options --src, --out, --nullradix (else NULLRADIX_BIN)
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -29,10 +24,7 @@ function nullradixCommand(args) {
   return { command: process.env.NULLRADIX_BIN || 'nullradix', args: [] };
 }
 
-/**
- * Builds code themes (package.json with a `build` script, such as themes/win95) first; `dist/` is packed then.
- * Returns the folder to pack, or null when the build fails.
- */
+// Builds a code theme and returns the folder to pack (its dist/), or null when the build fails
 function buildCodeTheme(dir) {
   const pkgPath = join(dir, 'package.json');
   if (!existsSync(pkgPath)) return dir;

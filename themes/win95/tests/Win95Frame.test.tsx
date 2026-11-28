@@ -63,14 +63,14 @@ describe('Rahmen „Windows 95“', () => {
     expect(view.openSearch).toHaveBeenCalledTimes(1);
   });
 
-  it('zeigt im Startmenü kein Suchen ohne Suche des Hosts', async () => {
+  it('the Start menu has no search entry without a host search', async () => {
     openApp('/sessions');
     await userEvent.click(await screen.findByRole('button', { name: 'Start' }));
     expect(screen.queryByRole('menuitem', { name: 'Suchen …' })).toBeNull();
     expect(document.querySelector('.w95-start-sep')).toBeNull();
   });
 
-  it('zeigt im Startmenü keine Anleitung mehr, die es im Host nicht gibt', async () => {
+  it('the Start menu has no guide entry any more', async () => {
     openApp('/sessions');
     await userEvent.click(await screen.findByRole('button', { name: 'Start' }));
     expect(screen.queryByRole('menuitem', { name: 'Anleitung' })).toBeNull();

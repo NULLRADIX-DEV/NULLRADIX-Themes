@@ -1,4 +1,4 @@
-// Renders the Shell slot of a theme inside a small stateful host: flat routes, boards, settings and a search dialog
+// Renders the Shell slot of a theme in a small stateful host with flat routes
 import { useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';

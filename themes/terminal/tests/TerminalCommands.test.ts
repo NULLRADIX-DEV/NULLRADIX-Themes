@@ -92,13 +92,13 @@ describe('Terminal-Befehle', () => {
     ]);
   });
 
-  it('öffnet mit find die Suche des Hosts, wenn er eine hat', async () => {
+  it('find opens the host search when there is one', async () => {
     const actions = fakeActions('board', 'terminal', [], true);
     expect(await runCommand('find versand', actions)).toBeNull();
     expect(actions.search).toHaveBeenCalledTimes(1);
   });
 
-  it('meldet bei find, dass der Host keine Suche hat', async () => {
+  it('find says that the host has no search', async () => {
     const actions = fakeActions();
     expect(plain(await runCommand('find', actions))).toEqual(['find: Dieser Host hat keine Suche.']);
     expect(actions.search).not.toHaveBeenCalled();
@@ -113,7 +113,7 @@ describe('Terminal-Befehle', () => {
     expect(boardKey(BOARDS[1]!, BOARDS)).toBe('nächster-schritt');
   });
 
-  it('zeigt genau die eingebauten Themes und wechselt auch mit deutschen Namen', async () => {
+  it('lists exactly the built-in themes and switches by German names too', async () => {
     const actions = fakeActions('board', 'dark');
     expect(plain(await runCommand('theme', actions))).toEqual(['  nullradix', '  system', '  light', '* dark']);
     expect(plain(await runCommand('theme dunkel', actions))).toEqual(['Farbschema → dark']);
@@ -122,7 +122,7 @@ describe('Terminal-Befehle', () => {
     expect(actions.setTheme).toHaveBeenLastCalledWith('light');
   });
 
-  it('lehnt Themes ab, auf die der Host nicht wechseln lässt', async () => {
+  it('refuses themes the host does not switch to', async () => {
     const actions = fakeActions();
     for (const name of ['nacht-blau', 'catppuccin', 'win95', 'Ä!']) {
       expect(plain(await runCommand(`theme ${name}`, actions))[0]).toBe(`theme: unbekannt: ${name}`);
@@ -150,7 +150,7 @@ describe('Terminal-Befehle', () => {
     expect(commonPrefix(['cd sessions', 'cd settings'])).toBe('cd se');
   });
 
-  it('liest den Pfad aus der Adresse der flachen Routen', () => {
+  it('reads the path from the address of the flat routes', () => {
     expect(pathUnderRoot('/board', '?ticket=ARC-0001')).toBe('board/t/ARC-0001');
     expect(pathUnderRoot('/board', '')).toBe('board');
     expect(pathUnderRoot('/board/', '?board=b1')).toBe('board');
@@ -161,14 +161,14 @@ describe('Terminal-Befehle', () => {
     expect(pathUnderRoot('/sessions/%E0%A4%A')).toBe('sessions/%E0%A4%A');
   });
 
-  it('macht aus einem Terminal-Pfad die Route des Hosts', () => {
+  it('turns a terminal path into a route of the host', () => {
     expect(routeFor('board')).toBe('/board');
     expect(routeFor('sessions')).toBe('/sessions');
     expect(routeFor('board/t/ARC-0001')).toBe('/board?ticket=ARC-0001');
     expect(routeFor('board/t/A B&C')).toBe('/board?ticket=A%20B%26C');
   });
 
-  it('kennt die Seiten docs und guide nicht mehr', async () => {
+  it('no longer knows the pages docs and guide', async () => {
     for (const name of ['docs', 'guide', 'anleitung']) {
       const actions = fakeActions();
       expect(plain(await runCommand(`cd ${name}`, actions))[0]).toBe(`cd: kein solcher Bereich: ${name}`);

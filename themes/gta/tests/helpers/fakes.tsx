@@ -1,6 +1,4 @@
-// Test helpers of the GTA theme: full host, board "Nova Shop", full game and rendering with both.
-// fakeHost() has no current board, so a GameProvider loads nothing without a fake fetch; with a board:
-// fakeHost({ boards: { ...fakeHost().boards, current: { project: 'NOVA', board: NOVA_BOARD } } }) and stub fetch.
+// Test helpers of the GTA theme: host like the 2.0 one (no badges, no search), board "Nova Shop", full game
 import type { ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
@@ -68,7 +66,7 @@ export function fakeTicketList(changes: Record<string, Partial<Card>> = {}, ques
   return { items };
 }
 
-/** Board "Nova Shop"; `changes` edits tickets by id (such as `{ 'NOVA-0003': { column: 'done' } }`), the columns follow */
+/** Board "Nova Shop"; `changes` edits tickets by id, the columns follow */
 export function fakeView(changes: Record<string, Partial<Card>> = {}, questions = NOVA_QUESTIONS): BoardView {
   const cards = NOVA_CARDS.map((c) => ({ ...c, ...changes[c.id] }));
   const columns: Column[] = (Object.keys(COLUMN_TITLES) as ColumnId[]).map((id) => ({

@@ -14,7 +14,7 @@ export const TICKET_PARAM = 'ticket';
 // Longest ticket key taken from the address
 const MAX_TICKET_KEY = 64;
 
-// Terminal path of an address, without the leading slash: "board", "board/t/ARC-0001" for /board?ticket=ARC-0001, "sessions/<id>"
+// Terminal path of an address: "board", "board/t/ARC-0001" for /board?ticket=ARC-0001, "sessions/<id>"
 export function pathUnderRoot(pathname: string, search = ''): string {
   let path = pathname.replace(/^\/+|\/+$/g, '');
   try {
@@ -35,8 +35,7 @@ export function routeFor(path: string): string {
   return ticket ? `/board?${TICKET_PARAM}=${encodeURIComponent(ticket)}` : `/${path}`;
 }
 
-// Aktueller Pfad: Der Bereich kommt aus der Navigation des Hosts (useNav), tiefere Stufen
-// (z. B. „board/t/ARC-0001“) aus der Adresse des Browsers, solange sie zum Bereich passt
+// Current path: the section from the host nav, deeper levels from the browser address while they fit
 export function useTerminalPath(): string {
   const section = useNav().find((item) => item.active)?.id ?? '';
   const address = typeof window === 'undefined' ? '' : pathUnderRoot(window.location.pathname, window.location.search);
@@ -80,7 +79,7 @@ export function useTerminalActions(): HostActions {
       },
       switchBoard: (board) => latest.current.boards.choose({ project: board.projectKey, board: board.id }),
       theme: () => latest.current.settings.values?.theme ?? latest.current.scheme.mode ?? null,
-      // The host takes built-in themes only and runs theme code from page start, so leaving this one needs a reload
+      // The host runs theme code from page start, so leaving this theme needs a reload
       setTheme: async (mode) => {
         await latest.current.settings.update({ theme: mode });
         page.reload();
