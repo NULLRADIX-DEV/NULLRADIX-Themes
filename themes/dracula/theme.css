@@ -1,9 +1,7 @@
-/* „Dracula“: dunkles Schema in der Dracula-Palette (draculatheme.com, MIT-Lizenz). Background als Fläche, die dunkleren
-   Stufen der Dracula-Editoren für Hintergrund und Seitenleiste, Purple als Akzent, Pink für Hauptknöpfe; die Statusfarben
-   kommen aus Green, Yellow, Red, Cyan und Orange. Getönte Flächen sind die jeweilige Palettenfarbe, anteilig über Background
-   gemischt. Setzt wie das dunkle Schema jede Farbvariable. --dracula-* sind die Palettenwerte für die Mermaid-Diagramme
-   (main.js liest sie beim Zeichnen). Das helle Gegenstück ist das Theme „Alucard“. */
-:root[data-theme='dracula'] {
+/* Dracula: dark scheme in the Dracula palette, MIT license, draculatheme.com */
+/* Sets every dark color variable; --dracula-* are the palette values for Mermaid */
+/* The light counterpart is the theme Alucard */
+:root[data-theme-mode='dracula'] {
   color-scheme: dark;
   --dracula-bg: #282a36;
   --dracula-bg-deep: #21222c;
@@ -137,12 +135,4 @@
   --logo-plate: #ffffff;
 }
 
-/* Markierter Text wie im Editor: Current Line */
-:root[data-theme='dracula'] ::selection { background: #44475a; color: #f8f8f2; }
-
-/* Dokumentbaum: Symbole in Cyan (Dokument) und Purple (Glossar) */
-:root[data-theme='dracula'] .doc-tree-icon.is-doc { color: #8be9fd; }
-:root[data-theme='dracula'] .doc-tree-icon.is-glossary { color: #bd93f9; }
-
-/* Startanimation: dunkles Logo auf dunklem Grund umkehren wie im dunklen Schema */
-:root[data-theme='dracula'] .loader-n { filter: invert(1); }
+:root[data-theme-mode='dracula'] ::selection { background: #44475a; color: #f8f8f2; }

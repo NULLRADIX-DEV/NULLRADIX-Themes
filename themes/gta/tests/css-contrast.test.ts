@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(join(import.meta.dirname, '..', 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-const ROOT = ":root[data-theme='gta']";
-const V = ":root[data-theme='gta']:not([data-gta-style='sa'])";
-const SA = ":root[data-theme='gta'][data-gta-style='sa']";
+const ROOT = ":root[data-theme-mode='gta']";
+const V = ":root[data-theme-mode='gta']:not([data-gta-style='sa'])";
+const SA = ":root[data-theme-mode='gta'][data-gta-style='sa']";
 const STYLES = { v: V, sa: SA } as const;
 const ACCENTS = ['blau', 'gruen', 'orange'] as const;
 type Style = keyof typeof STYLES;
@@ -186,7 +186,7 @@ function saInbox(hover: boolean) {
 }
 
 // San Andreas bars over the scene: their background over the brightest scene spot
-const SA_BARS = `${SA} .gta-sa-main :is(.page > .tabs, .page > .filters, .guide-nav, .dash-head .segmented, .page-head .fchip)`;
+const SA_BARS = `${SA} .gta-sa-main :is(.page > .inbox-filters, .page > .sd-tabs, .dash-head .segmented)`;
 function saBar(_style: Style, accent: Accent): Rgba {
   return stack(saSceneBrightest(), parse(decl(SA_BARS, 'background'), varsOf('sa', accent)));
 }
@@ -200,7 +200,7 @@ const PAIRS: Pair[] = [
   { name: '--connection-fg on --error-bg', fg: 'var(--connection-fg)', bg: onToken('--error-bg'), min: 4.5, styles: both },
   { name: '--blocked-fg on --surface', fg: 'var(--blocked-fg)', bg: onToken('--surface'), min: 4.5, styles: both },
   // Where the core uses --danger as text color, the lightened tone applies
-  ...['.usage-num.crit', '.kpi-value.tone-bad', '.ladder-summary .tone-bad'].map((sel) => ({
+  ...['.kpi-value.tone-bad', '.ladder-summary .tone-bad'].map((sel) => ({
     name: `${sel} (text in --danger) on --surface`,
     fg: () => decl(`${ROOT} ${sel}`, 'color'),
     bg: onToken('--surface'),
@@ -230,11 +230,10 @@ const PAIRS: Pair[] = [
   { name: 'red badge on the panel', fg: () => decl(RED_MARK, 'color'), bg: saCard('rest'), min: 4.5, styles: ['sa'] },
   { name: 'red badge on the hover tint', fg: () => decl(RED_MARK_ON, 'color'), bg: saCard('hover'), min: 4.5, styles: ['sa'] },
   { name: 'red badge on the focus tint', fg: () => decl(RED_MARK_ON, 'color'), bg: saCard('focus'), min: 4.5, styles: ['sa'] },
-  { name: '.inbox-id in the list', fg: () => decl(`${SA} .inbox-id`, 'color'), bg: saInbox(false), min: 4.5, styles: ['sa'] },
+  { name: 'inbox key in the list', fg: () => decl(`${SA} .inbox-main .card-id`, 'color'), bg: saInbox(false), min: 4.5, styles: ['sa'] },
   { name: 'tabs and filters over the scene', fg: 'var(--gta-tab-fg)', bg: saBar, min: 4.5, styles: ['sa'] },
   { name: 'active tab over the scene', fg: 'var(--gta-tab-on-fg)', bg: saBar, min: 4.5, styles: ['sa'] },
-  { name: 'guide jump links over the scene', fg: () => decl(`${SA} .guide-nav a`, 'color'), bg: saBar, min: 4.5, styles: ['sa'] },
-  { name: '.inbox-id on the hover tint', fg: () => decl(`${SA} .inbox-row:is(:hover, :focus-within) .inbox-id`, 'color'), bg: saInbox(true), min: 4.5, styles: ['sa'] },
+  { name: 'inbox key on the hover tint', fg: () => decl(`${SA} .inbox-row:is(:hover, :focus-within) .inbox-main .card-id`, 'color'), bg: saInbox(true), min: 4.5, styles: ['sa'] },
 ];
 
 describe('Color math', () => {
@@ -266,7 +265,7 @@ describe('Contrast in both styles and all accents', () => {
 });
 
 describe('Font size of IDs in San Andreas', () => {
-  for (const sel of ['.card-id', '.inbox-id']) {
+  for (const sel of ['.card-id', '.inbox-main .card-id']) {
     it(`${sel} is at least 10.5 px`, () => {
       const size = Number(/([\d.]+)px/.exec(decl(`${SA} ${sel}`, 'font'))![1]);
       expect(size).toBeGreaterThanOrEqual(10.5);

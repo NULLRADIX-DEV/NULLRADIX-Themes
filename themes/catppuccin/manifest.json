@@ -1,7 +1,7 @@
 {
   "id": "catppuccin",
   "name": "Catppuccin",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": "NULLRADIX",
   "sdkVersion": "^2.0",
   "colorScheme": "dark",

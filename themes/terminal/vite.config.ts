@@ -1,4 +1,4 @@
-import { cpSync, existsSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -21,8 +21,11 @@ function copyThemeFiles(): Plugin {
   };
 }
 
+const { version } = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
+
 export default defineConfig({
   root,
+  define: { __TERMINAL_VERSION__: JSON.stringify(version) },
   // Always the production JSX runtime, even when a test runs the build with NODE_ENV=test
   oxc: { jsx: { runtime: 'automatic', development: false } },
   plugins: [copyThemeFiles()],

@@ -1,7 +1,6 @@
-/* „Catppuccin“: dunkles Schema in der Palette Catppuccin Mocha (Crust, Mantle, Base als Flächen, Mauve als Akzent, Lavender für
-   Hauptknöpfe). Getönte Flächen sind die jeweilige Palettenfarbe, anteilig über Base gemischt. Setzt wie das dunkle Schema jede
-   Farbvariable. Übernommen aus AI Harness. */
-:root[data-theme='catppuccin'] {
+/* Catppuccin: dark scheme in the Catppuccin Mocha palette, taken over from AI Harness */
+/* Sets every dark color variable; tinted surfaces mix the palette color over Base */
+:root[data-theme-mode='catppuccin'] {
   color-scheme: dark;
   --bg: #11111b;
   --surface: #1e1e2e;
@@ -120,10 +119,3 @@
   --logo-plate: #ffffff;
   --usage-over: #fab387;
 }
-
-/* Dokumentbaum: Symbole in Blau (Dokument) und Mauve (Glossar) */
-:root[data-theme='catppuccin'] .doc-tree-icon.is-doc { color: #89b4fa; }
-:root[data-theme='catppuccin'] .doc-tree-icon.is-glossary { color: #cba6f7; }
-
-/* Startanimation: dunkles Logo auf dunklem Grund umkehren wie im dunklen Schema */
-:root[data-theme='catppuccin'] .loader-n { filter: invert(1); }

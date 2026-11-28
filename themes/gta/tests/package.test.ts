@@ -11,11 +11,11 @@ const root = join(import.meta.dirname, '..');
 let tmp: string;
 let dist: string;
 
-const ROOT = ":root[data-theme='gta']";
-const V = ":root[data-theme='gta']:not([data-gta-style='sa'])";
-const SA = ":root[data-theme='gta'][data-gta-style='sa']";
+const ROOT = ":root[data-theme-mode='gta']";
+const V = ":root[data-theme-mode='gta']:not([data-gta-style='sa'])";
+const SA = ":root[data-theme-mode='gta'][data-gta-style='sa']";
 // Section markers are CSS comments in theme.css and stay as written there
-const MARKS = ['/* ==== Gemeinsam ==== */', '/* ==== GTA V ==== */', '/* ==== San Andreas ==== */'];
+const MARKS = ['/* ==== Shared ==== */', '/* ==== GTA V ==== */', '/* ==== San Andreas ==== */'];
 
 // Tokens every style sets; later packages may add more, but always in both styles
 const TOKENS = [
@@ -138,7 +138,7 @@ describe('GTA theme package', () => {
     expect(Object.keys(theme.slots)).toEqual(manifest.slots);
   });
 
-  it('every rule hangs off :root[data-theme=\'gta\'], no @import', () => {
+  it('every rule hangs off :root[data-theme-mode=\'gta\'], no @import', () => {
     const parts = selectorParts(css());
     expect(parts.length).toBeGreaterThan(0);
     expect(parts.filter((p) => !p.startsWith(ROOT))).toEqual([]);
@@ -201,7 +201,7 @@ describe('GTA theme package', () => {
 
   it('the header comment names every font family, its license and every data-gta-* attribute', () => {
     const text = css();
-    const head = text.match(/^\/\*[\s\S]*?\*\//)?.[0] ?? '';
+    const head = text.match(/^(?:\s*\/\*[\s\S]*?\*\/)+/)?.[0] ?? '';
     const families = new Set([...stripComments(text).matchAll(/@font-face\s*\{[^}]*font-family:\s*'([^']+)'/g)].map((m) => m[1]!));
     expect(families.size).toBe(8);
     for (const family of families) expect(head, family).toContain(family);

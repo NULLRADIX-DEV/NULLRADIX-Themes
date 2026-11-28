@@ -1,23 +1,16 @@
-/* „Synthwave“: Neon der 80er (Outrun) auf dunklem Violett, Akzent in Cyan, Fokus in Magenta, Sonne von Gelb nach Pink.
-   Jedes Farbschema setzt nur die 14 Grundwerte (--synth-bg … --synth-danger); alle Variablen des Kerns leiten sich daraus ab,
-   getönte Flächen als Mischung der Farbe mit dem Hintergrund. --synth-glow ist der Faktor für Leuchteffekte an Überschriften,
-   Rahmen und Zustandsanzeigen, nie an Fließtext. --synth-* gilt nur in diesem Theme.
-
-   Attribute, die die Shell auf <html> setzt (aus den Einstellungen):
-   data-synth-palette – Farbschema: outrun (Grundwerte im Hauptblock), miami, nightcall
-   data-synth-glow    – Stärke des Leuchtens: normal, low, high (setzt --synth-glow)
-   data-synth-horizon – Neon-Gitter am unteren Rand: animated, still, off
-   data-synth-sky     – aufgelöste Himmelsphase: dawn, day, dusk, night
-   data-synth-vhs     – on, wenn die VHS-Effekte (Scanlines, Ränder, Bildstörung) an sind
-   data-synth-tracking – kurz gesetzt beim Seitenwechsel mit VHS-Effekten, löst die Bildstörung aus
-   data-synth-side    – Seite der Kassette: a, b (Seite B ist die Nachtfahrt, der Himmel bleibt Nacht)
-   data-synth-overdrive – kurz gesetzt nach dem Konami-Code: Gitter rast, ein Wagen fährt über die Deck-Leiste
-
-   Schriften (assets/fonts, nur latin-Untermengen):
-   Orbitron (600, 800) – Copyright 2018 The Orbitron Project Authors (github.com/theleagueof/orbitron), aus @fontsource/orbitron 5.3.0
-   Exo 2 (400, 600) – Copyright 2013 The Exo 2 Project Authors (github.com/googlefonts/Exo-2.0), aus @fontsource/exo-2 5.3.0
-   Mr Dafoe (400) – Copyright (c) 2004 Alejandro Paul, Reserved Font Name „Mr Dafoe“, aus @fontsource/mr-dafoe 5.3.0
-   Alle drei stehen unter der SIL Open Font License 1.1 (openfontlicense.org). */
+/* Synthwave: 80s neon on dark violet, cyan accent, magenta focus, sun from yellow to pink */
+/* Each palette sets only the 14 base values; --synth-* is for this theme only */
+/* --synth-glow scales the glow on headings, frames and status displays, never on body text */
+/* The shell sets these attributes on html: */
+/* data-synth-palette: outrun, miami or nightcall; data-synth-glow: normal, low or high */
+/* data-synth-horizon: animated, still or off; data-synth-sky: dawn, day, dusk or night */
+/* data-synth-vhs is on while VHS effects run; data-synth-tracking is set on page changes */
+/* data-synth-side is the cassette side, a or b; data-synth-overdrive follows the Konami code */
+/* Fonts: latin subsets from fontsource 5.3.0 in assets/fonts, all under the SIL OFL */
+/* Orbitron 600 and 800: Copyright 2018 The Orbitron Project Authors */
+/* Exo 2 400 and 600: Copyright 2013 The Exo 2 Project Authors, github.com/googlefonts/Exo-2.0 */
+/* Mr Dafoe 400: Copyright 2004 Alejandro Paul, Reserved Font Name Mr Dafoe */
+/* The fonts are under the SIL Open Font License 1.1, openfontlicense.org */
 
 @font-face {
   font-family: 'Orbitron';
@@ -59,7 +52,7 @@
   src: url('assets/fonts/mr-dafoe-latin-400-normal.woff2') format('woff2');
 }
 
-:root[data-theme='synthwave'] {
+:root[data-theme-mode='synthwave'] {
   color-scheme: dark;
   --font-sans: 'Exo 2', system-ui, sans-serif;
   --synth-font-display: 'Orbitron', var(--font-sans);
@@ -199,9 +192,8 @@
   --picker-shadow: rgba(0, 0, 0, 0.4);
 }
 
-/* Farbschema „Miami“: Nachtblau, Pink und Türkis (auch für die Startanimation, die vor der Shell läuft) */
-:root[data-theme='synthwave'] .synth-sunrise[data-synth-palette='miami'],
-:root[data-theme='synthwave'][data-synth-palette='miami'] {
+:root[data-theme-mode='synthwave'] .synth-sunrise[data-synth-palette='miami'],
+:root[data-theme-mode='synthwave'][data-synth-palette='miami'] {
   --synth-bg: #101a2b;
   --synth-bg-deep: #0a111d;
   --synth-surface: #1f3453;
@@ -218,9 +210,8 @@
   --synth-danger: #ff5470;
 }
 
-/* Farbschema „Nightcall“: tiefes Blau, Violett und kühles Neon */
-:root[data-theme='synthwave'] .synth-sunrise[data-synth-palette='nightcall'],
-:root[data-theme='synthwave'][data-synth-palette='nightcall'] {
+:root[data-theme-mode='synthwave'] .synth-sunrise[data-synth-palette='nightcall'],
+:root[data-theme-mode='synthwave'][data-synth-palette='nightcall'] {
   --synth-bg: #070b1e;
   --synth-bg-deep: #03050f;
   --synth-surface: #182249;
@@ -237,17 +228,15 @@
   --synth-danger: #ff4d7a;
 }
 
-/* Glow-Stufen: Faktor für alle Leuchteffekte (normal = 1 im Grundblock) */
-:root[data-theme='synthwave'][data-synth-glow='low'] {
+:root[data-theme-mode='synthwave'][data-synth-glow='low'] {
   --synth-glow: 0.45;
 }
 
-:root[data-theme='synthwave'][data-synth-glow='high'] {
+:root[data-theme-mode='synthwave'][data-synth-glow='high'] {
   --synth-glow: 1.7;
 }
 
-/* Überschriften: Orbitron in Versalien im Chrom-Verlauf, Leuchten über drop-shadow; ohne background-clip einfarbig Cyan */
-:root[data-theme='synthwave'] :is(.page-title, .page-head h1, .dash-title h1, .questions-head h1, .docs-explorer-title h1, .page.narrow > div:first-child > h1, .settings-head h2, .settings-nav-title, .column-head h2, .settings-section-title h3) {
+:root[data-theme-mode='synthwave'] :is(.page-title, .dash-title h1, .db-board-head h1, .page.narrow > div:first-child > h1, .column-head h2) {
   font-family: var(--synth-font-display);
   font-weight: 800;
   text-transform: uppercase;
@@ -256,7 +245,7 @@
 }
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  :root[data-theme='synthwave'] :is(.page-title, .page-head h1, .dash-title h1, .questions-head h1, .docs-explorer-title h1, .page.narrow > div:first-child > h1, .settings-head h2, .settings-nav-title, .column-head h2, .settings-section-title h3) {
+  :root[data-theme-mode='synthwave'] :is(.page-title, .dash-title h1, .db-board-head h1, .page.narrow > div:first-child > h1, .column-head h2) {
     background: linear-gradient(to bottom, #fff 0%, var(--synth-cyan) 45%, var(--synth-violet) 50%, var(--synth-magenta) 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -266,12 +255,11 @@
   }
 }
 
-:root[data-theme='synthwave'] :is(.column-head h2, .settings-section-title h3) {
+:root[data-theme-mode='synthwave'] :is(.column-head h2) {
   font-weight: 600;
 }
 
-/* Neon-Schreibschrift für Schriftzug und Akzente der Shell */
-:root[data-theme='synthwave'] .synth-script {
+:root[data-theme-mode='synthwave'] .synth-script {
   font-family: var(--synth-font-script);
   font-weight: 400;
   color: var(--synth-magenta);
@@ -280,36 +268,32 @@
     0 0 calc(14px * var(--synth-glow)) var(--synth-magenta);
 }
 
-/* Karten-Titel bleiben im Fließtext (Exo 2, 600), ohne Verlauf und Glow */
-:root[data-theme='synthwave'] .card-title {
+:root[data-theme-mode='synthwave'] .card-title {
   font-weight: 600;
 }
 
-/* Fokusring in Magenta: immer ein Rahmen, Leuchten kommt höchstens dazu */
-:root[data-theme='synthwave'] :focus-visible,
-:root[data-theme='synthwave'] :is(button, a, summary, [tabindex]:not([tabindex='-1']), input, select, textarea):focus-visible {
+:root[data-theme-mode='synthwave'] :focus-visible,
+:root[data-theme-mode='synthwave'] :is(button, a, summary, [tabindex]:not([tabindex='-1']), input, select, textarea):focus-visible {
   outline: 2px solid var(--synth-magenta);
   outline-offset: 2px;
 }
 
-/* Knöpfe und Links leuchten beim Fokus zusätzlich; Einträge in Navigationslisten bekommen den Ring nach innen,
-   damit der scrollende Rand der Liste ihn nicht abschneidet */
-:root[data-theme='synthwave'] :is(.btn, .icon-btn, .global-search, .board-picker-trigger, .bp-edit, .tab):focus-visible {
+/* Navigation entries take the focus ring inside to avoid clipping at the list edge */
+:root[data-theme-mode='synthwave'] :is(.btn, .icon-btn):focus-visible {
   box-shadow: 0 0 calc(10px * var(--synth-glow)) color-mix(in srgb, var(--synth-magenta) 55%, transparent);
 }
 
-:root[data-theme='synthwave'] :is(.synth-tracks.nav a, .settings-nav a, .board-picker-trigger, .bp-edit):focus-visible {
+:root[data-theme-mode='synthwave'] :is(.synth-tracks.nav a):focus-visible {
   outline-offset: -2px;
 }
 
-/* ---------- Rahmen: Kassettendeck mit Display, Titelliste und Deck-Leiste ---------- */
-:root[data-theme='synthwave'] #root:has(.synth-screen) {
+:root[data-theme-mode='synthwave'] #root:has(.synth-screen) {
   display: block;
   height: 100vh;
   height: 100dvh;
 }
 
-:root[data-theme='synthwave'] .synth-screen {
+:root[data-theme-mode='synthwave'] .synth-screen {
   --synth-display-h: 56px;
   --synth-deck-h: 36px;
   display: grid;
@@ -318,24 +302,15 @@
   background: var(--bg);
 }
 
-/* Seitenpanels (Ticket, Notiz, Blatt) liegen über Display und Deck-Leiste auf voller Höhe, Dialoge und ihre Abdunklung
-   (Abhängigkeiten, Diagramm-Vollbild, Modale) darüber. Das Display hat z-index 30, daher hier die Stufen 40 und 50. */
-:root[data-theme='synthwave'] .synth-screen .sheet-backdrop {
-  z-index: 39;
-}
-
-:root[data-theme='synthwave'] .synth-screen :is(.db-panel, .sheet, .note-slide) {
+:root[data-theme-mode='synthwave'] .synth-screen .db-panel {
   z-index: 40;
 }
 
-:root[data-theme='synthwave'] :is(.db-dialog-backdrop, .db-modal-backdrop, .diagram-viewer-backdrop) {
+:root[data-theme-mode='synthwave'] .db-modal-backdrop {
   z-index: 50;
 }
 
-/* Display oben: Fläche in der Farbe der Karten, unten mit Abendrot-Schein, abgeschlossen von einer Neonlinie im
-   Sonnenverlauf (Gelb → Magenta → Cyan). Hell genug, dass das Display nicht im Schwarz versinkt, aber ohne flächiges
-   Violett, auf dem der Schriftzug absäuft. */
-:root[data-theme='synthwave'] .synth-display {
+:root[data-theme-mode='synthwave'] .synth-display {
   position: relative;
   z-index: 30;
   box-sizing: border-box;
@@ -351,7 +326,7 @@
   box-shadow: 0 2px calc(14px * var(--synth-glow)) color-mix(in srgb, var(--synth-magenta) 35%, transparent);
 }
 
-:root[data-theme='synthwave'] .synth-display::after {
+:root[data-theme-mode='synthwave'] .synth-display::after {
   content: '';
   position: absolute;
   left: 0;
@@ -363,9 +338,7 @@
   pointer-events: none;
 }
 
-/* Schriftzug als Neonröhre: heller Kern, enger Schein in Magenta. Der Schein wächst mit der Glow-Stufe nur bis 1,2,
-   bei „Voll“ verschwämme die dünne Schreibschrift sonst im eigenen Leuchten. */
-:root[data-theme='synthwave'] .synth-logo.synth-script {
+:root[data-theme-mode='synthwave'] .synth-logo.synth-script {
   --synth-logo-glow: min(var(--synth-glow), 1.2);
   color: color-mix(in srgb, #fff 55%, var(--synth-magenta));
   text-shadow:
@@ -375,131 +348,36 @@
     0 0 calc(16px * var(--synth-logo-glow)) color-mix(in srgb, var(--synth-magenta) 50%, transparent);
 }
 
-/* Felder im Display: tief dunkle Flächen mit Cyan-Rand, damit sie sich klar vom Display abheben */
-:root[data-theme='synthwave'] .synth-display .bp-field {
-  border-color: color-mix(in srgb, var(--synth-cyan) 40%, var(--synth-line));
-  background: var(--synth-bg-deep);
-}
-
-/* Suche als Display eines Kassettendecks (VFD): volle Breite, tiefes Glas mit feinen Zeilen, Rahmen im Neonverlauf,
-   Schrift in Cyan wie Leuchtziffern und ein blinkender Block-Cursor. Taste rechts als erhabene Gerätetaste. */
-:root[data-theme='synthwave'] .synth-display .global-search {
-  position: relative;
-  width: 100%;
-  min-height: 38px;
-  padding: 0 6px 0 12px;
-  gap: 10px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background:
-    repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.04) 0 1px, transparent 1px 3px) padding-box,
-    linear-gradient(to bottom, var(--synth-bg-deep), color-mix(in srgb, var(--synth-violet) 22%, var(--synth-bg-deep)))
-      padding-box,
-    linear-gradient(90deg, var(--synth-magenta), var(--synth-violet) 50%, var(--synth-cyan)) border-box;
-  box-shadow:
-    inset 0 2px 10px rgb(0 0 0 / 0.55),
-    0 0 calc(10px * var(--synth-glow)) -3px color-mix(in srgb, var(--synth-magenta) 60%, transparent);
-  color: var(--synth-cyan);
-  font-family: var(--synth-font-display);
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-:root[data-theme='synthwave'] .synth-display .global-search svg {
-  flex: none;
-  color: var(--synth-magenta);
-  filter: drop-shadow(0 0 calc(4px * var(--synth-glow)) var(--synth-magenta));
-}
-
-:root[data-theme='synthwave'] .synth-display .global-search-label {
-  display: inline-flex;
-  align-items: center;
-  font-weight: 700;
-  text-shadow: 0 0 calc(6px * var(--synth-glow)) color-mix(in srgb, var(--synth-cyan) 70%, transparent);
-}
-
-:root[data-theme='synthwave'] .synth-display .global-search-label::after {
-  content: '';
-  width: 0.6em;
-  height: 1.1em;
-  margin-left: 0.35em;
-  background: var(--synth-magenta);
-  box-shadow: 0 0 calc(6px * var(--synth-glow)) var(--synth-magenta);
-  animation: synth-cursor 1.1s steps(1, end) infinite;
-}
-
-@keyframes synth-cursor {
-  50% {
-    opacity: 0;
-  }
-}
-
-:root[data-theme='synthwave'] .synth-display .global-search .nav-kbd {
-  padding: 2px 8px;
-  border: 1px solid color-mix(in srgb, var(--synth-fg) 30%, var(--synth-line));
-  border-bottom-width: 3px;
-  border-radius: 5px;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--synth-fg) 10%, var(--synth-surface)), var(--synth-surface));
-  color: var(--synth-fg);
-  font-family: var(--synth-font-display);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-shadow: none;
-}
-
-:root[data-theme='synthwave'] .synth-display .global-search:hover {
-  border-color: transparent;
-  background:
-    repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px) padding-box,
-    linear-gradient(to bottom, var(--synth-bg-deep), color-mix(in srgb, var(--synth-cyan) 16%, var(--synth-bg-deep)))
-      padding-box,
-    linear-gradient(90deg, var(--synth-magenta), var(--synth-violet) 50%, var(--synth-cyan)) border-box;
-  color: var(--synth-cyan);
-  box-shadow:
-    inset 0 2px 10px rgb(0 0 0 / 0.55),
-    0 0 calc(14px * var(--synth-glow)) -2px color-mix(in srgb, var(--synth-cyan) 60%, transparent);
-}
-
-:root[data-theme='synthwave'] .synth-logo {
+:root[data-theme-mode='synthwave'] .synth-logo {
   flex: none;
   font-size: 32px;
   line-height: 1;
   padding-right: 8px;
 }
 
-:root[data-theme='synthwave'] .synth-board {
+:root[data-theme-mode='synthwave'] .synth-board {
   flex: 0 1 300px;
   min-width: 0;
 }
 
-:root[data-theme='synthwave'] .synth-board .bp-field {
-  width: 100%;
-}
-
-:root[data-theme='synthwave'] .synth-search {
+:root[data-theme-mode='synthwave'] .synth-search {
   flex: 1 1 auto;
   min-width: 0;
 }
 
-/* Körper: Titelliste links, Seite rechts; nur die Seite scrollt */
-:root[data-theme='synthwave'] .synth-body {
+:root[data-theme-mode='synthwave'] .synth-body {
   display: grid;
   grid-template-columns: 15rem 1fr;
   min-height: 0;
   position: relative;
 }
 
-/* Inhalt liegt vor dem Horizont (später im Baum, gleiche Ebene); Karten behalten ihren deckenden Hintergrund. Ohne
-   eigenen z-index, sonst bliebe alles Feste darin (Panels, Dialoge) unter Display und Deck-Leiste gefangen. */
-:root[data-theme='synthwave'] .synth-body > :not(.synth-horizon) {
+/* Content sits in front of the horizon and has no z-index of its own */
+:root[data-theme-mode='synthwave'] .synth-body > :not(.synth-horizon) {
   position: relative;
 }
 
-/* Horizont: Sterne, Mond, Sonne und Gitter am unteren Rand hinter dem Inhalt. Der Himmel bleibt durchscheinend, der Boden
-   unter der Horizontlinie (62 %) ist dunkel, damit das Gitter darauf klar steht.
-   Phase über data-synth-sky (dawn, day, dusk, night), Bewegung über data-synth-horizon (animated, still; off rendert nichts). */
-:root[data-theme='synthwave'] .synth-horizon {
+:root[data-theme-mode='synthwave'] .synth-horizon {
   --synth-sun-y: 35%;
   --synth-sky-top: var(--synth-violet);
   --synth-sky-bottom: var(--synth-magenta);
@@ -524,8 +402,7 @@
   );
 }
 
-/* Horizontlinie: schmaler Leuchtstreifen zwischen Himmel und Boden */
-:root[data-theme='synthwave'] .synth-horizon::after {
+:root[data-theme-mode='synthwave'] .synth-horizon::after {
   content: '';
   position: absolute;
   left: 0;
@@ -539,7 +416,7 @@
   transition: opacity 2s ease;
 }
 
-:root[data-theme='synthwave'] .synth-stars {
+:root[data-theme-mode='synthwave'] .synth-stars {
   position: absolute;
   inset: 0 0 38% 0;
   opacity: var(--synth-stars-opacity);
@@ -555,8 +432,7 @@
   transition: opacity 2s ease;
 }
 
-/* Sonne: Halbkreis auf der Horizontlinie, Streifen nach unten breiter */
-:root[data-theme='synthwave'] .synth-sun {
+:root[data-theme-mode='synthwave'] .synth-sun {
   position: absolute;
   left: 50%;
   bottom: 38%;
@@ -576,7 +452,7 @@
     #000 88% 94%,
     transparent 94%
   );
-  /* was unter der Horizontlinie liegt, schneidet clip-path ab: die Sonne versinkt hinter dem Boden */
+  /* clip-path cuts below the horizon line: the sun sinks behind the ground */
   clip-path: inset(0 0 var(--synth-sun-y) 0);
   transform: translateY(var(--synth-sun-y));
   transition:
@@ -585,9 +461,7 @@
     opacity 2s ease;
 }
 
-/* Mond (nur nachts): Sichel in kühlem Weiß mit Cyan-Schein oben rechts am Himmel. Die Scheibe liegt auf ::before und
-   bekommt die Aussparung per Maske; das Leuchten sitzt auf dem Element selbst, sonst schnitte die Maske es mit ab. */
-:root[data-theme='synthwave'] .synth-moon {
+:root[data-theme-mode='synthwave'] .synth-moon {
   position: absolute;
   top: 10%;
   right: 16%;
@@ -602,7 +476,7 @@
     transform 2s ease;
 }
 
-:root[data-theme='synthwave'] .synth-moon::before {
+:root[data-theme-mode='synthwave'] .synth-moon::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -616,10 +490,7 @@
   mask-image: radial-gradient(circle at 76% 30%, transparent 0 46%, #000 47%);
 }
 
-/* Boden unter der Horizontlinie: Bühne für das gekippte Gitter. Der Fluchtpunkt (perspective-origin minus
-   320px · cot 62° ≈ 170px) liegt knapp über der Linie, so reicht das Gitter bei jeder Fensterhöhe bis an den Horizont;
-   was darüber hinausragt, schneidet overflow ab. */
-:root[data-theme='synthwave'] .synth-ground {
+:root[data-theme-mode='synthwave'] .synth-ground {
   position: absolute;
   inset: 62% 0 0 0;
   overflow: hidden;
@@ -627,8 +498,7 @@
   perspective-origin: 50% 120px;
 }
 
-/* Gitter: waagerechte und senkrechte Linien, nach hinten gekippt; zum Horizont hin blasser, aber nie ganz weg */
-:root[data-theme='synthwave'] .synth-grid {
+:root[data-theme-mode='synthwave'] .synth-grid {
   position: absolute;
   inset: auto -50% 0 -50%;
   height: 600%;
@@ -642,7 +512,7 @@
   transition: opacity 2s ease;
 }
 
-:root[data-theme='synthwave'][data-synth-horizon='animated'] .synth-grid {
+:root[data-theme-mode='synthwave'][data-synth-horizon='animated'] .synth-grid {
   animation: synth-drive 2.4s linear infinite;
 }
 
@@ -654,15 +524,13 @@
   }
 }
 
-/* Phasen: Morgenrot – Sonne tief, Violett nach warmem Rosa */
-:root[data-theme='synthwave'][data-synth-sky='dawn'] .synth-horizon {
+:root[data-theme-mode='synthwave'][data-synth-sky='dawn'] .synth-horizon {
   --synth-sun-y: 60%;
   --synth-sky-bottom: color-mix(in srgb, var(--synth-sun-bottom) 60%, var(--synth-sun-top));
   --synth-stars-opacity: 0;
 }
 
-/* Tag – Sonne hoch, Gitter blass, keine Sterne */
-:root[data-theme='synthwave'][data-synth-sky='day'] .synth-horizon {
+:root[data-theme-mode='synthwave'][data-synth-sky='day'] .synth-horizon {
   --synth-sun-y: -20%;
   --synth-sky-top: var(--synth-cyan);
   --synth-sky-bottom: var(--synth-violet);
@@ -670,14 +538,12 @@
   --synth-stars-opacity: 0;
 }
 
-/* Dämmerung – Sonne halb versunken, kräftigste Farben (Standardbild) */
-:root[data-theme='synthwave'][data-synth-sky='dusk'] .synth-horizon {
+:root[data-theme-mode='synthwave'][data-synth-sky='dusk'] .synth-horizon {
   --synth-sun-y: 35%;
   --synth-stars-opacity: 0.4;
 }
 
-/* Nacht – keine Sonne, dafür Mond und Sterne, Gitter in Cyan */
-:root[data-theme='synthwave'][data-synth-sky='night'] .synth-horizon {
+:root[data-theme-mode='synthwave'][data-synth-sky='night'] .synth-horizon {
   --synth-sun-y: 100%;
   --synth-sky-top: var(--synth-bg-deep);
   --synth-sky-bottom: var(--synth-violet);
@@ -686,39 +552,27 @@
   --synth-moon-opacity: 1;
 }
 
-:root[data-theme='synthwave'][data-synth-sky='night'] .synth-sun {
+:root[data-theme-mode='synthwave'][data-synth-sky='night'] .synth-sun {
   opacity: 0;
 }
 
-:root[data-theme='synthwave'] .synth-body .shell-content {
+:root[data-theme-mode='synthwave'] .synth-body .shell-content {
   min-width: 0;
   min-height: 0;
 }
 
-:root[data-theme='synthwave'] .synth-body .connection-slot:empty {
-  display: none;
-}
-
-/* Einstellungen: der Kern macht die Navigation 100vh hoch und klebt sie oben fest. Im Rahmen ist die Seite um Display
-   und Deck-Leiste kürzer, die Navigation rutschte am Ende also um deren Höhe mit. Display und Leiste haben hier eine feste
-   Höhe, die Navigation genau die Resthöhe: sie steht, nur die Seite rechts scrollt. */
+/* Fixed bar height on wide windows keeps the scroll on the page */
 @media (min-width: 901px) {
-  :root[data-theme='synthwave'] .synth-display {
+  :root[data-theme-mode='synthwave'] .synth-display {
     height: var(--synth-display-h);
   }
 
-  :root[data-theme='synthwave'] .synth-deck {
+  :root[data-theme-mode='synthwave'] .synth-deck {
     height: var(--synth-deck-h);
-  }
-
-  :root[data-theme='synthwave'] .synth-body .settings-nav {
-    height: calc(100vh - var(--synth-display-h) - var(--synth-deck-h));
-    height: calc(100dvh - var(--synth-display-h) - var(--synth-deck-h));
   }
 }
 
-/* Titelliste der A-Seite */
-:root[data-theme='synthwave'] .synth-tracks.nav {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav {
   gap: 2px;
   padding: 16px 10px;
   border-right: 1px solid var(--synth-line);
@@ -726,7 +580,7 @@
   overflow-y: auto;
 }
 
-:root[data-theme='synthwave'] .synth-side {
+:root[data-theme-mode='synthwave'] .synth-side {
   padding: 0 10px 10px;
   font-family: var(--synth-font-display);
   font-size: 11px;
@@ -735,7 +589,7 @@
   color: var(--synth-cyan);
 }
 
-:root[data-theme='synthwave'] .synth-tracks.nav a {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a {
   position: relative;
   gap: 10px;
   min-height: 40px;
@@ -746,7 +600,7 @@
   color: var(--text-soft);
 }
 
-:root[data-theme='synthwave'] .synth-tracks.nav a .nav-label {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a .nav-label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -754,7 +608,7 @@
   white-space: nowrap;
 }
 
-:root[data-theme='synthwave'] .synth-track-no {
+:root[data-theme-mode='synthwave'] .synth-track-no {
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -765,17 +619,15 @@
   color: var(--synth-muted);
 }
 
-/* Platz für das Wiedergabe-Zeichen, damit die Nummern bündig stehen */
-:root[data-theme='synthwave'] .synth-track-no::before {
+/* Room for the play mark keeps the numbers aligned */
+:root[data-theme-mode='synthwave'] .synth-track-no::before {
   content: '';
   display: inline-block;
   width: 0.8em;
 }
 
-/* Einträge der Titelliste und der Einstellungen: immer mit 1 px Rahmen (anfangs unsichtbar), damit nichts springt.
-   Überfahren: Cyan-Tönung mit feinem Cyan-Rahmen. Aktiv: „eingelegte Kassette“ – tiefes Fenster mit Rahmen im
-   Sonnenverlauf und den drei Etikettstreifen (Gelb, Orange, Magenta) unten; keine Kante links. */
-:root[data-theme='synthwave'] :is(.synth-tracks.nav, .settings-nav) a {
+/* Track list entries: 1 px frame from the start; hover in cyan, active as an inserted tape */
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a {
   position: relative;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -786,14 +638,14 @@
     box-shadow 0.15s ease;
 }
 
-:root[data-theme='synthwave'] :is(.synth-tracks.nav, .settings-nav) a:hover:not(.active) {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a:hover:not(.active) {
   border-color: color-mix(in srgb, var(--synth-cyan) 45%, transparent);
   background: color-mix(in srgb, var(--synth-cyan) 10%, transparent);
   color: var(--synth-cyan);
   box-shadow: none;
 }
 
-:root[data-theme='synthwave'] :is(.synth-tracks.nav, .settings-nav) a.active {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a.active {
   border-color: transparent;
   background:
     linear-gradient(
@@ -808,8 +660,7 @@
   box-shadow: 0 0 calc(12px * var(--synth-glow)) -2px color-mix(in srgb, var(--synth-magenta) 55%, transparent);
 }
 
-/* Etikettstreifen: drei feine Linien im Sonnenverlauf, an den Enden ausgeblendet */
-:root[data-theme='synthwave'] :is(.synth-tracks.nav, .settings-nav) a.active::after {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a.active::after {
   content: '';
   position: absolute;
   left: 10px;
@@ -829,114 +680,60 @@
   pointer-events: none;
 }
 
-/* Navigation der Einstellungen im selben Stil wie die Titelliste */
-:root[data-theme='synthwave'] .settings-nav {
-  border-right-color: var(--synth-line);
-}
-
-:root[data-theme='synthwave'] .settings-nav .side-label {
-  font-family: var(--synth-font-display);
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  color: var(--synth-cyan);
-  opacity: 0.85;
-}
-
-:root[data-theme='synthwave'] .settings-nav a:hover:not(.active) .nav-icon {
-  color: var(--synth-cyan);
-}
-
-:root[data-theme='synthwave'] .settings-nav a.active .nav-icon {
-  color: var(--synth-magenta);
-  filter: drop-shadow(0 0 calc(4px * var(--synth-glow)) var(--synth-magenta));
-}
-
-/* Board-Auswahl, Suche und Reiter: Überfahren in Cyan */
-:root[data-theme='synthwave'] .bp-field {
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-:root[data-theme='synthwave'] .bp-field:hover {
-  border-color: color-mix(in srgb, var(--synth-cyan) 60%, var(--synth-line));
-}
-
-:root[data-theme='synthwave'] .bp-field:has(.board-picker-trigger[aria-expanded='true']) {
-  border-color: var(--synth-magenta);
-  box-shadow: var(--synth-glow-magenta);
-}
-
-:root[data-theme='synthwave'] :is(.board-picker-trigger, .bp-edit):hover:not(:disabled) {
-  background: color-mix(in srgb, var(--synth-cyan) 12%, transparent);
-  color: var(--synth-cyan);
-}
-
-:root[data-theme='synthwave'] .bp-edit {
-  border-left-color: color-mix(in srgb, var(--synth-cyan) 30%, var(--synth-line));
-}
-
-:root[data-theme='synthwave'] .tab:hover:not(.on) {
-  color: var(--synth-cyan);
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--synth-cyan) 50%, transparent);
-}
-
-:root[data-theme='synthwave'] .synth-tracks.nav a.active .synth-track-no {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a.active .synth-track-no {
   color: var(--synth-magenta);
   text-shadow: 0 0 calc(6px * var(--synth-glow)) var(--synth-magenta);
 }
 
-:root[data-theme='synthwave'] .synth-tracks.nav a.active .synth-track-no::before {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a.active .synth-track-no::before {
   content: '▶';
   font-size: 0.8em;
 }
 
-/* Neon-Symbole: Linien in Textfarbe mit Leuchten nach Glow-Stufe */
-:root[data-theme='synthwave'] .synth-icon {
+:root[data-theme-mode='synthwave'] .synth-icon {
   width: 1.15em;
   height: 1.15em;
   flex: none;
   filter: drop-shadow(0 0 calc(3px * var(--synth-glow)) currentColor);
 }
 
-:root[data-theme='synthwave'] .synth-tracks.nav a .synth-icon {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a .synth-icon {
   color: var(--synth-muted);
 }
 
-:root[data-theme='synthwave'] .synth-tracks.nav a:hover .synth-icon {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a:hover .synth-icon {
   color: var(--synth-cyan);
 }
 
-:root[data-theme='synthwave'] .synth-tracks.nav a.active .synth-icon {
+:root[data-theme-mode='synthwave'] .synth-tracks.nav a.active .synth-icon {
   color: var(--synth-magenta);
 }
 
-/* Leerzustand: Palme vor der Sonne, „NO SIGNAL“ flimmert leise */
-:root[data-theme='synthwave'] .synth-icon.synth-empty {
+:root[data-theme-mode='synthwave'] .synth-icon.synth-empty {
   width: 120px;
   height: 80px;
   color: var(--synth-muted);
   animation: synth-hum 4s ease-in-out infinite;
 }
 
-:root[data-theme='synthwave'] .synth-empty-sun-top {
+:root[data-theme-mode='synthwave'] .synth-empty-sun-top {
   stop-color: var(--synth-sun-top);
 }
 
-:root[data-theme='synthwave'] .synth-empty-sun-bottom {
+:root[data-theme-mode='synthwave'] .synth-empty-sun-bottom {
   stop-color: var(--synth-sun-bottom);
 }
 
-:root[data-theme='synthwave'] .synth-empty-stripes {
+:root[data-theme-mode='synthwave'] .synth-empty-stripes {
   stroke: var(--synth-bg-deep);
   stroke-width: 2.5;
 }
 
-:root[data-theme='synthwave'] .synth-empty-palm {
+:root[data-theme-mode='synthwave'] .synth-empty-palm {
   stroke: var(--synth-cyan);
 }
 
-:root[data-theme='synthwave'] .synth-empty-ground {
+:root[data-theme-mode='synthwave'] .synth-empty-ground {
   stroke: var(--synth-magenta);
 }
 
@@ -956,8 +753,7 @@
   }
 }
 
-/* Zähler als kleine Neon-Pille */
-:root[data-theme='synthwave'] .synth-tracks .nav-badge {
+:root[data-theme-mode='synthwave'] .synth-tracks .nav-badge {
   min-width: 18px;
   height: 18px;
   padding: 0 6px;
@@ -968,8 +764,7 @@
   box-shadow: var(--synth-glow-magenta);
 }
 
-/* Equalizer am laufenden Titel: drei Balken, die von unten wachsen */
-:root[data-theme='synthwave'] .synth-eq {
+:root[data-theme-mode='synthwave'] .synth-eq {
   flex: none;
   display: inline-flex;
   align-items: flex-end;
@@ -977,7 +772,7 @@
   height: 14px;
 }
 
-:root[data-theme='synthwave'] .synth-eq i {
+:root[data-theme-mode='synthwave'] .synth-eq i {
   display: block;
   width: 3px;
   height: 100%;
@@ -986,11 +781,11 @@
   animation: synth-eq 0.9s ease-in-out infinite alternate;
 }
 
-:root[data-theme='synthwave'] .synth-eq i:nth-child(2) {
+:root[data-theme-mode='synthwave'] .synth-eq i:nth-child(2) {
   animation-duration: 1.2s;
 }
 
-:root[data-theme='synthwave'] .synth-eq i:nth-child(3) {
+:root[data-theme-mode='synthwave'] .synth-eq i:nth-child(3) {
   animation-duration: 0.7s;
 }
 
@@ -1003,8 +798,7 @@
   }
 }
 
-/* Deck-Leiste unten: gebürstete Gerätefront in Kartenfarbe mit Neonlinie oben, Gegenstück zum Display */
-:root[data-theme='synthwave'] .synth-deck {
+:root[data-theme-mode='synthwave'] .synth-deck {
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -1019,7 +813,7 @@
   border-top: 0;
 }
 
-:root[data-theme='synthwave'] .synth-deck::before {
+:root[data-theme-mode='synthwave'] .synth-deck::before {
   content: '';
   position: absolute;
   left: 0;
@@ -1031,8 +825,7 @@
   pointer-events: none;
 }
 
-/* Bandetikett: cremefarbener Aufkleber mit Schreibschrift, leicht schief aufgeklebt */
-:root[data-theme='synthwave'] .synth-tape-label {
+:root[data-theme-mode='synthwave'] .synth-tape-label {
   font-family: var(--synth-font-script);
   font-size: 18px;
   line-height: 1.2;
@@ -1045,22 +838,21 @@
   white-space: nowrap;
 }
 
-:root[data-theme='synthwave'] .synth-tape-label:empty {
+:root[data-theme-mode='synthwave'] .synth-tape-label:empty {
   display: none;
 }
 
-:root[data-theme='synthwave'] .synth-spacer {
+:root[data-theme-mode='synthwave'] .synth-spacer {
   flex: 1;
 }
 
-/* VU-Meter: 12 Segmente, grün bis 8, dann Warnung und Spitze; aus = 15 % Deckkraft */
-:root[data-theme='synthwave'] .synth-vu-stack {
+:root[data-theme-mode='synthwave'] .synth-vu-stack {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-:root[data-theme='synthwave'] .synth-vu {
+:root[data-theme-mode='synthwave'] .synth-vu {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1070,21 +862,21 @@
   color: var(--synth-muted);
 }
 
-:root[data-theme='synthwave'] .synth-vu-tag {
+:root[data-theme-mode='synthwave'] .synth-vu-tag {
   width: 2.2em;
 }
 
-:root[data-theme='synthwave'] .synth-vu-value {
+:root[data-theme-mode='synthwave'] .synth-vu-value {
   min-width: 3.5em;
   color: var(--synth-fg);
 }
 
-:root[data-theme='synthwave'] .synth-vu-bar {
+:root[data-theme-mode='synthwave'] .synth-vu-bar {
   display: flex;
   gap: 2px;
 }
 
-:root[data-theme='synthwave'] .synth-vu i {
+:root[data-theme-mode='synthwave'] .synth-vu i {
   --synth-seg: var(--synth-ok);
   display: block;
   width: 8px;
@@ -1094,28 +886,28 @@
   opacity: 0.15;
 }
 
-:root[data-theme='synthwave'] .synth-vu[data-slim] i {
+:root[data-theme-mode='synthwave'] .synth-vu[data-slim] i {
   height: 4px;
 }
 
-:root[data-theme='synthwave'] .synth-vu i[data-zone='warn'] {
+:root[data-theme-mode='synthwave'] .synth-vu i[data-zone='warn'] {
   --synth-seg: var(--synth-warn);
 }
 
-:root[data-theme='synthwave'] .synth-vu i[data-zone='peak'] {
+:root[data-theme-mode='synthwave'] .synth-vu i[data-zone='peak'] {
   --synth-seg: var(--synth-danger);
 }
 
-:root[data-theme='synthwave'] .synth-vu i[data-on] {
+:root[data-theme-mode='synthwave'] .synth-vu i[data-on] {
   opacity: 1;
   box-shadow: 0 0 calc(6px * var(--synth-glow)) var(--synth-seg);
 }
 
-:root[data-theme='synthwave'] .synth-vu i[data-on][data-top][data-zone='peak'] {
+:root[data-theme-mode='synthwave'] .synth-vu i[data-on][data-top][data-zone='peak'] {
   animation: synth-vu-peak 1.6s ease-in-out infinite alternate;
 }
 
-:root[data-theme='synthwave'] .synth-vu-off {
+:root[data-theme-mode='synthwave'] .synth-vu-off {
   font-family: var(--synth-font-display);
   font-size: 10px;
   color: var(--synth-muted);
@@ -1131,14 +923,13 @@
   }
 }
 
-/* Schild „ON AIR“: leuchtet bei bestehender Verbindung; der Punkt des Hosts ist nur optisch versteckt */
-:root[data-theme='synthwave'] .synth-onair {
+:root[data-theme-mode='synthwave'] .synth-onair {
   position: relative;
   display: inline-flex;
   align-items: center;
 }
 
-:root[data-theme='synthwave'] .synth-onair > :not(.synth-onair-text, .synth-offair-text) {
+:root[data-theme-mode='synthwave'] .synth-onair > :not(.synth-onair-text, .synth-offair-text) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1147,7 +938,7 @@
   white-space: nowrap;
 }
 
-:root[data-theme='synthwave'] .synth-onair-text {
+:root[data-theme-mode='synthwave'] .synth-onair-text {
   font-family: var(--synth-font-display);
   font-size: 11px;
   font-weight: 700;
@@ -1162,7 +953,7 @@
     inset 0 0 calc(6px * var(--synth-glow)) color-mix(in srgb, var(--synth-danger) 40%, transparent);
 }
 
-:root[data-theme='synthwave'] .synth-onair:not(:has(.live:not(.off))) .synth-onair-text {
+:root[data-theme-mode='synthwave'] .synth-onair:has(.live.down) .synth-onair-text {
   color: color-mix(in srgb, var(--synth-danger) 55%, var(--synth-muted));
   border-color: color-mix(in srgb, var(--synth-danger) 45%, var(--synth-line));
   text-shadow: none;
@@ -1188,27 +979,26 @@
   }
 }
 
-/* Schmale Fenster (Breakpoint der Standard-Shell): Titelliste wird zur Leiste oben, ohne Nummern */
 @media (max-width: 900px) {
-  :root[data-theme='synthwave'] #root:has(.synth-screen) {
+  :root[data-theme-mode='synthwave'] #root:has(.synth-screen) {
     height: auto;
   }
 
-  :root[data-theme='synthwave'] .synth-screen {
+  :root[data-theme-mode='synthwave'] .synth-screen {
     min-height: 100vh;
     min-height: 100dvh;
   }
 
-  :root[data-theme='synthwave'] .synth-display {
+  :root[data-theme-mode='synthwave'] .synth-display {
     flex-wrap: wrap;
   }
 
-  :root[data-theme='synthwave'] .synth-body {
+  :root[data-theme-mode='synthwave'] .synth-body {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
   }
 
-  :root[data-theme='synthwave'] .synth-tracks.nav {
+  :root[data-theme-mode='synthwave'] .synth-tracks.nav {
     flex-direction: row;
     flex-wrap: wrap;
     padding: 6px 10px;
@@ -1217,22 +1007,20 @@
     overflow: visible;
   }
 
-  :root[data-theme='synthwave'] :is(.synth-side, .synth-track-no) {
+  :root[data-theme-mode='synthwave'] :is(.synth-side, .synth-track-no) {
     display: none;
   }
 
-  :root[data-theme='synthwave'] .synth-body .shell-content {
+  :root[data-theme-mode='synthwave'] .synth-body .shell-content {
     display: block;
   }
 
-  :root[data-theme='synthwave'] .synth-tape-label {
+  :root[data-theme-mode='synthwave'] .synth-tape-label {
     display: none;
   }
 }
 
-/* Startanimation „Sunrise Drive“ (1800 ms): Gitter fährt ab 0 ms, Sonne steigt ab 300 ms, Schriftzug ab 900 ms mit
-   Lichtreflex, die letzten 250 ms blenden die Szene aus, damit der Rahmen mit seinem Horizont darunter erscheint */
-:root[data-theme='synthwave'] .synth-sunrise {
+:root[data-theme-mode='synthwave'] .synth-sunrise {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -1241,7 +1029,7 @@
   animation: synth-sunrise-out 1800ms linear forwards;
 }
 
-:root[data-theme='synthwave'] .synth-sunrise-sky {
+:root[data-theme-mode='synthwave'] .synth-sunrise-sky {
   position: absolute;
   inset: 0 0 45% 0;
   background: linear-gradient(
@@ -1252,7 +1040,7 @@
   );
 }
 
-:root[data-theme='synthwave'] .synth-sunrise-sun {
+:root[data-theme-mode='synthwave'] .synth-sunrise-sun {
   position: absolute;
   left: 50%;
   bottom: 45%;
@@ -1277,7 +1065,7 @@
   animation: synth-sunrise-sun 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 300ms forwards;
 }
 
-:root[data-theme='synthwave'] .synth-sunrise-grid {
+:root[data-theme-mode='synthwave'] .synth-sunrise-grid {
   position: absolute;
   inset: 55% -50% 0 -50%;
   background-color: var(--synth-bg-deep);
@@ -1289,14 +1077,14 @@
   animation: synth-drive 0.6s linear 3;
 }
 
-:root[data-theme='synthwave'] .synth-sunrise-title {
+:root[data-theme-mode='synthwave'] .synth-sunrise-title {
   position: absolute;
   inset: 22% 0 auto 0;
   display: flex;
   justify-content: center;
 }
 
-:root[data-theme='synthwave'] .synth-sunrise-word {
+:root[data-theme-mode='synthwave'] .synth-sunrise-word {
   position: relative;
   overflow: hidden;
   font-family: var(--synth-font-display);
@@ -1310,7 +1098,7 @@
 }
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  :root[data-theme='synthwave'] .synth-sunrise-word {
+  :root[data-theme-mode='synthwave'] .synth-sunrise-word {
     background: linear-gradient(to bottom, #fff 0%, var(--synth-cyan) 45%, var(--synth-violet) 50%, var(--synth-magenta) 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -1320,8 +1108,7 @@
   }
 }
 
-/* Lichtreflex: schräger weißer Streifen, der einmal über das Wort läuft */
-:root[data-theme='synthwave'] .synth-sunrise-word::after {
+:root[data-theme-mode='synthwave'] .synth-sunrise-word::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1330,7 +1117,7 @@
   animation: synth-sunrise-glint 450ms ease-in-out 1250ms forwards;
 }
 
-:root[data-theme='synthwave'] .synth-sunrise-skip {
+:root[data-theme-mode='synthwave'] .synth-sunrise-skip {
   position: absolute;
   left: 0;
   right: 0;
@@ -1378,10 +1165,7 @@
   }
 }
 
-/* ---------- Bedienelemente im ganzen Schema ---------- */
-
-/* Knöpfe: transparent mit Cyan-Rand, Versalien in Exo 2; der Sweep liegt auf ::after */
-:root[data-theme='synthwave'] .btn {
+:root[data-theme-mode='synthwave'] .btn {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--synth-cyan);
@@ -1395,7 +1179,7 @@
   box-shadow: none;
 }
 
-:root[data-theme='synthwave'] .btn::after {
+:root[data-theme-mode='synthwave'] .btn::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1404,74 +1188,70 @@
   pointer-events: none;
 }
 
-:root[data-theme='synthwave'] .btn:hover:not(:disabled) {
+:root[data-theme-mode='synthwave'] .btn:hover:not(:disabled) {
   box-shadow: var(--synth-glow-cyan);
 }
 
-:root[data-theme='synthwave'] .btn:hover:not(:disabled)::after {
+:root[data-theme-mode='synthwave'] .btn:hover:not(:disabled)::after {
   animation: synth-sweep 450ms ease-out 1;
 }
 
-:root[data-theme='synthwave'] .btn:active:not(:disabled) {
+:root[data-theme-mode='synthwave'] .btn:active:not(:disabled) {
   transform: translateY(1px);
   box-shadow: 0 0 calc(4px * var(--synth-glow)) color-mix(in srgb, var(--synth-cyan) 50%, transparent);
 }
 
-:root[data-theme='synthwave'] .btn.primary {
+:root[data-theme-mode='synthwave'] .btn.primary {
   border-color: var(--synth-magenta);
   background: linear-gradient(135deg, var(--synth-magenta), var(--synth-violet));
   color: var(--synth-bg-deep);
 }
 
-:root[data-theme='synthwave'] .btn.primary:hover:not(:disabled) {
+:root[data-theme-mode='synthwave'] .btn.primary:hover:not(:disabled) {
   box-shadow: var(--synth-glow-magenta);
 }
 
-:root[data-theme='synthwave'] .btn.danger {
+:root[data-theme-mode='synthwave'] .btn.danger {
   border-color: var(--synth-danger);
   color: var(--synth-danger);
 }
 
-:root[data-theme='synthwave'] .btn.danger:hover:not(:disabled) {
+:root[data-theme-mode='synthwave'] .btn.danger:hover:not(:disabled) {
   box-shadow: 0 0 calc(10px * var(--synth-glow)) color-mix(in srgb, var(--synth-danger) 60%, transparent);
 }
 
-:root[data-theme='synthwave'] .btn.ghost {
+:root[data-theme-mode='synthwave'] .btn.ghost {
   border-color: transparent;
 }
 
-:root[data-theme='synthwave'] .btn.ghost:hover:not(:disabled) {
+:root[data-theme-mode='synthwave'] .btn.ghost:hover:not(:disabled) {
   background: color-mix(in srgb, var(--synth-cyan) 12%, transparent);
   box-shadow: none;
 }
 
-:root[data-theme='synthwave'] :is(.btn, button):disabled {
+:root[data-theme-mode='synthwave'] :is(.btn, button):disabled {
   opacity: 0.45;
   box-shadow: none;
   cursor: default;
 }
 
-:root[data-theme='synthwave'] :is(.btn, button):disabled::after {
+:root[data-theme-mode='synthwave'] :is(.btn, button):disabled::after {
   animation: none;
 }
 
-/* Icon-Knöpfe und kleine Knöpfe behalten ihre Maße, bekommen nur Farbe */
-:root[data-theme='synthwave'] .icon-btn:hover:not(:disabled) {
+:root[data-theme-mode='synthwave'] .icon-btn:hover:not(:disabled) {
   background: color-mix(in srgb, var(--synth-cyan) 12%, transparent);
   color: var(--synth-cyan);
 }
 
-:root[data-theme='synthwave'] :is(.fchip.on, .fchip[aria-pressed='true'], .segmented button.on, .theme-filter button[aria-pressed='true']) {
+:root[data-theme-mode='synthwave'] :is(.qx-filter.on, .segmented button.on) {
   border-color: var(--synth-magenta);
   background: color-mix(in srgb, var(--synth-magenta) 18%, transparent);
   color: var(--synth-fg);
   box-shadow: inset 0 -2px 0 var(--synth-magenta);
 }
 
-/* Felder: tiefe Fläche; Überfahren hellt den Rand in Cyan auf, Fokus macht ihn zu einem Magenta-Rahmen aus Rand und
-   Ring (2 px) mit Leuchten. Kein zusätzlicher Outline mit Abstand, der sähe neben dem Rand wie ein Doppelrahmen aus;
-   die transparente Outline bleibt für den Kontrastmodus von Windows. */
-:root[data-theme='synthwave'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea, label.db-search, .theme-search) {
+:root[data-theme-mode='synthwave'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
   border: 1px solid var(--synth-line);
   background: var(--synth-bg-deep);
   color: var(--synth-fg);
@@ -1480,16 +1260,15 @@
     box-shadow 0.15s ease;
 }
 
-:root[data-theme='synthwave'] :is(input, textarea)::placeholder {
+:root[data-theme-mode='synthwave'] :is(input, textarea)::placeholder {
   color: var(--synth-muted);
 }
 
-:root[data-theme='synthwave'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea, label.db-search, .theme-search):hover:not(:focus-within):not(:disabled) {
+:root[data-theme-mode='synthwave'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea):hover:not(:focus-within):not(:disabled) {
   border-color: color-mix(in srgb, var(--synth-cyan) 55%, var(--synth-line));
 }
 
-:root[data-theme='synthwave'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea):is(:focus, :focus-visible),
-:root[data-theme='synthwave'] :is(label.db-search, .theme-search):focus-within {
+:root[data-theme-mode='synthwave'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea):is(:focus, :focus-visible) {
   border-color: var(--synth-magenta);
   outline: 2px solid transparent;
   outline-offset: 0;
@@ -1498,41 +1277,27 @@
     0 0 calc(10px * var(--synth-glow)) color-mix(in srgb, var(--synth-magenta) 45%, transparent);
 }
 
-/* Suchfelder mit Symbol: der Rahmen gehört dem Wrapper, das Eingabefeld darin bleibt flach */
-:root[data-theme='synthwave'] :is(label.db-search, .theme-search) input:not([type='checkbox']):not([type='radio']):not([type='range']):is(*, :hover, :focus, :focus-visible) {
-  border: 0;
-  background: none;
-  outline: 0;
-  box-shadow: none;
-}
-
-:root[data-theme='synthwave'] :is(label.db-search, .theme-search):focus-within svg {
-  color: var(--synth-magenta);
-}
-
-/* Kontrollkästchen und Schalter: an = Magenta mit Leuchten */
-:root[data-theme='synthwave'] input:is([type='checkbox'], [type='radio']) {
+:root[data-theme-mode='synthwave'] input:is([type='checkbox'], [type='radio']) {
   accent-color: var(--synth-magenta);
 }
 
-:root[data-theme='synthwave'] input:is([type='checkbox'], [type='radio']):checked:not(:disabled) {
+:root[data-theme-mode='synthwave'] input:is([type='checkbox'], [type='radio']):checked:not(:disabled) {
   box-shadow: 0 0 calc(8px * var(--synth-glow)) color-mix(in srgb, var(--synth-magenta) 60%, transparent);
 }
 
-:root[data-theme='synthwave'] .setting-control > input[type='checkbox']:checked:not(:disabled) {
+:root[data-theme-mode='synthwave'] input[role='switch']:checked:not(:disabled) {
   background: var(--synth-magenta);
 }
 
-/* Dialoge: deckende Fläche, Neonrahmen in Cyan; Hintergrund abgedunkelt, ohne Weichzeichner */
-:root[data-theme='synthwave'] :is(.db-modal, .db-dialog, [data-slot='Dialog']) {
+:root[data-theme-mode='synthwave'] :is(.db-modal, .db-dialog, [data-slot='Dialog']) {
   border: 1px solid var(--synth-cyan);
   border-radius: 4px;
   background: var(--synth-surface);
   box-shadow: var(--synth-glow-cyan);
 }
 
-:root[data-theme='synthwave'] :is(.db-modal, .db-dialog, [data-slot='Dialog']) > :is(h2, h3):first-child,
-:root[data-theme='synthwave'] :is(.db-modal, .db-dialog, [data-slot='Dialog']) > :first-child > :is(h2, h3):first-child {
+:root[data-theme-mode='synthwave'] :is(.db-modal, .db-dialog, [data-slot='Dialog']) > :is(h2, h3):first-child,
+:root[data-theme-mode='synthwave'] :is(.db-modal, .db-dialog, [data-slot='Dialog']) > :first-child > :is(h2, h3):first-child {
   font-family: var(--synth-font-display);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -1540,55 +1305,18 @@
   filter: drop-shadow(0 0 calc(4px * var(--synth-glow)) var(--synth-magenta));
 }
 
-:root[data-theme='synthwave'] :is(.db-modal-backdrop, .db-dialog-backdrop, .sheet-backdrop) {
+:root[data-theme-mode='synthwave'] .db-modal-backdrop {
   background: color-mix(in srgb, var(--synth-bg-deep) 70%, transparent);
 }
 
-/* Plus-Knopf (Board): Neon-Kugel im Verlauf Magenta → Violett mit Leuchten statt dunklem Schatten, Symbole weiß */
-/* Der Schatten des Kerns (drop-shadow mit --shadow-strong) wird hier zum Magenta-Schein */
-:root[data-theme='synthwave'] .db-fab-goo {
-  --shadow-strong: color-mix(in srgb, var(--synth-magenta) 55%, transparent);
-}
-
-:root[data-theme='synthwave'] .db-fab-dot {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--synth-magenta) 80%, var(--synth-sun-top)), var(--synth-violet));
-}
-
-:root[data-theme='synthwave'] .db-fab:has(.db-fab-btn:hover:not(:disabled)) .db-fab-dot-main {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--synth-magenta) 60%, var(--synth-sun-top)), var(--synth-magenta));
-}
-
-:root[data-theme='synthwave'] :is(.db-fab-btn, .db-fab-item) {
-  color: #fff;
-}
-
-:root[data-theme='synthwave'] .db-fab-btn > svg {
-  filter: drop-shadow(0 0 3px rgb(255 255 255 / 0.7));
-}
-
-:root[data-theme='synthwave'] .db-fab-item:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.18);
-}
-
-:root[data-theme='synthwave'] :is(.db-fab-btn, .db-fab-item):focus-visible {
-  outline-color: #fff;
-}
-
-/* Popover, Menüs, Tooltips, Suche: gleiche Fläche, dünner Rand in Violett; Auswahl getönt mit feinem Magenta-Rahmen */
-:root[data-theme='synthwave'] :is(.board-picker-pop, .doc-open-menu, .selection-popover, .search-dialog, .dd-modal, .usage-pop, .theme-install-menu, .info-pop, .runs-tip, .info-tip) {
+/* Tooltips: same face with a thin violet border */
+:root[data-theme-mode='synthwave'] .runs-tip {
   border: 1px solid var(--synth-violet);
   background: var(--synth-surface);
   color: var(--synth-fg);
 }
 
-:root[data-theme='synthwave'] :is(.bp-item, .branch-combo-option, .search-hit, .theme-install-menu [role='menuitem']):is(:hover, :focus-visible, .active, [aria-selected='true']) {
-  background: color-mix(in srgb, var(--synth-magenta) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--synth-magenta) 70%, transparent);
-  border-radius: 4px;
-}
-
-/* Tabellen: Kopf in Orbitron klein und gedämpft, Zeilen getönt beim Überfahren */
-:root[data-theme='synthwave'] th {
+:root[data-theme-mode='synthwave'] th {
   font-family: var(--synth-font-display);
   font-size: 0.72em;
   letter-spacing: 0.08em;
@@ -1596,77 +1324,59 @@
   color: var(--synth-muted);
 }
 
-:root[data-theme='synthwave'] :is(th, td) {
+:root[data-theme-mode='synthwave'] :is(th, td) {
   border-color: var(--synth-line);
 }
 
-:root[data-theme='synthwave'] tbody tr:hover {
+:root[data-theme-mode='synthwave'] tbody tr:hover {
   background: color-mix(in srgb, var(--synth-cyan) 8%, transparent);
 }
 
-/* Registerkarten: aktiver Reiter mit leuchtender Unterkante in Magenta */
-:root[data-theme='synthwave'] .tab.on {
-  color: var(--synth-fg);
-  box-shadow: inset 0 -2px 0 var(--synth-magenta), 0 4px calc(8px * var(--synth-glow)) -4px var(--synth-magenta);
-}
-
-/* Code, Tasten, Auswahl, Scrollbalken */
-:root[data-theme='synthwave'] :is(code, kbd) {
+:root[data-theme-mode='synthwave'] :is(code, kbd) {
   background: var(--synth-bg-deep);
   color: var(--synth-cyan);
 }
 
-:root[data-theme='synthwave'] ::selection {
+:root[data-theme-mode='synthwave'] ::selection {
   background: var(--synth-magenta);
   color: var(--synth-bg-deep);
 }
 
-:root[data-theme='synthwave'] ::-webkit-scrollbar {
+:root[data-theme-mode='synthwave'] ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
-:root[data-theme='synthwave'] ::-webkit-scrollbar-track {
+:root[data-theme-mode='synthwave'] ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-:root[data-theme='synthwave'] ::-webkit-scrollbar-thumb {
+:root[data-theme-mode='synthwave'] ::-webkit-scrollbar-thumb {
   background: var(--synth-line);
 }
 
-:root[data-theme='synthwave'] ::-webkit-scrollbar-thumb:hover {
+:root[data-theme-mode='synthwave'] ::-webkit-scrollbar-thumb:hover {
   background: var(--synth-violet);
 }
 
-/* Flächen außerhalb des Boards */
-:root[data-theme='synthwave'] :is([data-slot='Panel'], [data-slot='Card'], .settings-card) {
+:root[data-theme-mode='synthwave'] :is([data-slot='Panel'], [data-slot='Card'], .page-section) {
   border-color: var(--synth-line);
   background: var(--synth-surface);
 }
 
-/* Einstellungen › Darstellung und Theme-Store: Kacheln mit Neonrand, gewählt in Magenta */
-:root[data-theme='synthwave'] :is(.choice, .theme-card) {
+/* Installed themes: rows with a neon border */
+:root[data-theme-mode='synthwave'] .theme-row {
   border: 1px solid color-mix(in srgb, var(--synth-cyan) 45%, var(--synth-line));
   background: var(--synth-surface);
 }
 
-:root[data-theme='synthwave'] :is(.choice, .theme-card):hover {
+:root[data-theme-mode='synthwave'] .theme-row:hover {
   border-color: var(--synth-cyan);
   box-shadow: 0 0 calc(8px * var(--synth-glow)) color-mix(in srgb, var(--synth-cyan) 40%, transparent);
 }
 
-:root[data-theme='synthwave'] :is(.choice.selected, .theme-card.active) {
-  border-color: var(--synth-magenta);
-  box-shadow: var(--synth-glow-magenta);
-}
-
-:root[data-theme='synthwave'] .theme-preview {
+:root[data-theme-mode='synthwave'] .theme-preview {
   filter: none;
-}
-
-:root[data-theme='synthwave'] .theme-badge.current {
-  background: var(--synth-magenta);
-  color: var(--synth-bg-deep);
 }
 
 @keyframes synth-sweep {
@@ -1678,60 +1388,53 @@
   }
 }
 
-/* Board: Spalten und Karten leuchten in der Farbe ihres Status. Jede Spalte setzt --synth-status und
-   --synth-status-glow (Stärke 0–1); Kopf und Karte lesen nur diese beiden. Graph und Fortschrittsbalken
-   folgen über die --status-*-Variablen oben. */
-:root[data-theme='synthwave'] .db-column[data-status='backlog'] {
+:root[data-theme-mode='synthwave'] .db-column[data-status='backlog'] {
   --synth-status: var(--synth-muted);
   --synth-status-glow: 0;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='waiting'] {
+:root[data-theme-mode='synthwave'] .db-column[data-status='waiting'] {
   --synth-status: var(--synth-warn);
   --synth-status-glow: 0.35;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='in_planning'] {
+:root[data-theme-mode='synthwave'] .db-column[data-status='in-planning'] {
   --synth-status: var(--synth-violet);
   --synth-status-glow: 0.4;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='planned'] {
+:root[data-theme-mode='synthwave'] .db-column[data-status='planned'] {
   --synth-status: var(--synth-cyan);
   --synth-status-glow: 0.8;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='in_progress'] {
+:root[data-theme-mode='synthwave'] .db-column[data-status='in-progress'] {
   --synth-status: var(--synth-magenta);
   --synth-status-glow: 1;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='blocked'] {
+:root[data-theme-mode='synthwave'] .db-column[data-status='blocked'] {
   --synth-status: var(--synth-danger);
   --synth-status-glow: 1;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='done'] {
+:root[data-theme-mode='synthwave'] .db-column[data-status='done'] {
   --synth-status: var(--synth-ok);
   --synth-status-glow: 0.6;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='not_needed'] {
+:root[data-theme-mode='synthwave'] .db-column[data-status='not-needed'] {
   --synth-status: var(--synth-line);
   --synth-status-glow: 0;
 }
 
-/* Spalten ohne eigene Fläche: die Karten schweben vor Himmel und Gitter, getrennt nur durch die Leuchtlinie unter dem
-   Kopf. Die gesperrte Spalte „Wartet“ verliert ihre Schraffur und trägt stattdessen eine gestrichelte Linie (siehe unten);
-   beim Ziehen bleibt der gestrichelte Rahmen des Kerns. */
-:root[data-theme='synthwave'] .db-column,
-:root[data-theme='synthwave'] .db-column.locked {
+:root[data-theme-mode='synthwave'] .db-column,
+:root[data-theme-mode='synthwave'] .db-column.locked {
   background: transparent;
 }
 
-/* Kopf bleibt beim Scrollen stehen: dunkler Streifen, der nach unten ausläuft, damit darunter durchlaufende Karten den
-   Titel nicht stören (ohne backdrop-filter, siehe Paket-Test) */
-:root[data-theme='synthwave'] .db-column .column-head {
+/* The sticky head fades out downward, passing cards do not disturb the title */
+:root[data-theme-mode='synthwave'] .db-column .column-head {
   position: sticky;
   background: linear-gradient(
     to bottom,
@@ -1741,7 +1444,7 @@
   border-radius: 6px 6px 0 0;
 }
 
-:root[data-theme='synthwave'] .db-column .column-head h2 {
+:root[data-theme-mode='synthwave'] .db-column .column-head h2 {
   font-family: var(--synth-font-display);
   font-size: 11px;
   font-weight: 600;
@@ -1750,11 +1453,11 @@
   color: var(--synth-status);
 }
 
-:root[data-theme='synthwave'] .db-column .column-dot {
+:root[data-theme-mode='synthwave'] .db-column .column-dot {
   background: var(--synth-status);
 }
 
-:root[data-theme='synthwave'] .db-column .column-head::after {
+:root[data-theme-mode='synthwave'] .db-column .column-head::after {
   content: '';
   position: absolute;
   right: 14px;
@@ -1767,29 +1470,28 @@
   pointer-events: none;
 }
 
-/* gesperrt (Wartet): Linie unter dem Kopf gestrichelt statt durchgehend */
-:root[data-theme='synthwave'] .db-column.locked .column-head::after {
+:root[data-theme-mode='synthwave'] .db-column.locked .column-head::after {
   background: repeating-linear-gradient(90deg, var(--synth-status) 0 8px, transparent 8px 13px);
 }
 
-:root[data-theme='synthwave'] .db-column .db-card {
+:root[data-theme-mode='synthwave'] .db-column .db-card {
   border-color: color-mix(in srgb, var(--synth-status) 55%, var(--synth-line));
   border-left: 3px solid var(--synth-status);
   background: var(--synth-surface);
   box-shadow: 0 0 calc(6px * var(--synth-glow) * var(--synth-status-glow)) color-mix(in srgb, var(--synth-status) 35%, transparent);
 }
 
-:root[data-theme='synthwave'] .db-column .db-card:is(:hover, :focus-within) {
+:root[data-theme-mode='synthwave'] .db-column .db-card:is(:hover, :focus-within) {
   border-color: var(--synth-status);
   box-shadow: 0 0 calc(12px * var(--synth-glow) * max(var(--synth-status-glow), 0.4)) color-mix(in srgb, var(--synth-status) 60%, transparent);
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='not_needed'] .db-card {
+:root[data-theme-mode='synthwave'] .db-column[data-status='not-needed'] .db-card {
   opacity: 0.65;
 }
 
-/* Puls und Flackern liegen auf einem Pseudo-Element, animiert wird nur dessen opacity */
-:root[data-theme='synthwave'] .db-column:is([data-status='in_progress'], [data-status='blocked']) .db-card::after {
+/* Pulse and flicker run on a pseudo element and animate only its opacity */
+:root[data-theme-mode='synthwave'] .db-column:is([data-status='in-progress'], [data-status='blocked']) .db-card::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -1798,19 +1500,19 @@
   pointer-events: none;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='in_progress'] .db-card::after {
+:root[data-theme-mode='synthwave'] .db-column[data-status='in-progress'] .db-card::after {
   animation: synth-pulse 2.6s ease-in-out infinite alternate;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='blocked'] .db-card::after {
+:root[data-theme-mode='synthwave'] .db-column[data-status='blocked'] .db-card::after {
   animation: synth-flicker 4.7s steps(1) infinite;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='blocked'] .db-card:nth-child(odd)::after {
+:root[data-theme-mode='synthwave'] .db-column[data-status='blocked'] .db-card:nth-child(odd)::after {
   animation-delay: -1.3s;
 }
 
-:root[data-theme='synthwave'] .db-column[data-status='blocked'] .db-card:nth-child(3n)::after {
+:root[data-theme-mode='synthwave'] .db-column[data-status='blocked'] .db-card:nth-child(3n)::after {
   animation-delay: -2.9s;
 }
 
@@ -1844,15 +1546,14 @@
   }
 }
 
-/* ---------- Fortschritt als Laserbalken (Slot Progress) ---------- */
-:root[data-theme='synthwave'] .synth-progress {
+:root[data-theme-mode='synthwave'] .synth-progress {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
-:root[data-theme='synthwave'] .synth-laser {
+:root[data-theme-mode='synthwave'] .synth-laser {
   display: flex;
   flex: 1 1 auto;
   align-items: center;
@@ -1860,8 +1561,7 @@
   min-width: 48px;
 }
 
-/* Segmente: flache Balken, aus = Linienfarbe, an = Cyan mit Leuchten */
-:root[data-theme='synthwave'] .synth-laser > i {
+:root[data-theme-mode='synthwave'] .synth-laser > i {
   flex: 1 1 0;
   min-width: 4px;
   height: 6px;
@@ -1869,19 +1569,17 @@
   background: var(--synth-line);
 }
 
-:root[data-theme='synthwave'] .synth-laser > i[data-on] {
+:root[data-theme-mode='synthwave'] .synth-laser > i[data-on] {
   background: var(--synth-cyan);
   box-shadow: 0 0 calc(6px * var(--synth-glow)) color-mix(in srgb, var(--synth-cyan) 80%, transparent);
 }
 
-/* Strahlspitze: das letzte leuchtende Segment in Magenta */
-:root[data-theme='synthwave'] .synth-laser:not(.synth-laser-beam) > i[data-on]:not(:has(+ i[data-on])) {
+:root[data-theme-mode='synthwave'] .synth-laser:not(.synth-laser-beam) > i[data-on]:not(:has(+ i[data-on])) {
   background: var(--synth-magenta);
   box-shadow: 0 0 calc(8px * var(--synth-glow)) color-mix(in srgb, var(--synth-magenta) 85%, transparent);
 }
 
-/* Durchgehender Balken ab 13 Schritten: Verlauf Cyan → Magenta, Spitze mit hellem Punkt */
-:root[data-theme='synthwave'] .synth-laser-beam {
+:root[data-theme-mode='synthwave'] .synth-laser-beam {
   display: block;
   position: relative;
   height: 6px;
@@ -1889,7 +1587,7 @@
   background: var(--synth-line);
 }
 
-:root[data-theme='synthwave'] .synth-laser-beam > i {
+:root[data-theme-mode='synthwave'] .synth-laser-beam > i {
   display: block;
   position: relative;
   flex: none;
@@ -1900,7 +1598,7 @@
   box-shadow: 0 0 calc(8px * var(--synth-glow)) color-mix(in srgb, var(--synth-magenta) 60%, transparent);
 }
 
-:root[data-theme='synthwave'] .synth-laser-beam > i::after {
+:root[data-theme-mode='synthwave'] .synth-laser-beam > i::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -1913,25 +1611,24 @@
   box-shadow: 0 0 calc(6px * var(--synth-glow)) var(--synth-magenta);
 }
 
-:root[data-theme='synthwave'] .synth-progress-text {
+:root[data-theme-mode='synthwave'] .synth-progress-text {
   flex: none;
   color: var(--synth-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* Voll: alles in Grün, der Balken blitzt einmal auf */
-:root[data-theme='synthwave'] .synth-progress[data-complete] .synth-laser > i {
+:root[data-theme-mode='synthwave'] .synth-progress[data-complete] .synth-laser > i {
   background: var(--synth-ok);
   box-shadow: 0 0 calc(8px * var(--synth-glow)) color-mix(in srgb, var(--synth-ok) 80%, transparent);
 }
 
-:root[data-theme='synthwave'] .synth-progress[data-complete] .synth-laser-beam > i::after {
+:root[data-theme-mode='synthwave'] .synth-progress[data-complete] .synth-laser-beam > i::after {
   background: var(--synth-ok);
   box-shadow: 0 0 calc(6px * var(--synth-glow)) var(--synth-ok);
 }
 
-:root[data-theme='synthwave'] .synth-progress[data-complete] .synth-laser {
+:root[data-theme-mode='synthwave'] .synth-progress[data-complete] .synth-laser {
   animation: synth-flash 600ms ease-out 1;
 }
 
@@ -1947,9 +1644,7 @@
   }
 }
 
-/* VHS: Scanlines und leicht abgedunkelte Ecken als Ebene über allem (ohne Klicks abzufangen), leichtes Flimmern. Die
-   Vignette bleibt schwach: Display, Deck-Leiste und der Plus-Knopf liegen am Rand und sollen nicht absaufen. */
-:root[data-theme='synthwave'][data-synth-vhs='on'] .synth-screen::after {
+:root[data-theme-mode='synthwave'][data-synth-vhs='on'] .synth-screen::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -1975,12 +1670,11 @@
   }
 }
 
-/* Bildstörung beim Bereichswechsel: Zeilensprung, ein helles Band läuft durch, Farbversatz nur auf Überschriften */
-:root[data-theme='synthwave'][data-synth-tracking] .synth-body {
+:root[data-theme-mode='synthwave'][data-synth-tracking] .synth-body {
   animation: synth-tracking 160ms steps(1) both;
 }
 
-:root[data-theme='synthwave'][data-synth-tracking] .synth-body::before {
+:root[data-theme-mode='synthwave'][data-synth-tracking] .synth-body::before {
   content: '';
   position: fixed;
   inset: 0 0 auto;
@@ -1991,7 +1685,7 @@
   animation: synth-tracking-band 160ms linear both;
 }
 
-:root[data-theme='synthwave'][data-synth-tracking] .synth-body :is(h1, h2, h3) {
+:root[data-theme-mode='synthwave'][data-synth-tracking] .synth-body :is(h1, h2, h3) {
   text-shadow: -2px 0 var(--synth-cyan), 2px 0 var(--synth-magenta);
 }
 
@@ -2016,8 +1710,7 @@
   }
 }
 
-/* Einblendung im Display: Bandzähler bzw. Uhrzeit rechts */
-:root[data-theme='synthwave'] :is(.synth-osd, .synth-clock) {
+:root[data-theme-mode='synthwave'] :is(.synth-osd, .synth-clock) {
   margin-left: auto;
   font-family: 'Orbitron', sans-serif;
   font-variant-numeric: tabular-nums;
@@ -2025,38 +1718,20 @@
   white-space: nowrap;
 }
 
-:root[data-theme='synthwave'] .synth-osd {
+:root[data-theme-mode='synthwave'] .synth-osd {
   color: var(--synth-cyan);
   text-shadow: var(--synth-glow-cyan);
 }
 
-:root[data-theme='synthwave'] .synth-clock {
+:root[data-theme-mode='synthwave'] .synth-clock {
   color: var(--synth-muted);
 }
 
-/* ====================================================================================================================
-   Welt des Kassettendecks: Teile, die das Schema über Neonfarbe hinaus zu einem Gerät der 80er machen, und die
-   versteckten Details (Seite B, Auto-Reverse, Neonröhre, Sternschnuppen, Overdrive, OFF AIR, STAGE CLEAR).
-   ==================================================================================================================== */
-
-/* Unterzeile der Einstellungsüberschrift („/ Themes“) bleibt gedämpft statt im Chrom */
-:root[data-theme='synthwave'] .settings-head-sub {
-  -webkit-text-fill-color: var(--synth-muted);
-  color: var(--synth-muted);
-  font-weight: 600;
-}
-
-:root[data-theme='synthwave'] .settings-nav-title {
-  font-size: 15px;
-  letter-spacing: 0.14em;
-}
-
-/* --- Schriftzug als alte Neonröhre: ein Buchstabe setzt ab und zu aus und springt stotternd wieder an --- */
-:root[data-theme='synthwave'] .synth-logo-letter {
+:root[data-theme-mode='synthwave'] .synth-logo-letter {
   display: inline;
 }
 
-:root[data-theme='synthwave'] .synth-logo-letter[data-flicker] {
+:root[data-theme-mode='synthwave'] .synth-logo-letter[data-flicker] {
   animation: synth-tube 0.9s steps(1, end) 1;
 }
 
@@ -2088,8 +1763,7 @@
   }
 }
 
-/* --- Kassette umdrehen: „SIDE A/B“ ist ein Knopf wie die Taste am Deck; beim Wechsel dreht sich die Beschriftung --- */
-:root[data-theme='synthwave'] button.synth-side {
+:root[data-theme-mode='synthwave'] button.synth-side {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2104,8 +1778,7 @@
   transition: color 0.15s ease;
 }
 
-/* kleines Kassettensymbol vor der Seite: zwei Spulen im Fenster */
-:root[data-theme='synthwave'] button.synth-side::before {
+:root[data-theme-mode='synthwave'] button.synth-side::before {
   content: '';
   flex: none;
   width: 22px;
@@ -2118,15 +1791,15 @@
   filter: drop-shadow(0 0 calc(3px * var(--synth-glow)) currentColor);
 }
 
-:root[data-theme='synthwave'] button.synth-side:hover {
+:root[data-theme-mode='synthwave'] button.synth-side:hover {
   color: var(--synth-magenta);
 }
 
-:root[data-theme='synthwave'] .synth-tracks[data-flipping] {
+:root[data-theme-mode='synthwave'] .synth-tracks[data-flipping] {
   animation: synth-flip 0.5s ease-out 1;
 }
 
-:root[data-theme='synthwave'] .synth-tracks[data-side='B'] button.synth-side {
+:root[data-theme-mode='synthwave'] .synth-tracks[data-side='B'] button.synth-side {
   color: var(--synth-magenta);
 }
 
@@ -2147,8 +1820,7 @@
   }
 }
 
-/* Auto-Reverse: das Display blinkt die Meldung in Magenta */
-:root[data-theme='synthwave'] .synth-osd[data-reversing] {
+:root[data-theme-mode='synthwave'] .synth-osd[data-reversing] {
   color: var(--synth-magenta);
   text-shadow: var(--synth-glow-magenta);
   animation: synth-blink 0.6s steps(1, end) 4;
@@ -2160,8 +1832,7 @@
   }
 }
 
-/* --- Sternschnuppe: ein Lichtstrich, der schräg nach unten zieht und verglüht --- */
-:root[data-theme='synthwave'] .synth-shooting-star {
+:root[data-theme-mode='synthwave'] .synth-shooting-star {
   position: absolute;
   width: 140px;
   height: 2px;
@@ -2189,16 +1860,15 @@
   }
 }
 
-/* --- Overdrive (Konami-Code): Gitter rast, Sterne ziehen, Wagen fährt durch die Deck-Leiste --- */
-:root[data-theme='synthwave'][data-synth-overdrive] .synth-grid {
+:root[data-theme-mode='synthwave'][data-synth-overdrive] .synth-grid {
   animation: synth-drive 0.35s linear infinite;
 }
 
-:root[data-theme='synthwave'][data-synth-overdrive] .synth-stars {
+:root[data-theme-mode='synthwave'][data-synth-overdrive] .synth-stars {
   animation: synth-warp 0.5s linear infinite;
 }
 
-:root[data-theme='synthwave'][data-synth-overdrive] .synth-sun {
+:root[data-theme-mode='synthwave'][data-synth-overdrive] .synth-sun {
   animation: synth-blink 0.4s steps(1, end) infinite;
 }
 
@@ -2212,7 +1882,7 @@
   }
 }
 
-:root[data-theme='synthwave'] .synth-overdrive-osd {
+:root[data-theme-mode='synthwave'] .synth-overdrive-osd {
   flex: none;
   padding: 2px 10px;
   border: 1px solid var(--synth-sun-top);
@@ -2227,8 +1897,8 @@
   animation: synth-blink 0.5s steps(1, end) infinite;
 }
 
-/* fest über der Oberkante der Deck-Leiste: die Räder rollen auf der Neonlinie, der Wagen liegt über dem Inhalt */
-:root[data-theme='synthwave'] .synth-car {
+/* Fixed above the deck bar edge: the wheels roll on the neon line */
+:root[data-theme-mode='synthwave'] .synth-car {
   position: fixed;
   left: 0;
   bottom: calc(var(--synth-deck-h) - 7px);
@@ -2241,63 +1911,62 @@
   pointer-events: none;
 }
 
-:root[data-theme='synthwave'] .synth-car svg {
+:root[data-theme-mode='synthwave'] .synth-car svg {
   display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
-:root[data-theme='synthwave'] .synth-car-stop-a {
+:root[data-theme-mode='synthwave'] .synth-car-stop-a {
   stop-color: var(--synth-violet);
 }
 
-:root[data-theme='synthwave'] .synth-car-stop-b {
+:root[data-theme-mode='synthwave'] .synth-car-stop-b {
   stop-color: var(--synth-magenta);
 }
 
-:root[data-theme='synthwave'] .synth-car-body {
+:root[data-theme-mode='synthwave'] .synth-car-body {
   stroke: var(--synth-cyan);
   stroke-width: 1;
   filter: drop-shadow(0 0 calc(6px * var(--synth-glow)) var(--synth-magenta));
 }
 
-:root[data-theme='synthwave'] .synth-car-glass {
+:root[data-theme-mode='synthwave'] .synth-car-glass {
   fill: var(--synth-bg-deep);
   stroke: var(--synth-cyan);
   stroke-width: 0.8;
 }
 
-:root[data-theme='synthwave'] .synth-car-line {
+:root[data-theme-mode='synthwave'] .synth-car-line {
   stroke: var(--synth-sun-top);
   stroke-width: 0.8;
   opacity: 0.8;
 }
 
-:root[data-theme='synthwave'] .synth-car-tail {
+:root[data-theme-mode='synthwave'] .synth-car-tail {
   fill: var(--synth-danger);
   filter: drop-shadow(0 0 4px var(--synth-danger));
 }
 
-:root[data-theme='synthwave'] .synth-car-head {
+:root[data-theme-mode='synthwave'] .synth-car-head {
   fill: #fff;
   filter: drop-shadow(0 0 5px var(--synth-sun-top));
 }
 
-:root[data-theme='synthwave'] .synth-car-wheel circle {
+:root[data-theme-mode='synthwave'] .synth-car-wheel circle {
   fill: var(--synth-bg-deep);
   stroke: var(--synth-cyan);
   stroke-width: 1.4;
 }
 
-:root[data-theme='synthwave'] .synth-car-wheel path {
+:root[data-theme-mode='synthwave'] .synth-car-wheel path {
   fill: none;
   stroke: var(--synth-cyan);
   stroke-width: 0.8;
 }
 
-/* Lichtstreifen hinter dem Wagen: Rücklicht und Neon ziehen nach */
-:root[data-theme='synthwave'] .synth-car-trail {
+:root[data-theme-mode='synthwave'] .synth-car-trail {
   position: absolute;
   right: calc(100% - 6px);
   top: 50%;
@@ -2315,8 +1984,7 @@
   }
 }
 
-/* --- ON AIR / OFF AIR: getrennt leuchtet das Schild nicht mehr, darauf steht dann „OFF AIR“ --- */
-:root[data-theme='synthwave'] .synth-offair-text {
+:root[data-theme-mode='synthwave'] .synth-offair-text {
   display: none;
   font-family: var(--synth-font-display);
   font-size: 11px;
@@ -2329,16 +1997,15 @@
   animation: synth-onair-off 0.5s steps(1, end) 1;
 }
 
-:root[data-theme='synthwave'] .synth-onair:not(:has(.live:not(.off))) .synth-onair-text {
+:root[data-theme-mode='synthwave'] .synth-onair:has(.live.down) .synth-onair-text {
   display: none;
 }
 
-:root[data-theme='synthwave'] .synth-onair:not(:has(.live:not(.off))) .synth-offair-text {
+:root[data-theme-mode='synthwave'] .synth-onair:has(.live.down) .synth-offair-text {
   display: inline-block;
 }
 
-/* --- STAGE CLEAR: Spielhallen-Schild neben dem vollen Laserbalken --- */
-:root[data-theme='synthwave'] .synth-clear {
+:root[data-theme-mode='synthwave'] .synth-clear {
   flex: none;
   padding: 1px 6px;
   border: 1px solid var(--synth-ok);
@@ -2353,8 +2020,7 @@
   animation: synth-blink 0.4s steps(1, end) 3;
 }
 
-/* --- Filter wie Tasten am Tapedeck: erhabene Taste mit LED; gedrückt sitzt sie tiefer und die LED leuchtet --- */
-:root[data-theme='synthwave'] :is(.fchip, .segmented button, .theme-filter button) {
+:root[data-theme-mode='synthwave'] :is(.qx-filter, .segmented button) {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -2376,7 +2042,7 @@
     border-color 0.15s ease;
 }
 
-:root[data-theme='synthwave'] :is(.fchip, .segmented button, .theme-filter button)::before {
+:root[data-theme-mode='synthwave'] :is(.qx-filter, .segmented button)::before {
   content: '';
   flex: none;
   width: 6px;
@@ -2386,12 +2052,12 @@
   box-shadow: inset 0 1px 1px rgb(0 0 0 / 0.6);
 }
 
-:root[data-theme='synthwave'] :is(.fchip, .segmented button, .theme-filter button):hover:not(:disabled) {
+:root[data-theme-mode='synthwave'] :is(.qx-filter, .segmented button):hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--synth-cyan) 55%, var(--synth-line));
   color: var(--synth-cyan);
 }
 
-:root[data-theme='synthwave'] :is(.fchip.on, .fchip[aria-pressed='true'], .segmented button.on, .theme-filter button[aria-pressed='true']) {
+:root[data-theme-mode='synthwave'] :is(.qx-filter.on, .segmented button.on) {
   transform: translateY(2px);
   border-color: color-mix(in srgb, var(--synth-magenta) 70%, var(--synth-line));
   border-bottom-width: 1px;
@@ -2401,17 +2067,12 @@
   box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.6);
 }
 
-:root[data-theme='synthwave'] :is(.fchip.on, .fchip[aria-pressed='true'], .segmented button.on, .theme-filter button[aria-pressed='true'])::before {
+:root[data-theme-mode='synthwave'] :is(.qx-filter.on, .segmented button.on)::before {
   background: var(--synth-magenta);
   box-shadow: 0 0 calc(6px * var(--synth-glow)) var(--synth-magenta), 0 0 2px #fff;
 }
 
-/* Favoriten-Knopf: LED in Gelb */
-:root[data-theme='synthwave'] .fchip.fav-toggle::before {
-  display: none;
-}
-
-:root[data-theme='synthwave'] .segmented {
+:root[data-theme-mode='synthwave'] .segmented {
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--synth-line);
@@ -2419,8 +2080,7 @@
   background: var(--synth-bg-deep);
 }
 
-/* --- Kontrollkästchen als LED-Schalter: aus = dunkles Glas, an = Magenta leuchtend --- */
-:root[data-theme='synthwave'] input[type='checkbox']:not(.setting-control > input) {
+:root[data-theme-mode='synthwave'] input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
   display: inline-grid;
@@ -2436,7 +2096,7 @@
   cursor: pointer;
 }
 
-:root[data-theme='synthwave'] input[type='checkbox']:not(.setting-control > input)::after {
+:root[data-theme-mode='synthwave'] input[type='checkbox']::after {
   content: '';
   width: 8px;
   height: 8px;
@@ -2444,22 +2104,21 @@
   background: color-mix(in srgb, var(--synth-magenta) 18%, transparent);
 }
 
-:root[data-theme='synthwave'] input[type='checkbox']:not(.setting-control > input):checked {
+:root[data-theme-mode='synthwave'] input[type='checkbox']:checked {
   border-color: var(--synth-magenta);
 }
 
-:root[data-theme='synthwave'] input[type='checkbox']:not(.setting-control > input):checked::after {
+:root[data-theme-mode='synthwave'] input[type='checkbox']:checked::after {
   background: var(--synth-magenta);
   box-shadow: 0 0 calc(6px * var(--synth-glow)) var(--synth-magenta), 0 0 2px #fff;
 }
 
-:root[data-theme='synthwave'] input[type='checkbox']:not(.setting-control > input):disabled {
+:root[data-theme-mode='synthwave'] input[type='checkbox']:disabled {
   opacity: 0.45;
   cursor: default;
 }
 
-/* --- Registerkarten wie Wahltasten am Display: kleine Orbitron-Versalien --- */
-:root[data-theme='synthwave'] :is(.tab, .db-tablist [role='tab']) {
+:root[data-theme-mode='synthwave'] :is(.db-tablist [role='tab']) {
   font-family: var(--synth-font-display);
   font-size: 11px;
   font-weight: 600;
@@ -2467,8 +2126,7 @@
   text-transform: uppercase;
 }
 
-/* --- Kennzahlen im Dashboard als Leuchtziffern-Anzeigen: tiefes Glas, Zeilenraster, Ziffern in Orbitron mit Schein --- */
-:root[data-theme='synthwave'] .kpi {
+:root[data-theme-mode='synthwave'] .kpi {
   position: relative;
   border: 1px solid color-mix(in srgb, var(--synth-cyan) 30%, var(--synth-line));
   background:
@@ -2477,14 +2135,14 @@
   box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.5);
 }
 
-:root[data-theme='synthwave'] .kpi-label {
+:root[data-theme-mode='synthwave'] .kpi-label {
   font-family: var(--synth-font-display);
   font-size: 9.5px;
   letter-spacing: 0.16em;
   color: var(--synth-muted);
 }
 
-:root[data-theme='synthwave'] .kpi-value {
+:root[data-theme-mode='synthwave'] .kpi-value {
   font-family: var(--synth-font-display);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -2493,30 +2151,29 @@
   text-shadow: 0 0 calc(8px * var(--synth-glow)) currentColor;
 }
 
-/* Balken im Läufe-Diagramm leuchten in ihrer Farbe, Achsen in Orbitron */
-:root[data-theme='synthwave'] .runs-seg {
+:root[data-theme-mode='synthwave'] .runs-seg {
   box-shadow: 0 0 calc(6px * var(--synth-glow)) color-mix(in srgb, currentColor 60%, transparent);
 }
 
-:root[data-theme='synthwave'] .runs-seg.done {
+:root[data-theme-mode='synthwave'] .runs-seg.done {
   color: var(--synth-ok);
 }
 
-:root[data-theme='synthwave'] .runs-seg.fail {
+:root[data-theme-mode='synthwave'] .runs-seg.fail {
   color: var(--synth-danger);
 }
 
-:root[data-theme='synthwave'] .runs-seg.other {
+:root[data-theme-mode='synthwave'] .runs-seg.other {
   color: var(--synth-line);
 }
 
-:root[data-theme='synthwave'] :is(.runs-axis, .runs-labels) {
+:root[data-theme-mode='synthwave'] :is(.runs-axis, .runs-labels) {
   font-family: var(--synth-font-display);
   font-size: 9px;
   letter-spacing: 0.06em;
 }
 
-:root[data-theme='synthwave'] :is(.dash-card-head, .dash-card) > :is(h2, h3) {
+:root[data-theme-mode='synthwave'] :is(.dash-card-head, .dash-card) > :is(h2, h3) {
   font-family: var(--synth-font-display);
   font-size: 12px;
   letter-spacing: 0.14em;
@@ -2524,25 +2181,14 @@
   color: var(--synth-cyan);
 }
 
-/* --- Code-Zeilen wie ein Terminal am Synthesizer: Prompt in Magenta, Text in Cyan, feines Zeilenraster --- */
-:root[data-theme='synthwave'] .code {
-  border: 1px solid color-mix(in srgb, var(--synth-cyan) 25%, var(--synth-line));
-  background:
-    repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
-    var(--synth-bg-deep);
-  color: var(--synth-cyan);
-  text-shadow: 0 0 calc(4px * var(--synth-glow)) color-mix(in srgb, var(--synth-cyan) 50%, transparent);
-}
-
-:root[data-theme='synthwave'] pre {
+:root[data-theme-mode='synthwave'] pre {
   border: 1px solid color-mix(in srgb, var(--synth-cyan) 20%, var(--synth-line));
   background:
     repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.02) 0 1px, transparent 1px 3px),
     var(--synth-bg-deep);
 }
 
-/* Tasten wie Gerätetasten: erhabene Kappe */
-:root[data-theme='synthwave'] kbd {
+:root[data-theme-mode='synthwave'] kbd {
   padding: 1px 6px;
   border: 1px solid color-mix(in srgb, var(--synth-fg) 25%, var(--synth-line));
   border-bottom-width: 3px;
@@ -2554,59 +2200,12 @@
   letter-spacing: 0.08em;
 }
 
-/* Links im Text: Neon-Unterstrich im Sonnenverlauf beim Überfahren */
-:root[data-theme='synthwave'] .markdown a:not(.btn) {
-  background: linear-gradient(90deg, var(--synth-sun-top), var(--synth-magenta), var(--synth-cyan)) left bottom / 0 1px no-repeat;
-  transition: background-size 0.2s ease;
-}
-
-:root[data-theme='synthwave'] .markdown a:not(.btn):hover {
-  background-size: 100% 1px;
-}
-
-/* --- Suche (Strg+K) als Bandsuchlauf: Kopfzeile „◀◀ SEARCH ▶▶“, Treffer wie Titel mit Leuchtmarkierung --- */
-:root[data-theme='synthwave'] .search-dialog {
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background:
-    linear-gradient(var(--synth-surface), var(--synth-surface)) padding-box,
-    linear-gradient(90deg, var(--synth-magenta), var(--synth-violet), var(--synth-cyan)) border-box;
-  box-shadow: 0 0 calc(24px * var(--synth-glow)) color-mix(in srgb, var(--synth-magenta) 35%, transparent);
-}
-
-:root[data-theme='synthwave'] .search-dialog::before {
-  content: '◀◀  SEARCH  ▶▶';
-  display: block;
-  font-family: var(--synth-font-display);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  text-align: center;
-  color: var(--synth-cyan);
-  text-shadow: var(--synth-glow-cyan);
-}
-
-:root[data-theme='synthwave'] .search-group-title {
-  font-family: var(--synth-font-display);
-  font-size: 10px;
-  letter-spacing: 0.22em;
-  color: var(--synth-magenta);
-}
-
-:root[data-theme='synthwave'] :is(.search-dialog, .search-hit) mark {
-  background: none;
-  color: var(--synth-magenta);
-  text-shadow: 0 0 calc(6px * var(--synth-glow)) var(--synth-magenta);
-  box-shadow: inset 0 -1px 0 var(--synth-magenta);
-}
-
-/* --- Ticket-Panel wie eine Kassettenhülle (J-Card): oben die drei Etikettstreifen über die ganze Breite --- */
-:root[data-theme='synthwave'] .db-panel {
+:root[data-theme-mode='synthwave'] .db-panel {
   border-left: 1px solid color-mix(in srgb, var(--synth-cyan) 45%, var(--synth-line));
   box-shadow: -8px 0 calc(24px * var(--synth-glow)) color-mix(in srgb, var(--synth-magenta) 18%, transparent);
 }
 
-:root[data-theme='synthwave'] .db-panel::before {
+:root[data-theme-mode='synthwave'] .db-panel::before {
   content: '';
   flex: none;
   display: block;
@@ -2621,300 +2220,82 @@
   );
 }
 
-/* --- Diagramme auf Neon-Millimeterpapier: tiefes Feld mit feinem Raster, Rahmen wie ein Monitor --- */
-:root[data-theme='synthwave'] .diagram {
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--synth-cyan) 25%, var(--synth-line));
-  border-radius: 6px;
-  background:
-    linear-gradient(color-mix(in srgb, var(--synth-violet) 14%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, color-mix(in srgb, var(--synth-violet) 14%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
-    var(--synth-bg-deep);
-  box-shadow: inset 0 0 24px rgb(0 0 0 / 0.55);
-}
-
-:root[data-theme='synthwave'] .diagram-viewer-stage {
-  background:
-    linear-gradient(color-mix(in srgb, var(--synth-violet) 14%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, color-mix(in srgb, var(--synth-violet) 14%, transparent) 1px, transparent 1px) 0 0 / 32px 32px,
-    var(--synth-bg-deep);
-}
-
-:root[data-theme='synthwave'] .diagram-viewer-bar strong {
-  font-family: var(--synth-font-display);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--synth-cyan);
-}
-
-/* Vollbild-Knopf rechtsbündig über dem Rahmen des Diagramms: .btn ist im Theme position: relative (für den
-   Lichtstreifen), schweben über dem Diagramm würde er breite Diagramme verdecken */
-:root[data-theme='synthwave'] .diagram-wrap {
-  display: flex;
-  flex-direction: column;
-}
-
-:root[data-theme='synthwave'] .diagram-expand {
-  top: auto;
-  right: auto;
-  align-self: flex-end;
-  margin: 0 0 6px;
-}
-
-/* --- Abhängigkeiten im Stil der Diagramme: Tickets als Leuchtschilder auf Neon-Millimeterpapier, auf den Kanten läuft
-   ein Signal zum abhängigen Ticket, der kritische Pfad leuchtet in Magenta --- */
-:root[data-theme='synthwave'] .dep-graph-head {
-  background:
-    radial-gradient(90% 200% at 50% 200%, color-mix(in srgb, var(--synth-magenta) 18%, transparent), transparent 70%),
-    var(--synth-surface);
-  border-bottom: 1px solid color-mix(in srgb, var(--synth-cyan) 35%, var(--synth-line));
-}
-
-:root[data-theme='synthwave'] .dep-graph-name h2 {
-  font-family: var(--synth-font-display);
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--synth-cyan);
-  text-shadow: var(--synth-glow-cyan);
-}
-
-:root[data-theme='synthwave'] .dep-graph-logo {
-  border: 1px solid var(--synth-cyan);
-  border-radius: 4px;
-  background: var(--synth-bg-deep);
-  color: var(--synth-cyan);
-  filter: drop-shadow(0 0 calc(4px * var(--synth-glow)) var(--synth-cyan));
-}
-
-:root[data-theme='synthwave'] .dep-graph-chip {
-  border: 1px solid var(--synth-line);
-  border-radius: 3px;
-  background: var(--synth-bg-deep);
-  font-family: var(--synth-font-display);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-:root[data-theme='synthwave'] .dep-graph-chip.is-critical {
-  border-color: var(--synth-magenta);
-  background: color-mix(in srgb, var(--synth-magenta) 14%, var(--synth-bg-deep));
-  color: var(--synth-magenta);
-  text-shadow: 0 0 calc(6px * var(--synth-glow)) var(--synth-magenta);
-}
-
-:root[data-theme='synthwave'] .dep-graph-legend {
-  background: var(--synth-bg-deep);
-  border-bottom-color: color-mix(in srgb, var(--synth-cyan) 25%, var(--synth-line));
-}
-
-:root[data-theme='synthwave'] .dep-graph-legend-title {
-  font-family: var(--synth-font-display);
-  letter-spacing: 0.18em;
-  color: var(--synth-cyan);
-}
-
-:root[data-theme='synthwave'] .dep-graph-legend :is(.legend-critical, .legend-upstream, .legend-downstream)::before {
-  box-shadow: 0 0 calc(5px * var(--synth-glow)) currentColor;
-}
-
-:root[data-theme='synthwave'] .dep-graph-legend li[data-status] .column-dot {
-  box-shadow: 0 0 calc(5px * var(--synth-glow)) var(--node-status);
-}
-
-:root[data-theme='synthwave'] .dep-graph-edge {
-  stroke: var(--synth-cyan);
-  stroke-width: 1.6;
-  stroke-dasharray: 10 4;
-  filter: drop-shadow(0 0 calc(3px * var(--synth-glow)) var(--synth-cyan));
-  animation: synth-signal 1.2s linear infinite;
-}
-
-:root[data-theme='synthwave'] .dep-graph-edge.is-critical {
-  stroke: var(--synth-magenta);
-  stroke-width: 2.2;
-  filter: drop-shadow(0 0 calc(5px * var(--synth-glow)) var(--synth-magenta));
-}
-
-:root[data-theme='synthwave'] .dep-graph-edge.is-cycle {
-  stroke: var(--synth-danger);
-  stroke-dasharray: 4 4;
-  filter: drop-shadow(0 0 calc(5px * var(--synth-glow)) var(--synth-danger));
-}
-
-:root[data-theme='synthwave'] .dep-graph-edge.is-upstream {
-  stroke: var(--synth-cyan);
-  stroke-width: 3;
-  filter: drop-shadow(0 0 calc(6px * var(--synth-glow)) var(--synth-cyan));
-}
-
-:root[data-theme='synthwave'] .dep-graph-edge.is-downstream {
-  stroke: var(--synth-violet);
-  stroke-width: 3;
-  filter: drop-shadow(0 0 calc(6px * var(--synth-glow)) var(--synth-violet));
-}
-
-@keyframes synth-signal {
-  to {
-    stroke-dashoffset: -14;
-  }
-}
-
-:root[data-theme='synthwave'] .dep-graph-arrow {
-  fill: var(--synth-magenta);
-}
-
-:root[data-theme='synthwave'] .dep-graph-arrow.is-upstream {
-  fill: var(--synth-cyan);
-}
-
-:root[data-theme='synthwave'] .dep-graph-arrow.is-downstream {
-  fill: var(--synth-violet);
-}
-
-:root[data-theme='synthwave'] .dep-graph-box {
-  fill: var(--synth-surface);
-  stroke: var(--synth-cyan);
-  stroke-width: 1.5;
-  filter: drop-shadow(0 0 2px var(--synth-cyan)) drop-shadow(0 0 calc(7px * var(--synth-glow)) var(--synth-magenta));
-}
-
-:root[data-theme='synthwave'] .dep-graph-stripe {
-  filter: drop-shadow(0 0 4px var(--node-status));
-}
-
-:root[data-theme='synthwave'] .dep-graph-node.is-critical .dep-graph-box {
-  stroke: var(--synth-magenta);
-  stroke-width: 2;
-  filter: drop-shadow(0 0 3px var(--synth-magenta)) drop-shadow(0 0 calc(9px * var(--synth-glow)) var(--synth-magenta));
-}
-
-/* das Ticket, aus dem der Graph geöffnet wurde: Schild mit magentafarbenem Schimmer im Feld */
-:root[data-theme='synthwave'] .dep-graph-node.is-current .dep-graph-box {
-  fill: color-mix(in srgb, var(--synth-magenta) 16%, var(--synth-surface));
-}
-
-:root[data-theme='synthwave'] .dep-graph-node.is-external .dep-graph-box {
-  fill: var(--synth-bg-deep);
-  stroke: var(--synth-violet);
-  stroke-dasharray: 5 3;
-  filter: drop-shadow(0 0 calc(4px * var(--synth-glow)) var(--synth-violet));
-}
-
-:root[data-theme='synthwave'] .dep-graph-node.is-neighbor .dep-graph-box {
-  stroke: var(--synth-violet);
-  stroke-width: 2;
-}
-
-:root[data-theme='synthwave'] :is(.dep-graph-node:hover, .dep-graph-node:focus-visible, .dep-graph-node.is-hovered) .dep-graph-box {
-  stroke: var(--synth-sun-top);
-  stroke-width: 2.5;
-  filter: drop-shadow(0 0 3px var(--synth-sun-top)) drop-shadow(0 0 calc(10px * var(--synth-glow)) var(--synth-sun-bottom));
-}
-
-:root[data-theme='synthwave'] .dep-graph-id {
-  fill: var(--synth-cyan);
-  font-family: var(--synth-font-display);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-}
-
-:root[data-theme='synthwave'] .dep-graph-title {
-  fill: var(--synth-fg);
-  font-family: var(--font-sans);
-}
-
-/* --- Symbole des Kerns (Einstellungen, Knöpfe) als Neonlinien: Farbe des Textes mit leichtem Schein --- */
-:root[data-theme='synthwave'] :is(.settings-nav a, .btn, .icon-btn, .fchip) > svg:not(.synth-icon) {
+:root[data-theme-mode='synthwave'] :is(.btn, .icon-btn, .qx-filter) > svg:not(.synth-icon) {
   filter: drop-shadow(0 0 calc(3px * var(--synth-glow)) color-mix(in srgb, currentColor 70%, transparent));
 }
 
-/* --- Scrollbalken wie ein Schieberegler am Mischpult: Rille dunkel, Knopf im Neonverlauf --- */
-:root[data-theme='synthwave'] ::-webkit-scrollbar-thumb {
+:root[data-theme-mode='synthwave'] ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 6px;
   background: linear-gradient(to bottom, var(--synth-magenta), var(--synth-violet)) padding-box;
 }
 
-:root[data-theme='synthwave'] ::-webkit-scrollbar-thumb:hover {
+:root[data-theme-mode='synthwave'] ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(to bottom, var(--synth-sun-top), var(--synth-magenta)) padding-box;
 }
 
-/* Schreibmarke in Magenta */
-:root[data-theme='synthwave'] :is(input, textarea, [contenteditable='true']) {
+:root[data-theme-mode='synthwave'] :is(input, textarea, [contenteditable='true']) {
   caret-color: var(--synth-magenta);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* synth-vhs-flicker und synth-tracking: die ruhende Ebene bleibt, sie flimmert und springt nicht */
-  :root[data-theme='synthwave'] .synth-screen::after {
+  /* Reduced motion: the resting layer stays and does not flicker or jump */
+  :root[data-theme-mode='synthwave'] .synth-screen::after {
     animation: none;
   }
 
-  :root[data-theme='synthwave'][data-synth-tracking] .synth-body,
-  :root[data-theme='synthwave'][data-synth-tracking] .synth-body::before {
+  :root[data-theme-mode='synthwave'][data-synth-tracking] .synth-body,
+  :root[data-theme-mode='synthwave'][data-synth-tracking] .synth-body::before {
     animation: none;
   }
 
-  /* synth-flash: der volle Balken bleibt grün, er blitzt nicht */
-  :root[data-theme='synthwave'] .synth-progress[data-complete] .synth-laser {
+  /* Reduced motion: the full bar stays green and does not flash */
+  :root[data-theme-mode='synthwave'] .synth-progress[data-complete] .synth-laser {
     animation: none;
   }
 
-  :root[data-theme='synthwave'] .synth-icon.synth-empty {
+  :root[data-theme-mode='synthwave'] .synth-icon.synth-empty {
     animation: none;
   }
 
-  :root[data-theme='synthwave'] .synth-eq i {
+  :root[data-theme-mode='synthwave'] .synth-eq i {
     animation: none;
   }
 
-  /* synth-cursor: der Block-Cursor der Suche steht, er blinkt nicht */
-  :root[data-theme='synthwave'] .synth-display .global-search-label::after {
+  :root[data-theme-mode='synthwave'] :is(.synth-vu i, .synth-onair-text) {
     animation: none;
   }
 
-  :root[data-theme='synthwave'] :is(.synth-vu i, .synth-onair-text) {
-    animation: none;
-  }
-
-  :root[data-theme='synthwave'][data-synth-horizon] :is(.synth-grid, .synth-sun, .synth-stars, .synth-moon),
-  :root[data-theme='synthwave'][data-synth-horizon] .synth-horizon::after {
+  :root[data-theme-mode='synthwave'][data-synth-horizon] :is(.synth-grid, .synth-sun, .synth-stars, .synth-moon),
+  :root[data-theme-mode='synthwave'][data-synth-horizon] .synth-horizon::after {
     animation: none;
     transition: none;
   }
 
-  :root[data-theme='synthwave'] :is(.synth-sunrise, .synth-sunrise-sun, .synth-sunrise-grid, .synth-sunrise-word, .synth-sunrise-word::after, .synth-sunrise-skip) {
+  :root[data-theme-mode='synthwave'] :is(.synth-sunrise, .synth-sunrise-sun, .synth-sunrise-grid, .synth-sunrise-word, .synth-sunrise-word::after, .synth-sunrise-skip) {
     animation: none;
   }
 
-  /* synth-sweep: Knöpfe leuchten beim Überfahren, der Streifen bleibt weg */
-  :root[data-theme='synthwave'] .btn:hover:not(:disabled)::after {
+  /* Reduced motion: buttons glow on hover without the sweep stripe */
+  :root[data-theme-mode='synthwave'] .btn:hover:not(:disabled)::after {
     animation: none;
   }
 
-  /* synth-pulse und synth-flicker: das Leuchten bleibt, es bewegt sich nur nicht */
-  :root[data-theme='synthwave'] .db-column[data-status='in_progress'] .db-card::after {
+  /* Reduced motion: the glow stays but does not move */
+  :root[data-theme-mode='synthwave'] .db-column[data-status='in-progress'] .db-card::after {
     animation: none;
   }
 
-  :root[data-theme='synthwave'] .db-column[data-status='blocked'] .db-card::after {
+  :root[data-theme-mode='synthwave'] .db-column[data-status='blocked'] .db-card::after {
     animation: none;
   }
 
-  /* synth-tube, synth-flip, synth-blink, synth-shoot: Röhre, Kassette und Meldungen stehen still */
-  :root[data-theme='synthwave'] :is(.synth-logo-letter, .synth-tracks, .synth-osd, .synth-clear, .synth-offair-text, .synth-overdrive-osd) {
+  /* Reduced motion: tube, cassette and messages stand still */
+  :root[data-theme-mode='synthwave'] :is(.synth-logo-letter, .synth-tracks, .synth-osd, .synth-clear, .synth-offair-text, .synth-overdrive-osd) {
     animation: none;
   }
 
-  /* synth-signal: Kanten der Abhängigkeiten bleiben gestrichelt, das Signal läuft nicht */
-  :root[data-theme='synthwave'] .dep-graph-edge {
-    animation: none;
-  }
-
-  :root[data-theme='synthwave'] :is(.synth-shooting-star, .synth-car) {
+  :root[data-theme-mode='synthwave'] :is(.synth-shooting-star, .synth-car) {
     display: none;
   }
 }

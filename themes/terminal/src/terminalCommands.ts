@@ -326,7 +326,7 @@ const fetch: Command = {
       ['open', counts.length ? counts.join(' · ') : 'nothing'],
       ['claude', usage ? `5h ${percent(usage.fiveHour)} · 7d ${percent(usage.sevenDay)}` : 'off'],
       ['theme', actions.theme() ?? 'system'],
-      ['shell', 'nullradix-terminal 3.1.0'],
+      ['shell', `nullradix-terminal ${__TERMINAL_VERSION__}`],
     ];
     const width = Math.max(...LOGO.map((l) => l.length));
     const rows = Array.from({ length: Math.max(LOGO.length, info.length) }, (_, i) => {

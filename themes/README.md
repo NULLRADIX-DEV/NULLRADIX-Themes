@@ -51,11 +51,13 @@ them through an import map, and bundling them would run two Reacts.
 ## Host contract in the CSS
 
 Themes set the color variables of the host (`--bg`, `--surface`, `--accent`, ...) under
-`:root[data-theme='<id>']`. `host-fixtures/variables.css` is a snapshot of the variables of the harness web UI;
+`:root[data-theme-mode='<id>']`. `host-fixtures/variables.css` is a snapshot of the variables of the harness web UI;
 `npm run sync-sdk -- <harness>` reports when it drifts. The package tests of `dracula`, `alucard`, `synthwave`, `terminal` and `win95` check
 that those themes set only known variables (`dracula` and `alucard` also every color variable).
-Layout themes also style classes of the web UI; those selectors follow the web UI of the harness and need a review
-when it changes its markup.
+The host sets `data-theme` to the color scheme (`light` or `dark`) and `data-theme-mode` to the theme id, so every rule of a
+theme starts with `[data-theme-mode='<id>']`; `tests/scope.test.ts` checks that for all themes.
+Every theme styles classes of the web UI; those selectors follow the web UI of the harness and need a review
+when it changes its markup. `tests/host-selectors.test.ts` flags classes and compounds the web UI no longer has.
 
 ## Claude theme
 

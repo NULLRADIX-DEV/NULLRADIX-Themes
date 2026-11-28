@@ -1,6 +1,6 @@
 import { ConnectionStatus } from '@nullradix/theme-sdk';
 
-// ON AIR sign around the host's status dot, kept for screen readers; OFF AIR on .live.off
+// theme.css reads the host dot and swaps the sign for OFF AIR on .live.down
 export function OnAir() {
   return (
     <span className="synth-onair">

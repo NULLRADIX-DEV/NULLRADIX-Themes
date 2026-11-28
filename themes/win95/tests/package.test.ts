@@ -43,7 +43,7 @@ describe('Windows 95 theme package', () => {
   it('sets only variables known to the light scheme in theme.css, plus its own --w95-*', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
     const light = variables(readFileSync(join(theme, '..', '..', 'host-fixtures', 'variables.css'), 'utf8'), ':root {');
-    const win95 = variables(css, ":root[data-theme='win95'] {");
+    const win95 = variables(css, ":root[data-theme-mode='win95'] {");
     expect(win95.get('--w95-desktop')).toBe('#008080');
     expect([...win95.keys()].filter((name) => !light.has(name) && !name.startsWith('--w95-'))).toEqual([]);
   });

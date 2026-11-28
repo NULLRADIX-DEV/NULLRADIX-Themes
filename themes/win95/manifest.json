@@ -1,7 +1,7 @@
 {
   "id": "win95",
   "name": "Windows 95",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": "NULLRADIX",
   "sdkVersion": "^2.0",
   "colorScheme": "light",

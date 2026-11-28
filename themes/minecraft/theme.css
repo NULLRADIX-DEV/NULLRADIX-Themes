@@ -1,5 +1,5 @@
-/* Farben des Minecraft-Themes (Erde, Stein, Gras); Texturen kommen zur Laufzeit als CSS-Variablen aus src/LoadingGate.tsx */
-:root[data-theme='minecraft'] {
+/* Colors of the Minecraft theme; textures come as CSS variables from src/LoadingGate.tsx */
+:root[data-theme-mode='minecraft'] {
   color-scheme: dark;
   --bg: #3b2a1a;
   --surface: #4a3623;
@@ -17,8 +17,7 @@
   --accent-hover: #95d54d;
 }
 
-/* Kopfzeile oben, Seite im Panel, Hotbar unten; dahinter das Panorama, ohne Ressourcen ein ruhiger Erdbraun-Verlauf */
-[data-theme='minecraft'] .mc-shell {
+[data-theme-mode='minecraft'] .mc-shell {
   position: relative;
   isolation: isolate;
   display: flex;
@@ -28,7 +27,7 @@
   color: var(--text);
 }
 
-[data-theme='minecraft'] .mc-status {
+[data-theme-mode='minecraft'] .mc-status {
   position: relative;
   z-index: 3;
   display: flex;
@@ -39,11 +38,11 @@
   color: var(--text);
 }
 
-[data-theme='minecraft'] .mc-error {
+[data-theme-mode='minecraft'] .mc-error {
   color: #ff5555;
 }
 
-[data-theme='minecraft'] .mc-status button {
+[data-theme-mode='minecraft'] .mc-status button {
   border: 2px solid #000;
   background-color: #6f6f6f;
   background-image: var(--mc-button, none);
@@ -53,19 +52,17 @@
   cursor: pointer;
 }
 
-/* ---------- Panorama: Würfel aus 6 Bildern um den Betrachter (Kamera im Würfelmittelpunkt, 90° Sichtfeld) ---------- */
-[data-theme='minecraft'] .mc-panorama {
+[data-theme-mode='minecraft'] .mc-panorama {
   position: fixed;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   perspective: 50vmax;
-  /* Im Spiel ist das Panorama leicht unscharf */
   filter: blur(2px);
   pointer-events: none;
 }
 
-[data-theme='minecraft'] .mc-panorama-cube {
+[data-theme-mode='minecraft'] .mc-panorama-cube {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -76,9 +73,9 @@
   animation: mc-panorama-spin 240s linear infinite;
 }
 
-[data-theme='minecraft'] .mc-panorama-face {
+[data-theme-mode='minecraft'] .mc-panorama-face {
   position: absolute;
-  /* 2px Überstand gegen Spalten an den Kanten */
+  /* A 2px overlap hides seams at the edges */
   top: calc(-50vmax - 1px);
   left: calc(-50vmax - 1px);
   width: calc(100vmax + 2px);
@@ -88,27 +85,27 @@
   image-rendering: pixelated;
 }
 
-[data-theme='minecraft'] .mc-panorama-face--front {
+[data-theme-mode='minecraft'] .mc-panorama-face--front {
   background-image: var(--mc-panorama-0, none);
   transform: translateZ(-50vmax);
 }
-[data-theme='minecraft'] .mc-panorama-face--right {
+[data-theme-mode='minecraft'] .mc-panorama-face--right {
   background-image: var(--mc-panorama-1, none);
   transform: rotateY(-90deg) translateZ(-50vmax);
 }
-[data-theme='minecraft'] .mc-panorama-face--back {
+[data-theme-mode='minecraft'] .mc-panorama-face--back {
   background-image: var(--mc-panorama-2, none);
   transform: rotateY(180deg) translateZ(-50vmax);
 }
-[data-theme='minecraft'] .mc-panorama-face--left {
+[data-theme-mode='minecraft'] .mc-panorama-face--left {
   background-image: var(--mc-panorama-3, none);
   transform: rotateY(90deg) translateZ(-50vmax);
 }
-[data-theme='minecraft'] .mc-panorama-face--top {
+[data-theme-mode='minecraft'] .mc-panorama-face--top {
   background-image: var(--mc-panorama-4, none);
   transform: rotateX(-90deg) translateZ(-50vmax);
 }
-[data-theme='minecraft'] .mc-panorama-face--bottom {
+[data-theme-mode='minecraft'] .mc-panorama-face--bottom {
   background-image: var(--mc-panorama-5, none);
   transform: rotateX(90deg) translateZ(-50vmax);
 }
@@ -119,15 +116,13 @@
   }
 }
 
-/* Reduzierte Bewegung: das Panorama steht still */
 @media (prefers-reduced-motion: reduce) {
-  [data-theme='minecraft'] .mc-panorama-cube {
+  [data-theme-mode='minecraft'] .mc-panorama-cube {
     animation: none;
   }
 }
 
-/* ---------- Bitmap-Schrift (src/BitmapText.tsx): Glyphen aus ascii.png, 2× vergrößert, mit Schatten wie im Spiel ---------- */
-[data-theme='minecraft'] .mc-text {
+[data-theme-mode='minecraft'] .mc-text {
   position: relative;
   display: inline-block;
   vertical-align: middle;
@@ -135,8 +130,8 @@
   white-space: nowrap;
 }
 
-[data-theme='minecraft'] .mc-text--fallback,
-[data-theme='minecraft'] .mc-glyph-fallback::before {
+[data-theme-mode='minecraft'] .mc-text--fallback,
+[data-theme-mode='minecraft'] .mc-glyph-fallback::before {
   font-family: 'Courier New', ui-monospace, monospace;
   font-weight: 700;
   font-size: 15px;
@@ -144,14 +139,14 @@
   text-shadow: 2px 2px 0 #3f3f3f;
 }
 
-[data-theme='minecraft'] .mc-glyphs {
+[data-theme-mode='minecraft'] .mc-glyphs {
   display: inline-flex;
   align-items: flex-start;
   height: 16px;
   filter: drop-shadow(2px 2px 0 #3f3f3f);
 }
 
-[data-theme='minecraft'] .mc-glyph {
+[data-theme-mode='minecraft'] .mc-glyph {
   display: inline-block;
   height: 16px;
   margin-right: 2px;
@@ -161,17 +156,17 @@
   image-rendering: pixelated;
 }
 
-[data-theme='minecraft'] .mc-glyph-fallback {
+[data-theme-mode='minecraft'] .mc-glyph-fallback {
   margin-right: 2px;
 }
 
-[data-theme='minecraft'] .mc-glyph-fallback::before {
+[data-theme-mode='minecraft'] .mc-glyph-fallback::before {
   content: attr(data-char);
   line-height: 16px;
 }
 
-/* Der echte Text liegt unsichtbar über den Glyphen: lesbar für Screenreader, markier- und kopierbar */
-[data-theme='minecraft'] .mc-text-src {
+/* The real text sits invisibly over the glyphs for screen readers and copying */
+[data-theme-mode='minecraft'] .mc-text-src {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -180,8 +175,7 @@
   line-height: 16px;
 }
 
-/* ---------- Knöpfe: Button-Textur als 9-Slice, hervorgehoben bei Hover und Fokus ---------- */
-[data-theme='minecraft'] .mc-button {
+[data-theme-mode='minecraft'] .mc-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -201,30 +195,28 @@
   image-rendering: pixelated;
 }
 
-[data-theme='minecraft'] .mc-ready .mc-button {
+[data-theme-mode='minecraft'] .mc-ready .mc-button {
   box-shadow: none;
 }
 
-[data-theme='minecraft'] .mc-button:hover,
-[data-theme='minecraft'] .mc-button:focus-visible {
+[data-theme-mode='minecraft'] .mc-button:hover,
+[data-theme-mode='minecraft'] .mc-button:focus-visible {
   background-color: #8a8a9c;
   border-image-source: var(--mc-button-highlighted, var(--mc-button, none));
 }
 
-/* Sichtbarer Fokus: gelber Rahmen wie die Auswahl im Spiel */
-[data-theme='minecraft'] .mc-button:focus-visible,
-[data-theme='minecraft'] .mc-hotbar-slot:focus-visible {
+[data-theme-mode='minecraft'] .mc-button:focus-visible,
+[data-theme-mode='minecraft'] .mc-hotbar-slot:focus-visible {
   outline: 2px solid #ffff55;
   outline-offset: 2px;
 }
 
-[data-theme='minecraft'] .mc-button--wide {
+[data-theme-mode='minecraft'] .mc-button--wide {
   width: 400px;
   max-width: 100%;
 }
 
-/* ---------- Kopfzeile ---------- */
-[data-theme='minecraft'] .mc-header {
+[data-theme-mode='minecraft'] .mc-header {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -236,7 +228,7 @@
   border-bottom: 2px solid #000;
 }
 
-[data-theme='minecraft'] .mc-header-parts {
+[data-theme-mode='minecraft'] .mc-header-parts {
   margin-left: auto;
   display: flex;
   align-items: center;
@@ -244,8 +236,7 @@
   min-width: 0;
 }
 
-/* ---------- Seite im Panel: dunkler, halbtransparenter Grund, Fließtext in normaler Schrift ---------- */
-[data-theme='minecraft'] .mc-panel {
+[data-theme-mode='minecraft'] .mc-panel {
   flex: 1;
   width: min(1280px, calc(100% - 32px));
   margin: 16px auto 96px;
@@ -256,17 +247,16 @@
   min-width: 0;
 }
 
-[data-theme='minecraft'] .mc-panel[hidden] {
+[data-theme-mode='minecraft'] .mc-panel[hidden] {
   display: none;
 }
 
-[data-theme='minecraft'] .mc-panel-title {
+[data-theme-mode='minecraft'] .mc-panel-title {
   margin: 0 0 12px;
   font-size: 16px;
 }
 
-/* ---------- Titelbildschirm ---------- */
-[data-theme='minecraft'] .mc-title-screen {
+[data-theme-mode='minecraft'] .mc-title-screen {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -275,22 +265,22 @@
   padding: 32px 16px 120px;
 }
 
-[data-theme='minecraft'] .mc-title-logo {
+[data-theme-mode='minecraft'] .mc-title-logo {
   display: grid;
   justify-items: center;
   gap: 4px;
 }
 
-[data-theme='minecraft'] .mc-title-logo-image {
+[data-theme-mode='minecraft'] .mc-title-logo-image {
   width: min(512px, 90vw);
   image-rendering: pixelated;
 }
 
-[data-theme='minecraft'] .mc-title-edition.mc-text--fallback {
+[data-theme-mode='minecraft'] .mc-title-edition.mc-text--fallback {
   color: #ffff55;
 }
 
-[data-theme='minecraft'] .mc-title-menu {
+[data-theme-mode='minecraft'] .mc-title-menu {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -298,8 +288,7 @@
   width: 100%;
 }
 
-/* ---------- Hotbar: 9 Felder à 20×20 (2× = 40px), Auswahl-Rahmen 24×23 ---------- */
-[data-theme='minecraft'] .mc-hotbar {
+[data-theme-mode='minecraft'] .mc-hotbar {
   position: fixed;
   bottom: 8px;
   left: 50%;
@@ -314,7 +303,7 @@
   image-rendering: pixelated;
 }
 
-[data-theme='minecraft'] .mc-hotbar-slot {
+[data-theme-mode='minecraft'] .mc-hotbar-slot {
   position: relative;
   display: flex;
   align-items: center;
@@ -326,11 +315,11 @@
   box-shadow: inset 0 0 0 2px rgba(139, 139, 139, 0.7);
 }
 
-[data-theme='minecraft'] .mc-ready .mc-hotbar-slot {
+[data-theme-mode='minecraft'] .mc-ready .mc-hotbar-slot {
   box-shadow: none;
 }
 
-[data-theme='minecraft'] .mc-hotbar-slot--selected::after {
+[data-theme-mode='minecraft'] .mc-hotbar-slot--selected::after {
   content: '';
   position: absolute;
   top: -4px;
@@ -342,18 +331,18 @@
   pointer-events: none;
 }
 
-[data-theme='minecraft'] .mc-ready .mc-hotbar-slot--selected::after {
+[data-theme-mode='minecraft'] .mc-ready .mc-hotbar-slot--selected::after {
   border: 0;
   background: var(--mc-hotbar-selection) 0 0 / 100% 100% no-repeat;
 }
 
-[data-theme='minecraft'] .mc-nav-icon {
+[data-theme-mode='minecraft'] .mc-nav-icon {
   width: 32px;
   height: 32px;
   image-rendering: pixelated;
 }
 
-[data-theme='minecraft'] .mc-nav-icon--fallback {
+[data-theme-mode='minecraft'] .mc-nav-icon--fallback {
   display: grid;
   place-items: center;
   width: 28px;
@@ -364,8 +353,7 @@
   color: #fff;
 }
 
-/* Zähler unten rechts wie die Stapelgröße eines Items */
-[data-theme='minecraft'] .mc-hotbar-count {
+[data-theme-mode='minecraft'] .mc-hotbar-count {
   position: absolute;
   right: 1px;
   bottom: -1px;
@@ -374,8 +362,7 @@
   text-shadow: 2px 2px 0 #3f3f3f;
 }
 
-/* Name des Felds über der Hotbar: beim aktiven Feld, bei Hover und Fokus (bleibt im Barrierefreiheitsbaum) */
-[data-theme='minecraft'] .mc-hotbar-label {
+[data-theme-mode='minecraft'] .mc-hotbar-label {
   position: absolute;
   bottom: calc(100% + 14px);
   left: 50%;
@@ -384,13 +371,13 @@
   pointer-events: none;
 }
 
-[data-theme='minecraft'] .mc-hotbar-slot--selected .mc-hotbar-label,
-[data-theme='minecraft'] .mc-hotbar-slot:hover .mc-hotbar-label,
-[data-theme='minecraft'] .mc-hotbar-slot:focus-visible .mc-hotbar-label {
+[data-theme-mode='minecraft'] .mc-hotbar-slot--selected .mc-hotbar-label,
+[data-theme-mode='minecraft'] .mc-hotbar-slot:hover .mc-hotbar-label,
+[data-theme-mode='minecraft'] .mc-hotbar-slot:focus-visible .mc-hotbar-label {
   opacity: 1;
 }
 
-[data-theme='minecraft'] .mc-hotbar:hover .mc-hotbar-slot--selected:not(:hover) .mc-hotbar-label,
-[data-theme='minecraft'] .mc-hotbar:focus-within .mc-hotbar-slot--selected:not(:focus-visible) .mc-hotbar-label {
+[data-theme-mode='minecraft'] .mc-hotbar:hover .mc-hotbar-slot--selected:not(:hover) .mc-hotbar-label,
+[data-theme-mode='minecraft'] .mc-hotbar:focus-within .mc-hotbar-slot--selected:not(:focus-visible) .mc-hotbar-label {
   opacity: 0;
 }

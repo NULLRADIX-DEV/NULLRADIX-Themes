@@ -10,7 +10,7 @@ installable `.nullradix` file.
 2. **Change the id**: replace `my-theme` in all three places with your own id (`^[a-z0-9-]{2,40}$`):
    - `manifest.json`: `id` (and `name`, `author`, `version`, `startColor`)
    - `src/main.tsx`: `id` of the `ThemeDefinition`
-   - `theme.css`: the selector `[data-theme='my-theme']`
+   - `theme.css`: the selector `[data-theme-mode='my-theme']`
 3. **Install**: `npm install` in the repo root (the theme is an npm workspace through `themes/*`).
 4. **Build**: `npm run build -w <package name>` gives `dist/` with `main.js`, `manifest.json`, `theme.css` and `assets/`.
 5. **Pack**: `nullradix theme pack dist` gives the package (or build and pack everything with `npm run build`).
