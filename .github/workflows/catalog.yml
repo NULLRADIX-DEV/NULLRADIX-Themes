@@ -84,6 +84,7 @@ jobs:
   sign:
     needs: build
     if: github.ref == 'refs/heads/main'
+    environment: catalog-signing
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions: {}
@@ -109,7 +110,10 @@ jobs:
             fi
           done
           while IFS= read -r name; do
-            test -f "dist/catalog/$name"
+            if [ ! -f "dist/catalog/$name" ]; then
+              echo "::error::dist/catalog/$name is missing from the build"
+              exit 1
+            fi
           done < "$RUNNER_TEMP/signed.txt"
       - name: Install minisign
         run: |

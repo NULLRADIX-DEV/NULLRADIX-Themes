@@ -84,9 +84,9 @@ On every push to `main` that touches themes, the SDK, scripts or the lock files,
 - `<id>-<version>-<12 hex of the SHA-256>.nullradix`, the package of each theme
 - `<id>-<version>-<12 hex>-preview.<png|jpg|webp>`, the preview image, when the theme has a valid one (PNG, JPEG or WebP up to 2 MiB; anything else is dropped with a warning)
 - `<file>.minisig`, the signature of each package and preview, see Signing
-- `index.json` and `index.json.minisig`, replaced last and only after the new packages and their signatures were downloaded and checked
+- `index.json` and `index.json.minisig`, replaced last and only after the new packages and their signatures were downloaded, checked and verified
 
-Asset names carry the content hash, so a published file is never overwritten and clients holding the previous index keep working. The assets of the previous index stay for one more generation, older ones are deleted. `ci.yml` runs the same build with a dry run of the index on every pull request.
+Asset names carry the content hash, so a published package or preview is never overwritten and clients holding the previous index keep working. The assets of the previous index stay for one more generation, older ones are deleted. A signature is replaced only when its bytes differ, for example after a key change. `ci.yml` runs the same build with a dry run of the index on every pull request.
 
 Run the index tests with `node --test 'scripts/*.test.mjs'`.
 
@@ -102,6 +102,6 @@ RWRrFYIGNQ1Y+v/sUvwHsMKR6MxtVZiBDS8+66dCgs1tIQ5BeO7kd9t5
 
 To check a download by hand, put the file and its `.minisig` side by side and run `minisign -Vm <file> -P RWRrFYIGNQ1Y+v/sUvwHsMKR6MxtVZiBDS8+66dCgs1tIQ5BeO7kd9t5`.
 
-The key lives in the repository secrets `THEMES_MINISIGN_KEY` and `THEMES_MINISIGN_PASSWORD`, which only the signing job reads. The owner should move both into an environment limited to `main`.
+The key is used only by the signing job on `main`.
 
-The harness does not verify signatures yet (harness plan item T7): checking them per source and the verified flag in the theme store are still to be built.
+The harness does not verify signatures yet: checking them per source and the verified flag in the theme store are still to be built.
