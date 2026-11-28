@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, join, relative, resolve, sep } from 'node:path';
+import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Limits mirror NULLRADIX-Harness crates/domain (theme.rs, theme_catalog.rs, theme_preview.rs).
@@ -14,10 +14,12 @@ const MAX_DESCRIPTION_CHARS = 2000;
 const MAX_VERSION_CHARS = 128;
 
 const ID_PATTERN = /^[a-z0-9-]{2,40}$/;
-const SEMVER =
-  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*)?$/;
-const COMPARATOR =
-  /^(?:(?:=|>=|<=|>|<|~|\^)\s*)?(?:\*|(?:0|[1-9]\d*)(?:\.(?:\*|x|X|(?:0|[1-9]\d*)(?:\.(?:\*|x|X|(?:0|[1-9]\d*)(?:-[0-9a-zA-Z.-]+)?))?))?)$/;
+const U64_MAX = 2n ** 64n - 1n;
+const NUMBER = '(0|[1-9]\\d*)';
+const IDENTIFIER = '(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)';
+const VERSION = new RegExp(`^${NUMBER}\\.${NUMBER}\\.${NUMBER}(?:-(${IDENTIFIER}(?:\\.${IDENTIFIER})*))?$`);
+const PLAIN_VERSION = new RegExp(`^${NUMBER}\\.${NUMBER}\\.${NUMBER}$`);
+const CARET = new RegExp(`^\\^${NUMBER}\\.${NUMBER}(?:\\.${NUMBER})?$`);
 const CONTROL = /\p{Cc}/u;
 const BIDI = /[‪-‮⁦-⁩]/;
 
@@ -66,13 +68,29 @@ export function checkPublicUrl(raw) {
   return local ? 'the address points to a local or private host' : null;
 }
 
-function checkRange(range) {
-  if (range.trim() === '') return false;
-  return range.split(',').every((part) => COMPARATOR.test(part.trim()));
+const fitsU64 = (parts) => parts.every((part) => BigInt(part) <= U64_MAX);
+
+// Only ^MAJOR.MINOR and ^MAJOR.MINOR.PATCH are accepted; returns a problem or null.
+export function checkSdkRange(range, sdk) {
+  const found = CARET.exec(range);
+  if (!found) return 'sdkVersion is not a caret range such as ^2.0 or ^2.0.1';
+  const [major, minor, patch] = found.slice(1).map((part) => (part === undefined ? undefined : BigInt(part)));
+  if (!fitsU64(found.slice(1).filter((part) => part !== undefined))) return 'sdkVersion has a number above 64 bits';
+  const given = PLAIN_VERSION.exec(sdk);
+  if (!given) return `--sdk ${sdk} is not a plain version such as 2.0.0`;
+  const [a, b, c] = given.slice(1).map(BigInt);
+  const low = [major, minor ?? 0n, patch ?? 0n];
+  let high;
+  if (major > 0n) high = [major + 1n, 0n, 0n];
+  else if (minor > 0n || patch === undefined) high = [0n, minor + 1n, 0n];
+  else high = [0n, 0n, patch + 1n];
+  const cmp = (x, y) => x.reduce((acc, value, i) => acc || (value < y[i] ? -1 : value > y[i] ? 1 : 0), 0);
+  const at = [a, b, c];
+  return cmp(at, low) >= 0 && cmp(at, high) < 0 ? null : `sdkVersion ${range} does not accept SDK ${sdk}`;
 }
 
 // The same rules as CatalogEntry::build; returns the first problem or null.
-export function checkEntry(entry) {
+export function checkEntry(entry, sdk) {
   const need = (key) => (typeof entry[key] === 'string' ? null : `${key} is missing`);
   for (const key of ['id', 'name', 'version', 'sdkVersion', 'downloadUrl', 'sha256']) {
     const missing = need(key);
@@ -83,10 +101,13 @@ export function checkEntry(entry) {
   if (chars(entry.name) > MAX_NAME_CHARS) return `name is longer than ${MAX_NAME_CHARS} characters`;
   if (!printable(entry.name, false)) return 'name holds control or direction characters';
   if (chars(entry.version) > MAX_VERSION_CHARS) return `version is longer than ${MAX_VERSION_CHARS} characters`;
-  if (!SEMVER.test(entry.version)) return 'version is not a semver version such as 1.2.3';
-  if (!/^[0-9A-Za-z.-]+$/.test(entry.version)) return 'version may only hold 0-9, a-z, A-Z, . and - (no build metadata)';
+  const version = VERSION.exec(entry.version);
+  if (!version || !fitsU64(version.slice(1, 4))) {
+    return 'version is not a semver version such as 1.2.3 (no leading zeros, no build metadata)';
+  }
   if (chars(entry.sdkVersion) > MAX_VERSION_CHARS) return `sdkVersion is longer than ${MAX_VERSION_CHARS} characters`;
-  if (!checkRange(entry.sdkVersion)) return 'sdkVersion is not a semver range such as ^1.0';
+  const range = checkSdkRange(entry.sdkVersion, sdk);
+  if (range) return range;
   const download = checkPublicUrl(entry.downloadUrl);
   if (download) return `downloadUrl: ${download}`;
   if (!/^[0-9a-fA-F]{64}$/.test(entry.sha256)) return 'sha256 must be 64 hex characters';
@@ -118,6 +139,15 @@ function fail(message) {
   throw new CatalogError(message);
 }
 
+function warn(message) {
+  process.stderr.write(`warning: ${message}\n`);
+}
+
+function inside(parent, child) {
+  const path = relative(parent, child);
+  return path === '' || (!path.startsWith('..') && !isAbsolute(path));
+}
+
 function readManifest(themesDir, id) {
   const path = join(themesDir, id, 'manifest.json');
   if (!existsSync(path)) fail(`${id}: ${path} is missing`);
@@ -141,18 +171,22 @@ function previewSource(themesDir, id, manifest) {
   const path = resolve(root, manifest.preview);
   if (!path.startsWith(root + sep)) fail(`${id}: preview ${manifest.preview} leaves the theme folder`);
   if (!existsSync(path)) {
-    process.stderr.write(`warning: ${id}: preview ${manifest.preview} not found, entry has none\n`);
+    warn(`${id}: preview ${manifest.preview} not found, entry has none`);
     return null;
   }
   return path;
 }
 
-export function buildCatalog({ packages, themes, base, out }) {
+export function buildCatalog({ packages, themes, base, out, sdk }) {
   const baseProblem = checkPublicUrl(base);
   if (baseProblem) fail(`--base: ${baseProblem}`);
   const root = base.replace(/\/+$/, '');
   const outDir = resolve(out);
-  if ([resolve(packages), resolve(themes), resolve('.')].includes(outDir)) fail('--out must be its own directory');
+  for (const input of [packages, themes]) {
+    if (inside(resolve(input), outDir) || inside(outDir, resolve(input))) {
+      fail(`--out ${out} must not be inside, equal to or a parent of ${input}`);
+    }
+  }
   if (!existsSync(packages) || !statSync(packages).isDirectory()) fail(`${packages} is not a directory`);
   const files = readdirSync(packages)
     .filter((name) => name.endsWith('.nullradix'))
@@ -173,7 +207,7 @@ export function buildCatalog({ packages, themes, base, out }) {
     if (size > MAX_PACKAGE_BYTES) fail(`${id}: package is ${size} bytes, the limit is ${MAX_PACKAGE_BYTES}`);
     const bytes = readFileSync(source);
     const sha256 = createHash('sha256').update(bytes).digest('hex');
-    const stem = `${id}-${manifest.version}`;
+    const stem = `${id}-${manifest.version}-${sha256.slice(0, 12)}`;
     const packageName = `${stem}.nullradix`;
     const entry = {
       id,
@@ -187,17 +221,21 @@ export function buildCatalog({ packages, themes, base, out }) {
     let previewName = null;
     let image = null;
     if (imagePath) {
-      if (statSync(imagePath).size > MAX_PREVIEW_BYTES) {
-        fail(`${id}: preview is larger than ${MAX_PREVIEW_BYTES} bytes`);
-      }
       image = readFileSync(imagePath);
       const kind = sniffImage(image);
-      if (!kind) fail(`${id}: preview is not a PNG, JPEG or WebP image`);
-      previewName = `${stem}-preview.${kind}`;
-      entry.preview = `${root}/${previewName}`;
+      if (image.length > MAX_PREVIEW_BYTES) {
+        warn(`${id}: preview is larger than ${MAX_PREVIEW_BYTES} bytes, entry has none`);
+        image = null;
+      } else if (!kind) {
+        warn(`${id}: preview is not a PNG, JPEG or WebP image, entry has none`);
+        image = null;
+      } else {
+        previewName = `${stem}-preview.${kind}`;
+        entry.preview = `${root}/${previewName}`;
+      }
     }
-    if (manifest.description !== undefined) entry.description = manifest.description;
-    const problem = checkEntry(entry);
+    if (manifest.description !== undefined && manifest.description !== null) entry.description = manifest.description;
+    const problem = checkEntry(entry, sdk);
     if (problem) fail(`${id}: ${problem}`);
     copyFileSync(source, join(outDir, packageName));
     if (previewName) writeFileSync(join(outDir, previewName), image);
@@ -212,7 +250,7 @@ export function buildCatalog({ packages, themes, base, out }) {
 }
 
 function parseArgs(argv) {
-  const known = new Set(['packages', 'themes', 'base', 'out']);
+  const known = new Set(['packages', 'themes', 'base', 'out', 'sdk']);
   const values = {};
   for (let i = 0; i < argv.length; i += 2) {
     const flag = argv[i];
