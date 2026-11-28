@@ -34,6 +34,11 @@ npm ci
 | `npm run sync-sdk -- <harness>` | compares `sdk/src`, `sdk/tests` and `host-fixtures/` with a harness checkout, exit 1 on drift, `--write` copies |
 | `node scripts/sync-claude-kit.mjs [--check]` | copies the Claude kit files and the default settings into every `claude/hooks/` |
 
+`tests/host-selectors.test.ts` checks the layout themes (gta, win95, terminal, synthwave, minecraft) against the web UI
+of a harness checkout: every class in their `theme.css` must exist in its `web/src` or in the theme's own code. Point
+`NULLRADIX_HARNESS` at the checkout, such as `NULLRADIX_HARNESS=../NULLRADIX-Harness npm test`. Without it the check
+is skipped with a message; with `CI` set it fails instead, and both workflows pass their harness checkout.
+
 ## Pack
 
 `npm run build` needs the harness CLI. Point `NULLRADIX_BIN` at the binary, or pass `--nullradix "<command>"` to
