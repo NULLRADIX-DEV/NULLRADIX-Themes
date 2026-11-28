@@ -1,41 +1,43 @@
 import type { ThemeSettingsState } from './settings.js';
 import type { NavIconName, ShellParts } from './slots.js';
 
-/** Eintrag der Hauptnavigation */
+/** Entry of the main navigation */
 export interface NavItem {
   id: NavIconName;
   label: string;
-  /** Ziel der Route, z. B. `/p/<pid>/board` */
+  /** Route target, such as `/board` */
   href: string;
-  /** Zeigt die offene Seite auf dieses Ziel? */
+  /** Does the open page show this target? */
   active: boolean;
-  /** Zähler am Eintrag (z. B. offene Aufgaben) */
+  /** Counter on the entry, such as open tasks */
   badge?: number;
 }
 
-/** Ein Board samt Projekt oder ein Projekt ohne Board */
+/** A board with its project (the project key), or a project without a board */
 export interface BoardRef {
   project: string;
-  board: number | null;
+  /** Board id; the boards of the daemon have string ids */
+  board: string | null;
 }
 
-/** Projekte und Boards der Board-Datenbank samt aktueller Wahl */
+/** Projects and boards of the board database with the current choice */
 export interface BoardsState {
   current: BoardRef | null;
+  /** `id` is the project key */
   projects: { id: string; name: string }[];
-  boards: { id: number; project: string; name: string }[];
+  boards: { id: string; project: string; name: string }[];
   loading: boolean;
-  /** Wählt ein Board bzw. Projekt (wie die Board-Auswahl der Seitenleiste) */
-  choose(ref: BoardRef): void;
+  /** Chooses a board or project, like the board switcher of the sidebar */
+  choose: (ref: BoardRef) => void;
 }
 
-/** Auslastung eines Limit-Fensters; `resetsAt` ist ein ISO-Zeitpunkt */
+/** Load of one limit window; `resetsAt` is an ISO instant */
 export interface UsageWindow {
   percent: number;
   resetsAt: string | null;
 }
 
-/** Claude-Verbrauch des ersten aktiven Accounts; `reason` erklärt fehlende Werte */
+/** Claude usage of the first active account; `reason` explains missing values */
 export interface UsageState {
   enabled: boolean;
   available: boolean;
@@ -44,40 +46,37 @@ export interface UsageState {
   sevenDay: UsageWindow | null;
 }
 
-/** Nutzereinstellungen, die ein Theme lesen und ändern darf */
+/** User settings a theme may read and change; a theme can switch only to a built-in theme */
 export interface ThemeSettings {
   theme: string;
-  claudeUsage: boolean;
-  compactCards: boolean;
-  heroImages: boolean;
 }
 
-/** Einstellungen des Nutzers; `values` ist null, solange sie laden */
+/** User settings; `values` is null while they load */
 export interface SettingsState {
   values: ThemeSettings | null;
   loading: boolean;
-  update(patch: Partial<ThemeSettings>): Promise<void>;
+  update: (patch: Partial<ThemeSettings>) => Promise<void>;
 }
 
-/** Angezeigtes Farbschema: hell/dunkel, ID des Themes (data-theme) und Einstellung (data-theme-mode) */
+/** Shown color scheme: light or dark, theme id (data-theme) and setting (data-theme-mode) */
 export interface ColorSchemeState {
   scheme: 'light' | 'dark';
   themeId: string;
   mode: string;
 }
 
-/** Vertrag zwischen NULLRADIX-Host und Theme: alles, was die Hooks des SDK liefern */
+/** Contract between the NULLRADIX host and a theme: everything the SDK hooks return */
 export interface ThemeHost {
   nav: NavItem[];
   boards: BoardsState;
   usage: UsageState;
   settings: SettingsState;
-  /** Eigene Einstellungen des angezeigten Themes (`settingsSchema`) */
+  /** Settings of the shown theme (`settingsSchema`) */
   themeSettings: ThemeSettingsState;
   colorScheme: ColorSchemeState;
-  navigate(to: string): void;
-  /** Öffnet die globale Suche des Hosts */
-  openSearch(): void;
-  /** Fertige Bausteine des Rahmens (wie `ShellProps.parts`) */
+  navigate: (to: string) => void;
+  /** Opens the global search of the host */
+  openSearch: () => void;
+  /** Ready-made parts of the frame (like `ShellProps.parts`) */
   parts: ShellParts;
 }

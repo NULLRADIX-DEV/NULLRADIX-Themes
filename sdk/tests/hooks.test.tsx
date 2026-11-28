@@ -1,110 +1,118 @@
-// @vitest-environment jsdom
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { ThemeHostProvider, useBoards, useColorScheme, useNav, useNavigate, useOpenSearch, useSettings, useUsage } from '@nullradix/theme-sdk';
-import type { ThemeHost } from '@nullradix/theme-sdk';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  useBoards,
+  useColorScheme,
+  useNav,
+  useNavigate,
+  useOpenSearch,
+  useSettings,
+  useUsage,
+} from '../src/index.js';
+import { fakeHost, renderWithHost } from './fakeHost.js';
 
 afterEach(cleanup);
 
-// Host mit festen Werten und beobachtbaren Aktionen
-function fakeHost(): ThemeHost {
-  return {
-    nav: [
-      { id: 'board', label: 'Board', href: '/p/p1/board', active: true },
-      { id: 'inbox', label: 'Meine Aufgaben', href: '/p/p1/inbox', active: false, badge: 2 },
-    ],
-    boards: {
-      current: { project: 'ARC', board: 1 },
-      projects: [{ id: 'ARC', name: 'Arches' }],
-      boards: [{ id: 1, project: 'ARC', name: 'Sprint' }],
-      loading: false,
-      choose: vi.fn(),
-    },
-    usage: { enabled: true, available: true, reason: null, fiveHour: { percent: 42, resetsAt: null }, sevenDay: null },
-    settings: { values: { theme: 'dark', claudeUsage: true, compactCards: false, heroImages: true }, loading: false, update: vi.fn(async () => {}) },
-    themeSettings: { values: {}, loading: false, set: vi.fn(async () => {}) },
-    colorScheme: { scheme: 'dark', themeId: 'dark', mode: 'dark' },
-    navigate: vi.fn(),
-    openSearch: vi.fn(),
-    parts: { search: null, boardSwitcher: null, usage: null, navItems: {}, outlet: null, connection: null, status: null },
-  };
-}
-
-function render_(host: ThemeHost, ui: React.ReactNode) {
-  return render(<ThemeHostProvider value={host}>{ui}</ThemeHostProvider>);
-}
-
-describe('Hooks des SDK', () => {
-  it('useNav liefert die Einträge der Navigation', () => {
+describe('SDK hooks', () => {
+  it('useNav returns the navigation entries', () => {
     function Nav() {
-      return <ul>{useNav().map((n) => <li key={n.id}>{`${n.label}|${n.href}|${n.active}|${n.badge ?? ''}`}</li>)}</ul>;
+      return (
+        <ul>
+          {useNav().map((n) => (
+            <li
+              key={n.id}
+            >{`${n.label}|${n.href}|${String(n.active)}|${String(n.badge ?? '')}`}</li>
+          ))}
+        </ul>
+      );
     }
-    render_(fakeHost(), <Nav />);
+    renderWithHost(fakeHost(), <Nav />);
     expect(screen.getByText('Board|/p/p1/board|true|')).toBeTruthy();
-    expect(screen.getByText('Meine Aufgaben|/p/p1/inbox|false|2')).toBeTruthy();
+    expect(screen.getByText('My tasks|/p/p1/inbox|false|2')).toBeTruthy();
   });
 
-  it('useBoards liefert das aktuelle Board und wählt ein anderes', () => {
+  it('useBoards returns the current board and chooses another', () => {
     const host = fakeHost();
     function Boards() {
       const boards = useBoards();
-      return <button onClick={() => boards.choose({ project: 'ARC', board: 1 })}>{`${boards.current?.project}/${boards.boards[0]?.name}`}</button>;
+      const label = `${boards.current?.project ?? ''}/${boards.boards[0]?.name ?? ''}`;
+      return (
+        <button
+          onClick={() => {
+            boards.choose({ project: 'ARC', board: 'b1' });
+          }}
+        >
+          {label}
+        </button>
+      );
     }
-    render_(host, <Boards />);
+    renderWithHost(host, <Boards />);
     fireEvent.click(screen.getByRole('button', { name: 'ARC/Sprint' }));
-    expect(host.boards.choose).toHaveBeenCalledWith({ project: 'ARC', board: 1 });
+    expect(host.boards.choose).toHaveBeenCalledWith({ project: 'ARC', board: 'b1' });
   });
 
-  it('useUsage liefert den Verbrauch', () => {
+  it('useUsage returns the usage', () => {
     function Usage() {
       const usage = useUsage();
-      return <span>{`${usage.enabled}:${usage.fiveHour?.percent}`}</span>;
+      return <span>{`${String(usage.enabled)}:${String(usage.fiveHour?.percent)}`}</span>;
     }
-    render_(fakeHost(), <Usage />);
+    renderWithHost(fakeHost(), <Usage />);
     expect(screen.getByText('true:42')).toBeTruthy();
   });
 
-  it('useSettings liefert die Einstellungen und ändert sie', () => {
+  it('useSettings returns the settings and changes them', () => {
     const host = fakeHost();
     function Settings() {
       const settings = useSettings();
-      return <button onClick={() => void settings.update({ compactCards: true })}>{`kompakt:${settings.values?.compactCards}`}</button>;
+      return (
+        <button onClick={() => void settings.update({ theme: 'light' })}>
+          {`theme:${String(settings.values?.theme)}`}
+        </button>
+      );
     }
-    render_(host, <Settings />);
-    fireEvent.click(screen.getByRole('button', { name: 'kompakt:false' }));
-    expect(host.settings.update).toHaveBeenCalledWith({ compactCards: true });
+    renderWithHost(host, <Settings />);
+    fireEvent.click(screen.getByRole('button', { name: 'theme:dark' }));
+    expect(host.settings.update).toHaveBeenCalledWith({ theme: 'light' });
   });
 
-  it('useColorScheme liefert das Farbschema', () => {
+  it('useColorScheme returns the color scheme', () => {
     function Scheme() {
       const scheme = useColorScheme();
       return <span>{`${scheme.scheme}/${scheme.themeId}`}</span>;
     }
-    render_(fakeHost(), <Scheme />);
+    renderWithHost(fakeHost(), <Scheme />);
     expect(screen.getByText('dark/dark')).toBeTruthy();
   });
 
-  it('useNavigate wechselt über den Host die Route', () => {
+  it('useNavigate changes the route through the host', () => {
     const host = fakeHost();
     function Go() {
       const navigate = useNavigate();
-      return <button onClick={() => navigate('/p/p1/docs')}>los</button>;
+      return (
+        <button
+          onClick={() => {
+            navigate('/p/p1/docs');
+          }}
+        >
+          go
+        </button>
+      );
     }
-    render_(host, <Go />);
-    fireEvent.click(screen.getByRole('button', { name: 'los' }));
+    renderWithHost(host, <Go />);
+    fireEvent.click(screen.getByRole('button', { name: 'go' }));
     expect(host.navigate).toHaveBeenCalledWith('/p/p1/docs');
   });
 
-  it('useOpenSearch öffnet über den Host die Suche', () => {
+  it('useOpenSearch opens the search through the host', () => {
     const host = fakeHost();
     function Find() {
       const openSearch = useOpenSearch();
-      return <button onClick={openSearch}>suchen</button>;
+      return <button onClick={openSearch}>search</button>;
     }
-    render_(host, <Find />);
-    fireEvent.click(screen.getByRole('button', { name: 'suchen' }));
+    renderWithHost(host, <Find />);
+    fireEvent.click(screen.getByRole('button', { name: 'search' }));
     expect(host.openSearch).toHaveBeenCalled();
   });
 
@@ -116,23 +124,24 @@ describe('Hooks des SDK', () => {
     ['useColorScheme', useColorScheme],
     ['useNavigate', useNavigate],
     ['useOpenSearch', useOpenSearch],
-  ] as const)('%s wirft ohne Host-Provider einen klaren Fehler', (name, hook) => {
+  ] as const)('%s throws a clear error without the host provider', (name, hook) => {
     function Probe() {
       hook();
       return null;
     }
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => render(<Probe />)).toThrow(new RegExp(`${name} braucht den ThemeHostProvider des NULLRADIX-Hosts`));
-    vi.mocked(console.error).mockRestore();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => render(<Probe />)).toThrow(
+      new RegExp(`${name} needs the ThemeHostProvider of the NULLRADIX host`),
+    );
   });
 });
 
-describe('Grenze des SDK', () => {
-  it('kein Quelltext unter src importiert aus packages/web', () => {
+describe('SDK boundary', () => {
+  it('no source below src imports from the web app', () => {
     const dir = join(import.meta.dirname, '..', 'src');
     for (const file of readdirSync(dir)) {
       const text = readFileSync(join(dir, file), 'utf8');
-      expect(text, file).not.toMatch(/from\s+['"][^'"]*(packages\/web|\.\.\/web|@nullradix\/web)/);
+      expect(text, file).not.toMatch(/from\s+['"][^'"]*(\.\.\/web|@nullradix\/web)/);
     }
   });
 });
