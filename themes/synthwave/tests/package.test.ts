@@ -73,7 +73,7 @@ describe('Synthwave-Theme-Paket', () => {
   it('ändert in theme.css nur Variablen, die das helle Schema kennt, dazu eigene --synth-*', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
     const light = variables(readFileSync(join(theme, '..', '..', 'host-fixtures', 'variables.css'), 'utf8'), ':root {');
-    const synth = variables(css, ":root[data-theme='synthwave'] {");
+    const synth = variables(css, ":root[data-theme-mode='synthwave'] {");
     expect(synth.get('--synth-bg')).toBe('#120a24');
     expect(synth.get('--bg')).toBe('var(--synth-bg)');
     expect([...synth.keys()].filter((name) => !light.has(name) && !name.startsWith('--synth-'))).toEqual([]);
@@ -81,12 +81,12 @@ describe('Synthwave-Theme-Paket', () => {
 
   it('setzt genau die 14 Grundwerte als feste Farben, alles andere ist abgeleitet', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
-    const synth = variables(css, ":root[data-theme='synthwave'] {");
+    const synth = variables(css, ":root[data-theme-mode='synthwave'] {");
     const literal = [...synth].filter(([, value]) => /^#[0-9a-f]{3,8}$/i.test(value)).map(([name]) => name);
     expect(literal.sort()).toEqual([...BASE].sort());
   });
 
-  it('gilt nur im Schema „Synthwave“: jede Regel hängt an :root[data-theme=\'synthwave\'], kein @import, url() nur auf Schriften im Paket', () => {
+  it('gilt nur im Schema „Synthwave“: jede Regel hängt an :root[data-theme-mode=\'synthwave\'], kein @import, url() nur auf Schriften im Paket', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const frame = /^(from|to|\d+%)$/;
     const selectors = [...css.matchAll(/([^{}]+)\{/g)]
@@ -94,7 +94,7 @@ describe('Synthwave-Theme-Paket', () => {
       .filter((s) => !s.startsWith('@') && !topLevel(s).every((p) => frame.test(p.trim())));
     const parts = selectors.flatMap((s) => topLevel(s).map((p) => p.trim()));
     expect(parts.length).toBeGreaterThan(0);
-    expect(parts.filter((p) => !p.startsWith(":root[data-theme='synthwave']"))).toEqual([]);
+    expect(parts.filter((p) => !p.startsWith(":root[data-theme-mode='synthwave']"))).toEqual([]);
     expect(css).not.toMatch(/@import/);
     // url() nur relativ und auf Dateien, die im gebauten Paket liegen
     const urls = [...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]!);
@@ -123,7 +123,7 @@ describe('Synthwave-Theme-Paket', () => {
   it('jedes Farbschema außer Outrun setzt genau die 14 Grundwerte', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
     for (const palette of ['miami', 'nightcall']) {
-      const block = variables(css, `:root[data-theme='synthwave'][data-synth-palette='${palette}'] {`);
+      const block = variables(css, `:root[data-theme-mode='synthwave'][data-synth-palette='${palette}'] {`);
       expect([...block.keys()].sort(), palette).toEqual([...BASE].sort());
       expect([...block.values()].every((value) => /^#[0-9a-f]{6}$/i.test(value)), palette).toBe(true);
     }
@@ -131,9 +131,9 @@ describe('Synthwave-Theme-Paket', () => {
 
   it('die Glow-Stufen setzen --synth-glow, der Grundblock bietet Leuchtschatten', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
-    expect(variables(css, ":root[data-theme='synthwave'][data-synth-glow='low'] {").get('--synth-glow')).toBe('0.45');
-    expect(variables(css, ":root[data-theme='synthwave'][data-synth-glow='high'] {").get('--synth-glow')).toBe('1.7');
-    const synth = variables(css, ":root[data-theme='synthwave'] {");
+    expect(variables(css, ":root[data-theme-mode='synthwave'][data-synth-glow='low'] {").get('--synth-glow')).toBe('0.45');
+    expect(variables(css, ":root[data-theme-mode='synthwave'][data-synth-glow='high'] {").get('--synth-glow')).toBe('1.7');
+    const synth = variables(css, ":root[data-theme-mode='synthwave'] {");
     expect(synth.get('--synth-glow')).toBe('1');
     expect(synth.get('--synth-glow-magenta')).toContain('var(--synth-glow)');
     expect(synth.get('--synth-glow-cyan')).toContain('var(--synth-glow)');
@@ -177,7 +177,7 @@ describe('Synthwave-Theme-Paket', () => {
 
   it('setzt für jeden Status des Boards eine eigene Neonfarbe über --synth-status', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const status of ['backlog', 'in_planning', 'planned', 'in_progress', 'blocked', 'done', 'not_needed']) {
+    for (const status of ['backlog', 'in-planning', 'planned', 'in-progress', 'blocked', 'done', 'not-needed']) {
       const rule = new RegExp(`\\[data-status='${status}'\\][^{]*\\{[^}]*--synth-status:`);
       expect(css, status).toMatch(rule);
     }
@@ -187,11 +187,11 @@ describe('Synthwave-Theme-Paket', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).toMatch(/@keyframes synth-pulse\b/);
     expect(css).toMatch(/@keyframes synth-flicker\b/);
-    expect(css).toMatch(/\[data-status='in_progress'\][^{]*\{[^}]*animation:[^;]*synth-pulse/);
+    expect(css).toMatch(/\[data-status='in-progress'\][^{]*\{[^}]*animation:[^;]*synth-pulse/);
     expect(css).toMatch(/\[data-status='blocked'\][^{]*\{[^}]*animation:[^;]*synth-flicker/);
     const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    expect(reduced).toMatch(/synth-pulse|in_progress/);
-    expect(reduced).toMatch(/\[data-status='in_progress'\][^{]*\{[^}]*animation: none/);
+    expect(reduced).toMatch(/synth-pulse|in-progress/);
+    expect(reduced).toMatch(/\[data-status='in-progress'\][^{]*\{[^}]*animation: none/);
     expect(reduced).toMatch(/\[data-status='blocked'\][^{]*\{[^}]*animation: none/);
   });
 
