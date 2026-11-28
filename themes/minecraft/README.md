@@ -38,7 +38,7 @@ weder im Repo noch im `.nullradix`-Paket, auch nicht als Test-Fixture. Das Paket
 
 ## Laden beim ersten Start
 
-`src/resources.ts` fragt alles über den Asset-Proxy von NULLRADIX an (`/api/themes/minecraft/fetch`):
+`src/resources.ts` fragt alles über den Asset-Proxy von NULLRADIX an (`/api/v1/themes/minecraft/fetch`):
 
 1. Versionsliste `piston-meta.mojang.com/mc/game/version_manifest_v2.json`
 2. Versions-JSON der festen Version (`MINECRAFT_VERSION`, derzeit 1.21.4) → URL des Client-JARs

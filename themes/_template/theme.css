@@ -1,4 +1,4 @@
-/* Farben des Themes: Selektor mit der id aus manifest.json; Variablen wie in den eingebauten Themes */
+/* Colors of the theme: selector with the id of manifest.json; variables as in the built-in themes */
 :root[data-theme='my-theme'] {
   color-scheme: dark;
   --bg: #101418;
@@ -17,7 +17,7 @@
   --accent-hover: #74c6e4;
 }
 
-/* Beispiel-Shell aus src/main.tsx: Kopfzeile oben, Navigation links, Inhalt rechts */
+/* Example shell of src/main.tsx: header on top, navigation left, content right */
 [data-theme='my-theme'] .template-shell {
   display: grid;
   grid-template-columns: 200px 1fr;

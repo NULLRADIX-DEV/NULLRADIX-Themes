@@ -1,12 +1,12 @@
-// Einstieg des Themes: Vite baut daraus dist/main.js (ESM); React und das SDK liefert NULLRADIX zur Laufzeit
+// Entry of the theme: Vite builds dist/main.js (ESM) from it; the host provides React and the SDK at runtime
 import { SearchButton, type ShellProps, type ThemeDefinition } from '@nullradix/theme-sdk';
 
-// Beispiel-Shell: Kopfzeile mit Suche (SDK-Baustein), Board-Auswahl und Nutzung, Navigation links, aktuelle Seite rechts
+// Example shell: header with search (SDK part), board switcher and usage, navigation left, current page right
 function Shell({ nav, content, parts }: ShellProps) {
   return (
     <div data-testid="template-shell" className="template-shell">
       <header className="template-shell-header">
-        <strong>Mein Theme</strong>
+        <strong>My Theme</strong>
         <SearchButton />
         {parts.boardSwitcher}
         {parts.usage}
@@ -19,7 +19,7 @@ function Shell({ nav, content, parts }: ShellProps) {
   );
 }
 
-// id wie in manifest.json; nur Slots, die hier stehen, ersetzen die Standard-Komponenten
+// id as in manifest.json; only the slots listed here replace the default components
 const theme: ThemeDefinition = { id: 'my-theme', slots: { Shell } };
 
 export default theme;

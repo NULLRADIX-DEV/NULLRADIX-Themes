@@ -1,5 +1,74 @@
 # NULLRADIX Themes
 
-Theme packages for the NULLRADIX theme store, moved out of NULLRADIX-Harness at tag `legacy-final`.
+Theme packages for [NULLRADIX](https://github.com/NULLRADIX-DEV/NULLRADIX-Harness), built against the theme SDK 2.0.0.
+A theme is a folder with a `manifest.json`, a `theme.css` and optionally code (`main.js`), assets and a Claude part.
+`nullradix theme pack` turns the folder into an installable `.nullradix` package.
 
-They still target the legacy theme SDK in `sdk/` and get ported together with the theme domain of the rework.
+## Layout
+
+```
+sdk/                    theme SDK 2.0.0 (copy of sdk/theme of the harness), types, hooks and parts
+themes/<id>/            one folder per theme, see themes/README.md
+themes/_template/       starting point for a new theme
+themes/_claude-kit/     shared files of the Claude parts, copied into every claude/ folder
+host-fixtures/          snapshot of the host color variables the tests check themes against
+scripts/                build-themes.mjs, sync-sdk.mjs, sync-claude-kit.mjs
+tests/                  repo-wide tests: package rules, sync-sdk, the shell test harness
+```
+
+## Setup
+
+Node 22.12 or newer. The repo is an npm workspace (`sdk` and `themes/*`), so one install covers everything:
+
+```
+npm ci
+```
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run typecheck` | `tsc` for the SDK, every code theme (sources and tests) and the repo tests |
+| `npm test` | all vitest suites: the SDK, every theme, `_claude-kit` and the repo tests |
+| `npm run build` | builds the SDK, then builds and packs every theme into `dist/themes/<id>.nullradix` |
+| `npm run sync-sdk -- <harness>` | compares `sdk/src`, `sdk/tests` and `host-fixtures/` with a harness checkout, exit 1 on drift, `--write` copies |
+| `node scripts/sync-claude-kit.mjs [--check]` | copies the Claude kit files and the default settings into every `claude/hooks/` |
+
+## Pack
+
+`npm run build` needs the harness CLI. Point `NULLRADIX_BIN` at the binary, or pass `--nullradix "<command>"` to
+`scripts/build-themes.mjs`; without both it uses `nullradix` from `PATH`:
+
+```
+NULLRADIX_BIN=/path/to/nullradix npm run build
+nullradix theme install dist/themes/gta.nullradix
+```
+
+The build packs every folder below `themes/` that holds a `manifest.json`, except folders that start with `_` or `.`.
+Code themes (`package.json` with a `build` script) are built by Vite first and their `dist/` is packed.
+`nullradix theme pack` checks the package against the same rules the daemon applies, so a pack that works installs.
+Code, network domains and Claude parts need the confirmation of a person: use the web UI, or the daemon
+refuses the install with `theme-confirmation-required`.
+
+## SDK 2.0
+
+`sdk/` is a verbatim copy of `sdk/theme` of the harness (only `package.json` and `tsconfig.json` are adapted to this
+repo). Themes import `@nullradix/theme-sdk` for types, hooks and parts; at run time the host provides React and the SDK.
+Compared with 1.x: board ids are strings, `ThemeSettings` is just `{ theme }`, `pid` is the project key of the current
+board (empty while there is none), `themeAssetUrl` uses `/api/v1/themes/{id}/fetch`, and the web UI has flat routes
+(`/board`, `/inbox`, `/dashboard`, `/questions`, `/sessions`, `/sessions/:id`, `/settings`). A manifest with
+`sdkVersion` `^1.x` is refused. Keep the copy current with `npm run sync-sdk -- <harness> --write`.
+
+## Version rule
+
+Whoever changes a theme raises `version` in its `manifest.json` (and in its `package.json`), or users who have it
+installed never get the change. A change that breaks installed settings, routes or the SDK range takes a major version.
+
+## Claude theme and preview image
+
+A theme can color Claude Desktop (`claudeTheme` and a `claude/` folder) and brings `assets/preview.png` for the theme
+tile; both are described in `themes/README.md`.
+
+## Catalog
+
+The catalog index of these packages is published by a workflow.
