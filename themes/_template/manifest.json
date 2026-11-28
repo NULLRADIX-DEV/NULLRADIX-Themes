@@ -1,9 +1,9 @@
 {
   "id": "my-theme",
-  "name": "Mein Theme",
+  "name": "My Theme",
   "version": "0.1.0",
-  "author": "Dein Name",
-  "sdkVersion": "^1.1",
+  "author": "Your Name",
+  "sdkVersion": "^2.0",
   "colorScheme": "dark",
   "startColor": "#101418",
   "slots": ["Shell"],

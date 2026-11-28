@@ -6,7 +6,7 @@ import { useThemeSettings, type ThemeSettingsSchema } from '@nullradix/theme-sdk
 export const TERMINAL_SETTINGS = {
   font: {
     type: 'select',
-    label: 'Schriftart',
+    label: 'Font',
     options: [
       { value: 'jetbrains', label: 'JetBrains Mono' },
       { value: 'plex', label: 'IBM Plex Mono' },
@@ -14,10 +14,10 @@ export const TERMINAL_SETTINGS = {
     ],
     default: 'jetbrains',
   },
-  ligatures: { type: 'boolean', label: 'Ligaturen', hint: 'Zeichenfolgen wie => oder != als ein Zeichen (nur JetBrains Mono und Geist Mono)', default: false },
+  ligatures: { type: 'boolean', label: 'Ligatures', hint: 'Character sequences such as => or != as one glyph (JetBrains Mono and Geist Mono only)', default: false },
   fontSize: {
     type: 'select',
-    label: 'Schriftgröße',
+    label: 'Font size',
     options: [
       { value: '12', label: '12 px' },
       { value: '13', label: '13 px' },
@@ -27,18 +27,18 @@ export const TERMINAL_SETTINGS = {
   },
   icons: {
     type: 'select',
-    label: 'Symbole',
-    hint: 'Symbole in Navigation und Docs-Baum',
+    label: 'Icons',
+    hint: 'Icons in the navigation',
     options: [
       { value: 'nerd', label: 'Nerd Font' },
       { value: 'unicode', label: 'Unicode' },
-      { value: 'off', label: 'Keine' },
+      { value: 'off', label: 'None' },
     ],
     default: 'nerd',
   },
   palette: {
     type: 'select',
-    label: 'Farbschema',
+    label: 'Color scheme',
     options: [
       { value: 'github', label: 'GitHub Dark' },
       { value: 'dracula', label: 'Dracula' },
@@ -46,15 +46,15 @@ export const TERMINAL_SETTINGS = {
       { value: 'tokyonight', label: 'Tokyo Night' },
       { value: 'solarized', label: 'Solarized Dark' },
       { value: 'nord', label: 'Nord' },
-      { value: 'green', label: 'Phosphor grün' },
-      { value: 'amber', label: 'Phosphor bernstein' },
+      { value: 'green', label: 'Phosphor green' },
+      { value: 'amber', label: 'Phosphor amber' },
     ],
     default: 'github',
   },
-  crt: { type: 'boolean', label: 'Röhrenmonitor', hint: 'Scanlines, leichtes Glühen und dunkle Ränder', default: false },
-  cursorBlink: { type: 'boolean', label: 'Cursor blinkt', default: true },
-  typeOutput: { type: 'boolean', label: 'Ausgabe tippen', hint: 'Ausgaben der Prompt-Zeile erscheinen Zeichen für Zeichen', default: false },
-  boot: { type: 'boolean', label: 'Startanimation', hint: 'Boot-Meldungen beim Laden der Oberfläche', default: true },
+  crt: { type: 'boolean', label: 'CRT monitor', hint: 'Scanlines, a slight glow and dark edges', default: false },
+  cursorBlink: { type: 'boolean', label: 'Cursor blinks', default: true },
+  typeOutput: { type: 'boolean', label: 'Type output', hint: 'Output of the prompt line appears character by character', default: false },
+  boot: { type: 'boolean', label: 'Start animation', hint: 'Boot messages while the interface loads', default: true },
 } as const satisfies ThemeSettingsSchema;
 
 type Schema = typeof TERMINAL_SETTINGS;

@@ -2,15 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   boardKey, commonPrefix, completions, parentPath, parseLine, runCommand, type OutputBlock, type TerminalActions, type TerminalBoard,
 } from '../src/terminalCommands.js';
-import { pathUnderProject } from '../src/useTerminalActions.js';
+import { pathUnderRoot, routeFor } from '../src/useTerminalActions.js';
 
 const BOARDS: TerminalBoard[] = [
-  { id: 1, name: 'Sprint', project: 'Arches', projectKey: 'ARC', active: true },
-  { id: 2, name: 'Nächster Schritt', project: 'Arches', projectKey: 'ARC', active: false },
-  { id: 3, name: 'Sprint', project: 'Other', projectKey: 'OTH', active: false },
+  { id: 'b1', name: 'Sprint', project: 'Arches', projectKey: 'ARC', active: true },
+  { id: 'b2', name: 'Nächster Schritt', project: 'Arches', projectKey: 'ARC', active: false },
+  { id: 'b3', name: 'Sprint', project: 'Other', projectKey: 'OTH', active: false },
 ];
 
-// Aktionen mit Aufzeichnung; path ist der Pfad unter /p/:pid
+// Aktionen mit Aufzeichnung; path ist der Pfad ohne führenden Schrägstrich
 function fakeActions(path = 'board', theme = 'terminal', history: string[] = []) {
   const actions = {
     path: () => path,
@@ -136,10 +136,31 @@ describe('Terminal-Befehle', () => {
     expect(commonPrefix(['cd sessions', 'cd settings'])).toBe('cd se');
   });
 
-  it('liest den Pfad unter dem Projekt aus der Adresse', () => {
-    expect(pathUnderProject('/p/p1/board/t/ARC-0001', 'p1')).toBe('board/t/ARC-0001');
-    expect(pathUnderProject('/p/mein%20projekt/docs/', 'mein projekt')).toBe('docs');
-    expect(pathUnderProject('/anderswo', 'p1')).toBe('');
+  it('liest den Pfad aus der Adresse der flachen Routen', () => {
+    expect(pathUnderRoot('/board', '?ticket=ARC-0001')).toBe('board/t/ARC-0001');
+    expect(pathUnderRoot('/board', '')).toBe('board');
+    expect(pathUnderRoot('/board/', '?board=b1')).toBe('board');
+    expect(pathUnderRoot('/sessions/abc-123')).toBe('sessions/abc-123');
+    expect(pathUnderRoot('/settings/')).toBe('settings');
+    expect(pathUnderRoot('/')).toBe('');
+    expect(pathUnderRoot('/board', `?ticket=${'x'.repeat(65)}`)).toBe('board');
+    expect(pathUnderRoot('/sessions/%E0%A4%A')).toBe('sessions/%E0%A4%A');
+  });
+
+  it('macht aus einem Terminal-Pfad die Route des Hosts', () => {
+    expect(routeFor('board')).toBe('/board');
+    expect(routeFor('sessions')).toBe('/sessions');
+    expect(routeFor('board/t/ARC-0001')).toBe('/board?ticket=ARC-0001');
+    expect(routeFor('board/t/A B&C')).toBe('/board?ticket=A%20B%26C');
+  });
+
+  it('kennt die Seiten docs und guide nicht mehr', async () => {
+    for (const name of ['docs', 'guide', 'anleitung']) {
+      const actions = fakeActions();
+      expect(plain(await runCommand(`cd ${name}`, actions))[0]).toBe(`cd: kein solcher Bereich: ${name}`);
+      expect(actions.go).not.toHaveBeenCalled();
+    }
+    expect(plain(await runCommand('cd xyz', fakeActions()))[1]).toBe('Bereiche: board  inbox  dashboard  questions  sessions  settings');
   });
 
   it('zeigt mit fetch (auch neofetch) Logo, Board, Zähler, Nutzung und Theme', async () => {

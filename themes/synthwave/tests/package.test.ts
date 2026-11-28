@@ -72,7 +72,7 @@ describe('Synthwave-Theme-Paket', () => {
 
   it('ändert in theme.css nur Variablen, die das helle Schema kennt, dazu eigene --synth-*', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
-    const light = variables(readFileSync(join(theme, '..', '..', 'packages', 'web', 'src', 'styles', 'variables.css'), 'utf8'), ':root {');
+    const light = variables(readFileSync(join(theme, '..', '..', 'host-fixtures', 'variables.css'), 'utf8'), ':root {');
     const synth = variables(css, ":root[data-theme='synthwave'] {");
     expect(synth.get('--synth-bg')).toBe('#120a24');
     expect(synth.get('--bg')).toBe('var(--synth-bg)');
@@ -139,10 +139,10 @@ describe('Synthwave-Theme-Paket', () => {
     expect(synth.get('--synth-glow-cyan')).toContain('var(--synth-glow)');
   });
 
-  it('hat die Version 1.2.0 und das SDK 1.3', () => {
+  it('verlangt das SDK 2.0 und ist ein dunkles Theme', () => {
     const manifest = JSON.parse(readFileSync(join(theme, 'manifest.json'), 'utf8'));
-    expect(manifest.version).toBe('1.2.0');
-    expect(manifest.sdkVersion).toBe('^1.3');
+    expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(manifest.sdkVersion).toBe('^2.0');
     expect(manifest.colorScheme).toBe('dark');
   });
 

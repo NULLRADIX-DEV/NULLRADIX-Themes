@@ -2,5 +2,5 @@
 import type { ThemeSettingsSchema } from '@nullradix/theme-sdk';
 
 export const MINECRAFT_SETTINGS = {
-  sounds: { type: 'boolean', label: 'Sounds', hint: 'Klick- und Menü-Töne aus Minecraft', default: true },
+  sounds: { type: 'boolean', label: 'Sounds', hint: 'Click and menu sounds from Minecraft', default: true },
 } as const satisfies ThemeSettingsSchema;

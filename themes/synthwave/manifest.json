@@ -1,9 +1,9 @@
 {
   "id": "synthwave",
   "name": "Synthwave",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "author": "NULLRADIX",
-  "sdkVersion": "^1.3",
+  "sdkVersion": "^2.0",
   "colorScheme": "dark",
   "startColor": "#120a24",
   "preview": "assets/preview.png",
@@ -13,7 +13,7 @@
   "settingsSchema": {
     "palette": {
       "type": "select",
-      "label": "Farbschema",
+      "label": "Color scheme",
       "options": [
         { "value": "outrun", "label": "Outrun" },
         { "value": "miami", "label": "Miami" },
@@ -23,39 +23,39 @@
     },
     "glow": {
       "type": "select",
-      "label": "Leuchten",
-      "hint": "Stärke des Neon-Leuchtens an Rahmen und Überschriften",
+      "label": "Glow",
+      "hint": "Strength of the neon glow on frames and headings",
       "options": [
         { "value": "normal", "label": "Normal" },
-        { "value": "low", "label": "Dezent" },
-        { "value": "high", "label": "Voll" }
+        { "value": "low", "label": "Subtle" },
+        { "value": "high", "label": "Full" }
       ],
       "default": "normal"
     },
     "horizon": {
       "type": "select",
-      "label": "Horizont",
-      "hint": "Neon-Gitter am unteren Rand",
+      "label": "Horizon",
+      "hint": "Neon grid at the bottom edge",
       "options": [
-        { "value": "animated", "label": "Bewegt" },
+        { "value": "animated", "label": "Moving" },
         { "value": "still", "label": "Still" },
-        { "value": "off", "label": "Aus" }
+        { "value": "off", "label": "Off" }
       ],
       "default": "animated"
     },
     "sky": {
       "type": "select",
-      "label": "Himmel",
+      "label": "Sky",
       "options": [
-        { "value": "auto", "label": "Nach Tageszeit" },
-        { "value": "dawn", "label": "Morgenrot" },
-        { "value": "day", "label": "Tag" },
-        { "value": "dusk", "label": "Dämmerung" },
-        { "value": "night", "label": "Nacht" }
+        { "value": "auto", "label": "By time of day" },
+        { "value": "dawn", "label": "Dawn" },
+        { "value": "day", "label": "Day" },
+        { "value": "dusk", "label": "Dusk" },
+        { "value": "night", "label": "Night" }
       ],
       "default": "auto"
     },
-    "vhs": { "type": "boolean", "label": "VHS-Effekte", "hint": "Scanlines, dunkle Ränder und Bildstörung beim Seitenwechsel", "default": false },
-    "boot": { "type": "boolean", "label": "Startanimation", "hint": "Sonnenaufgang über dem Gitter beim Laden der Oberfläche", "default": true }
+    "vhs": { "type": "boolean", "label": "VHS effects", "hint": "Scanlines, dark edges and picture noise on page changes", "default": false },
+    "boot": { "type": "boolean", "label": "Start animation", "hint": "Sunrise over the grid while the interface loads", "default": true }
   }
 }

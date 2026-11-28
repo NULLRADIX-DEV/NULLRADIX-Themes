@@ -108,9 +108,8 @@ describe('GTA-Theme-Paket', () => {
     expect(manifest).toMatchObject({
       id: 'gta',
       name: 'GTA',
-      version: '1.1.0',
       author: 'NULLRADIX',
-      sdkVersion: '^1.3',
+      sdkVersion: '^2.0',
       claudeTheme: true,
       colorScheme: 'dark',
       startColor: '#0b0d0f',

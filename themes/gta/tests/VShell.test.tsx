@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { VShell } from '../src/v/VShell.js';
-import { fakeGame, fakeHost, renderWithGame } from './helpers/fakes.js';
+import { fakeGame, fakeHost, NOVA_BOARD, renderWithGame } from './helpers/fakes.js';
 
 afterEach(cleanup);
 
@@ -43,7 +43,7 @@ describe('VShell', () => {
   });
 
   it('nennt mit aktuellem Board auch das Projekt davor', () => {
-    const host = fakeHost({ boards: { ...fakeHost().boards, current: { project: 'p1', board: 1 } } });
+    const host = fakeHost({ boards: { ...fakeHost().boards, current: { project: 'NOVA', board: NOVA_BOARD } } });
     renderWithGame(<VShell content={content} />, fakeGame(), host);
     expect(part('zone')!.querySelector('.gta-v-zone-board')?.textContent).toBe('Nova · Nova Shop');
   });

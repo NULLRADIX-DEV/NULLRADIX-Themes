@@ -14,7 +14,7 @@ export type OutputBlock = { kind: 'line'; cells: OutputCell[] } | { kind: 'table
 
 /** Board, wie es die Befehle kennen */
 export interface TerminalBoard {
-  id: number;
+  id: string;
   name: string;
   /** Anzeigename des Projekts */
   project: string;
@@ -32,7 +32,7 @@ export interface TerminalSection {
 
 /** Was die Befehle in der Oberfläche auslösen und lesen können (umgesetzt mit den Hooks des Theme-SDK) */
 export interface TerminalActions {
-  /** Pfad unter /p/:pid, z. B. „board/t/ARC-0001“ */
+  /** Pfad ohne führenden Schrägstrich, z. B. „board/t/ARC-0001“ (Route /board?ticket=ARC-0001) */
   path(): string;
   /** Bereiche der Hauptnavigation samt Zählern */
   sections(): TerminalSection[];
@@ -89,15 +89,13 @@ interface Command {
   pool?(data: CompletionData): string[];
 }
 
-// Bereiche der Hauptnavigation von NULLRADIX; der erste Name ist der angezeigte, die übrigen sind deutsche Zweitnamen
+// Bereiche der Hauptnavigation von NULLRADIX (die Seiten des Hosts); der erste Name ist der angezeigte, die übrigen sind deutsche Zweitnamen
 export const TERMINAL_SECTIONS: Section[] = [
   { route: 'board', names: ['board'] },
   { route: 'inbox', names: ['inbox', 'aufgaben'] },
   { route: 'dashboard', names: ['dashboard'] },
-  { route: 'sessions', names: ['sessions'] },
   { route: 'questions', names: ['questions', 'fragen'] },
-  { route: 'docs', names: ['docs'] },
-  { route: 'guide', names: ['guide', 'anleitung'] },
+  { route: 'sessions', names: ['sessions'] },
   { route: 'settings', names: ['settings', 'einstellungen'] },
 ];
 
@@ -191,7 +189,7 @@ const cd: Command = {
   usage: 'cd <bereich> · cd .. · cd ~',
   summary: 'Bereich wechseln',
   details: [
-    'Bereiche: board, inbox (aufgaben), dashboard, sessions, questions (fragen), docs, guide (anleitung), settings (einstellungen).',
+    'Bereiche: board, inbox (aufgaben), dashboard, questions (fragen), sessions, settings (einstellungen).',
     'Ein Anfang genügt, solange er eindeutig ist; cd .. geht eine Stufe nach oben, cd ~ zurück aufs Board.',
   ],
   examples: ['cd inbox', 'cd sess', 'cd ..'],

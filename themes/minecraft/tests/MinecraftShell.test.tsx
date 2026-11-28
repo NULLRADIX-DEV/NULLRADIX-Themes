@@ -28,20 +28,17 @@ const ready: MinecraftResources = { phase: 'ready', done: 21, total: 21, urls, s
 
 const NAV: Array<[NavItem['id'], string]> = [
   ['board', 'Board'],
+  ['inbox', 'Inbox'],
   ['dashboard', 'Dashboard'],
-  ['inbox', 'Meine Aufgaben'],
+  ['questions', 'Questions'],
   ['sessions', 'Sessions'],
-  ['questions', 'Fragen'],
-  ['docs', 'Dokumente'],
-  ['search', 'Suche'],
-  ['guide', 'Anleitung'],
-  ['settings', 'Einstellungen'],
+  ['settings', 'Settings'],
 ];
 
-// Host mit 9 Zielen; `active` wählt das offene Ziel (null = Titelbildschirm)
+// Host with 6 targets like the real one; `active` wählt das offene Ziel (null = Titelbildschirm)
 function fakeHost(active: NavItem['id'] | null = 'board'): ThemeHost {
   return {
-    nav: NAV.map(([id, label]) => ({ id, label, href: `/p/p1/${id}`, active: id === active })),
+    nav: NAV.map(([id, label]) => ({ id, label, href: `/${id}`, active: id === active })),
     boards: { current: null, projects: [], boards: [], loading: false, choose: vi.fn() },
     usage: { enabled: false, available: false, reason: null, fiveHour: null, sevenDay: null },
     settings: { values: null, loading: true, update: vi.fn(async () => {}) },
@@ -105,20 +102,20 @@ describe('Theme-Definition', () => {
 });
 
 describe('Hotbar', () => {
-  it('ist die Hauptnavigation mit 9 Feldern in der Reihenfolge des Hosts', () => {
+  it('ist die Hauptnavigation mit einem Feld je Seite in der Reihenfolge des Hosts', () => {
     renderShell(fakeHost());
     const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     const links = within(hotbar).getAllByRole('link');
-    expect(links).toHaveLength(9);
-    expect(links.map((l) => l.getAttribute('href'))).toEqual(NAV.map(([id]) => `/p/p1/${id}`));
-    expect(links[2].textContent).toContain('Meine Aufgaben');
+    expect(links).toHaveLength(6);
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(NAV.map(([id]) => `/${id}`));
+    expect(links[1].textContent).toContain('Inbox');
   });
 
   it('das aktive Feld trägt aria-current=page und den Auswahl-Rahmen', () => {
-    renderShell(fakeHost('docs'));
+    renderShell(fakeHost('sessions'));
     const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     const active = within(hotbar).getByRole('link', { current: 'page' });
-    expect(active.getAttribute('href')).toBe('/p/p1/docs');
+    expect(active.getAttribute('href')).toBe('/sessions');
     expect(active.classList.contains('mc-hotbar-slot--selected')).toBe(true);
     expect(hotbar.querySelectorAll('.mc-hotbar-slot--selected')).toHaveLength(1);
   });
@@ -128,16 +125,18 @@ describe('Hotbar', () => {
     renderShell(host);
     const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     fireEvent.click(within(hotbar).getByRole('link', { name: /Sessions/ }));
-    expect(host.navigate).toHaveBeenCalledWith('/p/p1/sessions');
+    expect(host.navigate).toHaveBeenCalledWith('/sessions');
   });
 
   it('Tasten 1–9 wählen das Feld, nicht in Eingabefeldern und nicht mit Strg/Alt', () => {
     const host = fakeHost();
     const { container } = renderShell(host);
     fireEvent.keyDown(document.body, { key: '3' });
-    expect(host.navigate).toHaveBeenLastCalledWith('/p/p1/inbox');
+    expect(host.navigate).toHaveBeenLastCalledWith('/dashboard');
+    fireEvent.keyDown(document.body, { key: '6' });
+    expect(host.navigate).toHaveBeenLastCalledWith('/settings');
+    // there is no seventh field
     fireEvent.keyDown(document.body, { key: '9' });
-    expect(host.navigate).toHaveBeenLastCalledWith('/p/p1/settings');
     expect(host.navigate).toHaveBeenCalledTimes(2);
 
     fireEvent.keyDown(document.body, { key: '2', ctrlKey: true });
@@ -153,20 +152,20 @@ describe('Hotbar', () => {
     renderShell(host);
     const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     fireEvent.wheel(hotbar, { deltaY: 100 });
-    expect(host.navigate).toHaveBeenLastCalledWith('/p/p1/dashboard');
+    expect(host.navigate).toHaveBeenLastCalledWith('/inbox');
     cleanup();
 
     const host2 = fakeHost('board');
     renderShell(host2);
     fireEvent.wheel(screen.getByRole('navigation', { name: 'Hauptnavigation' }), { deltaY: -100 });
-    expect(host2.navigate).toHaveBeenLastCalledWith('/p/p1/settings');
+    expect(host2.navigate).toHaveBeenLastCalledWith('/settings');
   });
 
   it('zeigt die Item-Symbole über den Asset-Proxy', () => {
     renderShell(fakeHost());
     const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     const icons = hotbar.querySelectorAll('img');
-    expect(icons).toHaveLength(9);
+    expect(icons).toHaveLength(6);
     expect(icons[0].getAttribute('src')).toBe(urls[NAV_ITEM_TEXTURE.board]);
   });
 });
@@ -181,8 +180,8 @@ describe('Titelmenü', () => {
     await user.click(button);
     const menu = screen.getByRole('menu', { name: 'Hauptmenü' });
     const items = within(menu).getAllByRole('menuitem');
-    expect(items).toHaveLength(10);
-    expect(items[9].textContent).toContain('Suchen …');
+    expect(items).toHaveLength(7);
+    expect(items[6].textContent).toContain('Suchen …');
     expect(document.activeElement).toBe(items[0]);
     expect(button.getAttribute('aria-expanded')).toBe('true');
   });
@@ -196,9 +195,9 @@ describe('Titelmenü', () => {
     await user.keyboard('{ArrowDown}');
     expect(document.activeElement).toBe(items[1]);
     await user.keyboard('{ArrowUp}{ArrowUp}');
-    expect(document.activeElement).toBe(items[9]);
+    expect(document.activeElement).toBe(items[6]);
     await user.keyboard('{ArrowUp}{Enter}');
-    expect(host.navigate).toHaveBeenCalledWith('/p/p1/settings');
+    expect(host.navigate).toHaveBeenCalledWith('/settings');
     expect(screen.queryByRole('menu', { name: 'Hauptmenü' })).toBeNull();
   });
 
@@ -239,7 +238,7 @@ describe('Titelmenü', () => {
 describe('Seite und Kopfzeile', () => {
   it('die Seite steht im Panel mit dem Seitentitel, die Bausteine des Hosts in der Kopfzeile', () => {
     renderShell(fakeHost('inbox'));
-    const panel = screen.getByRole('region', { name: 'Meine Aufgaben' });
+    const panel = screen.getByRole('region', { name: 'Inbox' });
     expect(within(panel).getByText('teil-seite')).toBeTruthy();
     const header = screen.getByRole('banner');
     for (const part of ['teil-suche', 'teil-board', 'teil-verbrauch', 'teil-status']) {
@@ -263,6 +262,7 @@ describe('Seite und Kopfzeile', () => {
       done: 0,
       total: 21,
       urls: {},
+      soundUrls: {},
       error: { status: null, code: 'network', message: 'x', offline: true },
       retry: () => {},
     };
@@ -272,9 +272,9 @@ describe('Seite und Kopfzeile', () => {
     const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
     expect(hotbar.querySelectorAll('img')).toHaveLength(0);
     fireEvent.click(within(hotbar).getByRole('link', { name: /Dashboard/ }));
-    expect(host.navigate).toHaveBeenCalledWith('/p/p1/dashboard');
-    fireEvent.keyDown(document.body, { key: '5' });
-    expect(host.navigate).toHaveBeenLastCalledWith('/p/p1/questions');
+    expect(host.navigate).toHaveBeenCalledWith('/dashboard');
+    fireEvent.keyDown(document.body, { key: '4' });
+    expect(host.navigate).toHaveBeenLastCalledWith('/questions');
   });
 });
 

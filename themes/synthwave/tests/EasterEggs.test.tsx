@@ -29,8 +29,8 @@ afterEach(() => {
 });
 
 const NAV: NavItem[] = [
-  { id: 'board', label: 'Board', href: '/p/p1/board', active: true },
-  { id: 'dashboard', label: 'Dashboard', href: '/p/p1/dashboard', active: false },
+  { id: 'board', label: 'Board', href: '/board', active: true },
+  { id: 'dashboard', label: 'Dashboard', href: '/dashboard', active: false },
 ];
 
 function host(): ThemeHost {

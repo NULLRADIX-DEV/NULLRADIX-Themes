@@ -79,12 +79,12 @@ describe('SaStats', () => {
     expect(turfs.filter((turf) => turf.hasAttribute('data-empty')).map((turf) => turf.getAttribute('data-turf'))).toEqual(['in_planning']);
     expect([...panel('Reviere').querySelectorAll('.gta-sa-legend li')].map((li) => li.textContent)).toEqual([
       'Backlog 1',
-      'Wartet 1',
-      'In Planung 0',
-      'Geplant 1',
-      'In Arbeit 1',
-      'Blockiert 1',
-      'Erledigt 2',
+      'Waiting 1',
+      'In planning 0',
+      'Planned 1',
+      'In progress 1',
+      'Blocked 1',
+      'Done 2',
     ]);
   });
 

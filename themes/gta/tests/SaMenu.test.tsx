@@ -22,29 +22,27 @@ describe('SaMenu', () => {
     renderWithGame(<SaMenu />);
     expect(links().map((link) => link.querySelector('.gta-sa-menu-label')?.textContent)).toEqual([
       'Board',
+      'Inbox',
       'Dashboard',
-      'Meine Aufgaben',
+      'Questions',
       'Sessions',
-      'Fragen',
-      'Docs',
-      'Anleitung',
-      'Einstellungen',
+      'Settings',
     ]);
-    expect(links().map((link) => link.querySelector('.gta-sa-menu-count')?.textContent ?? null)).toEqual([null, null, '2', null, '1', null, null, null]);
+    expect(links().map((link) => link.querySelector('.gta-sa-menu-count')?.textContent ?? null)).toEqual([null, '2', null, '1', null, null]);
     for (const link of links()) expect(link.querySelector('svg.gta-sa-icon')?.getAttribute('aria-hidden')).toBe('true');
-    expect(links()[0]!.getAttribute('href')).toBe('/p/p1/board');
+    expect(links()[0]!.getAttribute('href')).toBe('/board');
   });
 
   it('der aktive Eintrag ist als aktuelle Seite markiert', () => {
-    renderWithGame(<SaMenu />, fakeGame(), fakeHost({ nav: fakeNav('docs') }));
-    expect(links().filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.textContent)).toEqual(['Docs']);
+    renderWithGame(<SaMenu />, fakeGame(), fakeHost({ nav: fakeNav('sessions') }));
+    expect(links().filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.textContent)).toEqual(['Sessions']);
   });
 
   it('ein Klick wechselt die Seite über den Host', () => {
     const host = fakeHost();
     renderWithGame(<SaMenu />, fakeGame(), host);
     fireEvent.click(within(nav()).getByRole('link', { name: /Sessions/ }));
-    expect(host.navigate).toHaveBeenCalledWith('/p/p1/sessions');
+    expect(host.navigate).toHaveBeenCalledWith('/sessions');
   });
 
   it('der Eintrag Stats öffnet das Stats-Menü und nimmt die übergebene Referenz', () => {

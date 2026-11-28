@@ -1,22 +1,15 @@
 // @vitest-environment jsdom
-// Slots NavIcon, Icon und Progress sowie das Mermaid-Aussehen des Pakets in den Kern-Komponenten: das Paket wird angemeldet wie nach dem Laden der main.js
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+// Slots NavIcon, Icon and Progress and the Mermaid look of the package: rendered straight from the theme definition
+import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { BoardIcon, CogIcon } from '../../../packages/web/src/components/NavIcons.js';
-import { EmptyState } from '../../../packages/web/src/components/EmptyState.js';
-import { ProgressRing } from '../../../packages/web/src/components/ProgressRing.js';
-import { SelectionPopover } from '../../../packages/web/src/components/SelectionPopover.js';
-import { registerTheme, unregisterTheme } from '../../../packages/web/src/theme/registry.js';
 import theme from '../src/main.js';
 import { WIN95_CORE_ICONS, WIN95_ICONS } from '../src/Win95Icons.js';
 
-beforeAll(() => registerTheme(theme));
-afterAll(() => unregisterTheme('win95'));
+afterEach(cleanup);
 
-afterEach(() => {
-  cleanup();
-  delete document.documentElement.dataset.theme;
-});
+const NavIcon = theme.slots.NavIcon!;
+const Icon = theme.slots.Icon!;
+const Progress = theme.slots.Progress!;
 
 describe('Pixel-Symbole „Windows 95“', () => {
   it('hat je Symbol höchstens 16 Zeilen zu je 16 Pixeln aus der Palette', () => {
@@ -26,15 +19,11 @@ describe('Pixel-Symbole „Windows 95“', () => {
     }
   });
 
-  it('zeigt im Schema „Windows 95“ das Pixel-Symbol statt des Linien-Symbols', () => {
-    const { container, unmount } = render(<BoardIcon />);
-    expect(container.querySelector('.w95-pixel-icon')).toBeNull();
-    unmount();
-    document.documentElement.dataset.theme = 'win95';
+  it('zeigt im Slot NavIcon das Pixel-Symbol jedes Bereichs', () => {
     const win95 = render(
       <>
-        <BoardIcon />
-        <CogIcon />
+        <NavIcon name="board" />
+        <NavIcon name="settings" />
       </>,
     );
     expect(win95.container.querySelectorAll('svg.w95-pixel-icon')).toHaveLength(2);
@@ -45,25 +34,20 @@ describe('Pixel-Symbole „Windows 95“', () => {
     for (const icon of Object.values(WIN95_CORE_ICONS)) expect(WIN95_ICONS[icon], icon).toBeDefined();
   });
 
-  it('zeigt im Leerzustand das Hinweis-Symbol statt der Linien-Grafik', () => {
-    const plain = render(<EmptyState title="Leer" />);
-    expect(plain.container.querySelector('.w95-pixel-icon')).toBeNull();
-    plain.unmount();
-    document.documentElement.dataset.theme = 'win95';
-    const { container } = render(<EmptyState title="Leer" />);
-    expect(container.querySelectorAll('.state.empty > svg')).toHaveLength(1);
-    expect(container.querySelector('.state.empty > svg.w95-pixel-icon .w95-px-b')).toBeTruthy();
+  it('zeigt im Slot Icon für den Leerzustand das Hinweis-Symbol', () => {
+    const { container } = render(<Icon name="empty" />);
+    expect(container.querySelectorAll('svg.w95-pixel-icon')).toHaveLength(1);
+    expect(container.querySelector('svg.w95-pixel-icon .w95-px-b, svg.w95-pixel-icon rect[class*="w95-px-b"]')).toBeTruthy();
   });
 
-  it('zeigt an der Textauswahl Bleistift und Sprechblase als Pixel-Symbole', () => {
-    document.documentElement.dataset.theme = 'win95';
-    const noop = () => {};
+  it('zeigt im Slot Icon für die Textauswahl Bleistift und Sprechblase als Pixel-Symbole', () => {
     const { container } = render(
-      <SelectionPopover quote="x" top={0} left={0} composing={false} error={null} editable onEdit={noop} onRevise={noop} onCompose={noop} onSave={async () => {}} onClose={noop} />,
+      <>
+        <Icon name="edit" />
+        <Icon name="comment" />
+      </>,
     );
-    expect(container.querySelector('[aria-label="Bearbeiten"] .w95-pixel-icon')).toBeTruthy();
-    expect(container.querySelector('[aria-label="Kommentieren"] .w95-pixel-icon')).toBeTruthy();
-    expect(container.querySelector('.material-icons')).toBeNull();
+    expect(container.querySelectorAll('svg.w95-pixel-icon')).toHaveLength(2);
   });
 
   it('zeichnet Mermaid wie erhabene Knöpfe in der Systemschrift', () => {
@@ -76,10 +60,8 @@ describe('Pixel-Symbole „Windows 95“', () => {
 
 describe('Schrittanzeige „Windows 95“', () => {
   it('zeigt die Belegungs-Torte mit Erledigt, Offen und Gesamt', () => {
-    document.documentElement.dataset.theme = 'win95';
-    const { container } = render(<ProgressRing done={2} total={4} />);
+    const { container } = render(<Progress done={2} total={4} label="Fortschritt der Schritte" caption="Schritte erledigt" />);
     expect(screen.getByRole('img', { name: 'Fortschritt der Schritte: 50 %' })).toBeTruthy();
-    expect(container.querySelector('.progress-ring')).toBeNull();
     expect(screen.getByText('50 % erledigt')).toBeTruthy();
     const values = [...container.querySelectorAll('.w95-pie-legend dd')].map((dd) => dd.textContent);
     expect(values).toEqual(['2', '2', '4']);
@@ -87,11 +69,10 @@ describe('Schrittanzeige „Windows 95“', () => {
   });
 
   it('füllt die Oberseite bei allen Schritten ganz und lässt sie ohne Schritte leer', () => {
-    document.documentElement.dataset.theme = 'win95';
-    const full = render(<ProgressRing done={3} total={3} />);
+    const full = render(<Progress done={3} total={3} label="Schritte" caption="erledigt" />);
     expect(full.container.querySelector('ellipse.w95-pie-done')).toBeTruthy();
     full.unmount();
-    const empty = render(<ProgressRing done={0} total={0} />);
+    const empty = render(<Progress done={0} total={0} label="Schritte" caption="erledigt" />);
     expect(empty.container.querySelector('.w95-pie-done')).toBeNull();
     expect(empty.container.querySelector('.w95-pie-done-side')).toBeNull();
   });

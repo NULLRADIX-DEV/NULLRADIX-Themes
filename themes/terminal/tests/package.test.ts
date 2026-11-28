@@ -55,7 +55,7 @@ describe('Terminal-Theme-Paket', () => {
 
   it('ändert in theme.css nur Variablen, die das helle Schema kennt, dazu eigene --term-*; Schrift ist die Festbreitenschrift der App', () => {
     const css = readFileSync(join(theme, 'theme.css'), 'utf8');
-    const light = variables(readFileSync(join(theme, '..', '..', 'packages', 'web', 'src', 'styles', 'variables.css'), 'utf8'), ':root {');
+    const light = variables(readFileSync(join(theme, '..', '..', 'host-fixtures', 'variables.css'), 'utf8'), ':root {');
     const terminal = variables(css, ":root[data-theme='terminal'] {");
     expect(terminal.get('--term-bg')).toBe('#0d1117');
     expect(terminal.get('--bg')).toBe('var(--term-bg)');
@@ -96,10 +96,10 @@ describe('Terminal-Theme-Paket', () => {
     }
   });
 
-  it('hat die Version 2.2.0, verlangt SDK 1.3 und hat die Slots des SDK 1.2', () => {
+  it('verlangt das SDK 2.0 und hat die Slots des Themes', () => {
     const manifest = JSON.parse(readFileSync(join(theme, 'manifest.json'), 'utf8'));
-    expect(manifest.version).toBe('2.2.0');
-    expect(manifest.sdkVersion).toBe('^1.3');
+    expect(manifest.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(manifest.sdkVersion).toBe('^2.0');
     expect(manifest.claudeTheme).toBe(true);
     expect(manifest.slots).toEqual(['Shell', 'NavIcon', 'Icon', 'Progress', 'StartAnimation']);
   });

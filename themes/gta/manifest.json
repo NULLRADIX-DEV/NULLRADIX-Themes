@@ -1,9 +1,9 @@
 {
   "id": "gta",
   "name": "GTA",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "author": "NULLRADIX",
-  "sdkVersion": "^1.3",
+  "sdkVersion": "^2.0",
   "colorScheme": "dark",
   "startColor": "#0b0d0f",
   "preview": "assets/preview.png",
@@ -13,8 +13,8 @@
   "settingsSchema": {
     "style": {
       "type": "select",
-      "label": "Stil",
-      "hint": "Rahmen im Look von GTA V (Pausenmenü) oder San Andreas (Menüliste)",
+      "label": "Style",
+      "hint": "Frame in the look of GTA V (pause menu) or San Andreas (menu list)",
       "options": [
         { "value": "v", "label": "GTA V" },
         { "value": "sa", "label": "San Andreas" }
@@ -23,18 +23,18 @@
     },
     "accent": {
       "type": "select",
-      "label": "Akzentfarbe",
-      "hint": "Farbe der Auswahl in Menü und Reitern",
+      "label": "Accent color",
+      "hint": "Color of the selection in menu and tabs",
       "options": [
-        { "value": "blau", "label": "Blau" },
-        { "value": "gruen", "label": "Grün" },
+        { "value": "blau", "label": "Blue" },
+        { "value": "gruen", "label": "Green" },
         { "value": "orange", "label": "Orange" }
       ],
       "default": "blau"
     },
-    "radar": { "type": "boolean", "label": "Radar", "hint": "Minimap bzw. Radar unten links mit den Tickets des Boards", "default": true },
-    "banners": { "type": "boolean", "label": "Banner", "hint": "Mission Passed, Busted, Wasted und Handy-Meldungen zu neuen Fragen", "default": true },
-    "boot": { "type": "boolean", "label": "Ladebildschirm", "hint": "Ladebildschirm beim Öffnen der Oberfläche", "default": true },
-    "cheats": { "type": "boolean", "label": "Cheats", "hint": "Tastenfolgen wie HESOYAM; ändern nur die Anzeige", "default": true }
+    "radar": { "type": "boolean", "label": "Radar", "hint": "Minimap or radar at the bottom left with the tickets of the board", "default": true },
+    "banners": { "type": "boolean", "label": "Banners", "hint": "Mission Passed, Busted, Wasted and phone messages about new questions", "default": true },
+    "boot": { "type": "boolean", "label": "Loading screen", "hint": "Loading screen when the interface opens", "default": true },
+    "cheats": { "type": "boolean", "label": "Cheats", "hint": "Key sequences such as HESOYAM; they change the display only", "default": true }
   }
 }

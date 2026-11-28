@@ -10,11 +10,11 @@ import theme from '../src/main.js';
 afterEach(cleanup);
 
 const NAV: NavItem[] = [
-  { id: 'board', label: 'Board', href: '/p/p1/board', active: false },
-  { id: 'inbox', label: 'Meine Aufgaben', href: '/p/p1/inbox', active: false, badge: 3 },
-  { id: 'dashboard', label: 'Dashboard', href: '/p/p1/dashboard', active: false },
-  { id: 'sessions', label: 'Sessions', href: '/p/p1/sessions', active: true },
-  { id: 'settings', label: 'Einstellungen', href: '/p/p1/settings', active: false },
+  { id: 'board', label: 'Board', href: '/board', active: false },
+  { id: 'inbox', label: 'Meine Aufgaben', href: '/inbox', active: false, badge: 3 },
+  { id: 'dashboard', label: 'Dashboard', href: '/dashboard', active: false },
+  { id: 'sessions', label: 'Sessions', href: '/sessions', active: true },
+  { id: 'settings', label: 'Einstellungen', href: '/settings', active: false },
 ];
 
 // Host mit Navigation, Bausteinen und gespeicherten Einstellungen des Themes
@@ -81,7 +81,7 @@ describe('Rahmen „Kassettendeck“', () => {
     renderShell();
     const links = within(screen.getByRole('navigation', { name: 'Hauptnavigation' })).getAllByRole('link');
     const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
-    expect(active.map((a) => a.getAttribute('href'))).toEqual(['/p/p1/sessions']);
+    expect(active.map((a) => a.getAttribute('href'))).toEqual(['/sessions']);
     expect(active[0]!.className).toContain('active');
     expect(active[0]!.querySelector('.synth-eq')?.getAttribute('aria-hidden')).toBe('true');
     expect(active[0]!.querySelectorAll('.synth-eq i')).toHaveLength(3);

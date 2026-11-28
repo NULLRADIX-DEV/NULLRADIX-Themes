@@ -11,7 +11,6 @@ const START_LINKS: Array<[NavIconName, string]> = [
   ['board', 'Board'],
   ['dashboard', 'Dashboard'],
   ['sessions', 'Sessions'],
-  ['guide', 'Anleitung'],
   ['settings', 'Einstellungen'],
 ];
 
