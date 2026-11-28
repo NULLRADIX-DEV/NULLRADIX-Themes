@@ -1,16 +1,13 @@
-/* „Terminal“: modernes Terminal, dunkel mit den 16 ANSI-Farben, Akzent (Prompt) in ANSI-Grün, Blau für Pfade und Links,
-   alles in Festbreitenschrift, ohne Rundungen und Schatten. Die Einstellungen des Themes setzt die Shell als data-term-* auf
-   <html>: Schrift (data-term-font, -size, -ligatures), Symbole (data-term-icons), Farbschema (data-term-palette) und Effekte
-   (data-term-crt, -blink). Jedes Farbschema setzt nur Grundwerte (--term-bg … und --term-ansi-*); alle Variablen des Kerns
-   leiten sich daraus ab, getönte Flächen als Mischung der ANSI-Farbe mit dem Hintergrund. --term-* gilt nur in diesem Theme.
-
-   Schriften (assets/fonts, nur latin-Untermengen, je 400 und 600):
-   JetBrains Mono – Copyright 2020 The JetBrains Mono Project Authors (github.com/JetBrains/JetBrainsMono), aus @fontsource/jetbrains-mono 5.3.0
-   IBM Plex Mono – Copyright 2017 IBM Corp., aus @fontsource/ibm-plex-mono 5.3.0
-   Beide stehen unter der SIL Open Font License 1.1 (openfontlicense.org).
-   Term Symbols – Teilmenge von „Symbols Nerd Font Mono“ (Nerd Fonts, Copyright (c) 2014 Ryan L McIntyre, MIT-Lizenz; die
-   enthaltenen Glyphen stammen aus Font Awesome, Material Design Icons und Octicons unter OFL 1.1 bzw. MIT). Enthält genau die
-   Codepoints aus GLYPHS.nerd in src/glyphs.tsx; wer dort etwas ändert, schneidet die Datei neu (subset-font, woff2). */
+/* Terminal: dark terminal with the 16 ANSI colors, green accent and fixed width type */
+/* The shell sets data-term-* on html: font, size, ligatures, icons, palette, crt and blink */
+/* Each palette sets base values only; --term-* is for this theme only */
+/* Fonts in assets/fonts, latin subsets at weights 400 and 600, from fontsource 5.3.0 */
+/* JetBrains Mono: Copyright 2020 The JetBrains Mono Project Authors */
+/* IBM Plex Mono: Copyright 2017 IBM Corp */
+/* Both are under the SIL Open Font License 1.1, openfontlicense.org */
+/* Term Symbols: subset of Symbols Nerd Font Mono, Copyright 2014 Ryan L McIntyre, MIT license */
+/* Its glyphs come from Font Awesome, Material Design Icons and Octicons under OFL 1.1 or MIT */
+/* Its codepoints are GLYPHS.nerd in src/glyphs.tsx; change them and cut the subset anew */
 
 @font-face {
   font-family: 'JetBrains Mono';
@@ -53,7 +50,6 @@
   unicode-range: U+E000-F8FF, U+F0000-FFFFD;
 }
 
-/* Grundwerte (GitHub Dark) und alles, was der Kern daraus bekommt */
 :root[data-theme-mode='terminal'] {
   color-scheme: dark;
   --term-bg: #0d1117;
@@ -213,7 +209,6 @@
   --term-select: color-mix(in srgb, var(--term-ansi-blue) 33%, transparent);
 }
 
-/* ---------- Farbschemata: nur Grundwerte ---------- */
 :root[data-theme-mode='terminal'][data-term-palette='dracula'] {
   --term-bg: #282a36; --term-bg-alt: #343746; --term-bg-deep: #21222c;
   --term-fg: #f8f8f2; --term-fg-soft: #e2e2dc; --term-muted: #8c95c4;
@@ -259,7 +254,6 @@
   --term-ansi-bright-red: #d57780; --term-ansi-bright-green: #b5d19c; --term-ansi-bright-yellow: #f0d9a8;
   --term-ansi-bright-blue: #9ab8d6; --term-ansi-bright-magenta: #c8a2c1; --term-ansi-bright-cyan: #8fbcbb;
 }
-/* Phosphor: einfarbig wie ein alter Monitor; Fehler und Hervorhebungen sind heller statt bunt */
 :root[data-theme-mode='terminal'][data-term-palette='green'] {
   --term-bg: #0a0f0a; --term-bg-alt: #0f1a0f; --term-bg-deep: #050805;
   --term-fg: #33ff66; --term-fg-soft: #2bd957; --term-muted: #20a443;
@@ -279,18 +273,12 @@
   --term-ansi-bright-blue: #ffd266; --term-ansi-bright-magenta: #ffe0a3; --term-ansi-bright-cyan: #ffcf5c;
 }
 
-/* ---------- Schrift ---------- */
-/* JetBrains Mono ist der Standard, auch bevor die Shell die Einstellung gesetzt hat (Startanimation) */
 :root[data-theme-mode='terminal']:not([data-term-font='plex']):not([data-term-font='geist']) { --font-mono: 'JetBrains Mono', ui-monospace, monospace; }
 :root[data-theme-mode='terminal'][data-term-font='plex'] { --font-mono: 'IBM Plex Mono', ui-monospace, monospace; }
 :root[data-theme-mode='terminal'][data-term-size='12'] { --term-fs: 12px; }
 :root[data-theme-mode='terminal'][data-term-size='14'] { --term-fs: 14px; }
 :root[data-theme-mode='terminal'][data-term-ligatures='on'] body { font-variant-ligatures: contextual; }
 
-/* Rahmen (TerminalFrame) und das Gefühl eines modernen Terminals – Festbreitenschrift überall, Linien statt Schatten, eckige
-   Ecken, Knöpfe als [ Text ], Kästchen als [x], Auswahl invertiert, keine Übergänge. Farben nur über Variablen. */
-
-/* Grundgefühl */
 :root[data-theme-mode='terminal'] body { font-size: var(--term-fs); line-height: 1.5; font-variant-ligatures: none; }
 :root[data-theme-mode='terminal'] *, :root[data-theme-mode='terminal'] *::before, :root[data-theme-mode='terminal'] *::after { transition: none !important; }
 :root[data-theme-mode='terminal'] ::selection { background: var(--term-select); }
@@ -305,10 +293,9 @@
 :root[data-theme-mode='terminal'] ::-webkit-scrollbar-thumb:hover { background: var(--line-strong); }
 :root[data-theme-mode='terminal'] ::-webkit-scrollbar-corner { background: var(--bg); }
 
-/* ---------- Rahmen: Prompt-Zeile, Navigation, Statuszeile ---------- */
 :root[data-theme-mode='terminal'] #root:has(.term-screen) { display: block; height: 100vh; height: 100dvh; }
 :root[data-theme-mode='terminal'] .term-screen { --term-topbar-h: 41px; --term-status-h: 25px; display: flex; flex-direction: column; height: 100%; background: var(--bg); }
-/* Seitenpanels (Ticket, Notiz, Blatt) zwischen Prompt-Zeile und Statuszeile, damit beide sichtbar bleiben */
+/* Side panels sit between prompt line and status line: both stay visible */
 :root[data-theme-mode='terminal'] .term-screen .db-panel { top: var(--term-topbar-h); bottom: var(--term-status-h); }
 
 :root[data-theme-mode='terminal'] .term-topbar { position: relative; z-index: 30; flex: none; box-sizing: border-box; display: flex; align-items: center; gap: 16px; height: var(--term-topbar-h); padding: 0 16px; border-bottom: 1px solid var(--line); }
@@ -330,7 +317,6 @@
 @keyframes term-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { :root[data-theme-mode='terminal'] .term-input.caret-at-end:focus + .term-ghost .term-cursor { animation: none; } }
 
-/* Ausgabe der Befehle: klappt unter der Prompt-Zeile über die Seite */
 :root[data-theme-mode='terminal'] .term-output { position: absolute; left: 0; right: 0; top: 100%; max-height: 50vh; overflow: auto; padding: 8px 16px 10px; background: var(--bg); border-bottom: 1px solid var(--accent); box-shadow: 0 12px 24px var(--sheet-shadow); white-space: pre-wrap; }
 :root[data-theme-mode='terminal'] .term-out-line { min-height: 1.5em; }
 :root[data-theme-mode='terminal'] .term-out-table { border-collapse: collapse; }
@@ -345,12 +331,10 @@
 :root[data-theme-mode='terminal'] .term-tone-highlight { color: var(--term-highlight); }
 :root[data-theme-mode='terminal'] .term-tone-hint { margin-top: 4px; color: var(--term-hint); }
 
-/* Board-Auswahl rechts in der Prompt-Zeile: schlichtes Feld mit Rahmen */
 :root[data-theme-mode='terminal'] .term-board { flex: 0 1 320px; min-width: 0; }
 
 :root[data-theme-mode='terminal'] .term-body { flex: 1; min-height: 0; display: flex; }
 
-/* Navigation als Ausgabe von „ls ~/“: aktiver Eintrag invertiert mit „>“, Zähler in eckigen Klammern */
 :root[data-theme-mode='terminal'] .term-nav.nav { flex: 0 0 240px; gap: 0; padding: 12px 0; border-right: 1px solid var(--line); overflow-y: auto; }
 :root[data-theme-mode='terminal'] .term-nav-hint { padding: 0 16px 8px; color: var(--muted); }
 :root[data-theme-mode='terminal'] .term-nav.nav a { min-height: 0; gap: 1ch; padding: 1px 16px; border-radius: 0; background: none; box-shadow: none; color: var(--text-soft); font-size: var(--term-fs); font-weight: 400; text-transform: lowercase; }
@@ -367,7 +351,6 @@
 :root[data-theme-mode='terminal'] .term-body .shell-content { flex: 1; min-width: 0; }
 :root[data-theme-mode='terminal'] .term-body .page { max-width: none; }
 
-/* Statuszeile wie in vim/tmux */
 :root[data-theme-mode='terminal'] .term-statusline { flex: none; box-sizing: border-box; display: flex; align-items: stretch; height: var(--term-status-h); background: var(--surface-alt); border-top: 1px solid var(--line); white-space: nowrap; font-size: calc(var(--term-fs) - 1px); }
 :root[data-theme-mode='terminal'] .term-statusline > * { display: flex; align-items: center; padding: 0 12px; }
 :root[data-theme-mode='terminal'] .term-mode { background: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -375,14 +358,10 @@
 :root[data-theme-mode='terminal'] .term-statusline > .term-keys { display: block; align-self: center; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
 :root[data-theme-mode='terminal'] .term-keys kbd { color: var(--text); font: inherit; }
 :root[data-theme-mode='terminal'] .term-clock { border-left: 1px solid var(--line); color: var(--text-soft); font-variant-numeric: tabular-nums; }
-/* Claude-Nutzung: kleine Ringe ohne Kürzel in einer Zeile; die genauen Werte klappen beim Darüberfahren nach oben auf */
 :root[data-theme-mode='terminal'] .term-status-usage { border-right: 1px solid var(--line); overflow: visible; }
 :root[data-theme-mode='terminal'] .term-status-usage:empty { display: none; }
 :root[data-theme-mode='terminal'] .term-status-usage .usage-meter { flex-direction: row; align-items: center; gap: 1ch; padding: 0; border: 0; background: none; font-size: calc(var(--term-fs) - 1px); }
 
-/* ---------- Bedienelemente im ganzen Schema ---------- */
-
-/* Knöpfe: [ Text ], beim Überfahren invertiert; Hauptknopf grün */
 :root[data-theme-mode='terminal'] .btn { min-height: 26px; padding: 0 4px; border: 0; border-radius: 0; background: none; color: var(--text); font-weight: 400; box-shadow: none; }
 :root[data-theme-mode='terminal'] .btn::before { content: '['; margin-right: 0.5ch; color: var(--muted); }
 :root[data-theme-mode='terminal'] .btn::after { content: ']'; margin-left: 0.5ch; color: var(--muted); }
@@ -400,14 +379,12 @@
 :root[data-theme-mode='terminal'] :is(.qx-filter.on, .segmented button.on) { background: var(--text); border-color: var(--text); color: var(--bg); box-shadow: none; }
 :root[data-theme-mode='terminal'] .segmented { gap: 0; padding: 0; border: 1px solid var(--line); border-radius: 0; background: none; }
 
-/* Eingabefelder: Rahmen, beim Fokus grün, Block-Cursor wo der Browser ihn kann */
-/* Die Prompt-Zeile (.term-input) bleibt ausgenommen: sie zeichnet ihren Cursor selbst */
+/* The prompt line is excluded because it draws its own cursor */
 :root[data-theme-mode='terminal'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.term-input), select, textarea) {
   border-color: var(--line); border-radius: 0; background-color: var(--bg); color: var(--text); caret-color: var(--accent); caret-shape: block; box-shadow: none;
 }
 :root[data-theme-mode='terminal'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.term-input), select, textarea):focus { border-color: var(--accent); box-shadow: none; outline: none; }
 
-/* Kontrollkästchen [x] und Optionsfelder (*) */
 :root[data-theme-mode='terminal'] input:is([type='checkbox'], [type='radio']) {
   -webkit-appearance: none; appearance: none; flex: none; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--muted); cursor: pointer; box-shadow: none;
 }
@@ -422,27 +399,30 @@
 :root[data-theme-mode='terminal'] input[role='switch']:is(:checked, :hover, :checked:hover):not(:disabled) { background: none; }
 :root[data-theme-mode='terminal'] input:is([type='checkbox'], [type='radio']):disabled { opacity: 0.45; cursor: default; }
 
-/* Flächen und Karten: Linie statt Schatten */
 :root[data-theme-mode='terminal'] :is(.panel, .page-section, .dash-card, .card, .db-card, .inbox-row, .state.empty) { border-radius: 0; box-shadow: none; }
 :root[data-theme-mode='terminal'] :is(.card, .db-card):hover { border-color: var(--accent); box-shadow: none; }
 :root[data-theme-mode='terminal'] .db-card:hover .card-id::before { content: '> '; color: var(--accent); }
 :root[data-theme-mode='terminal'] .state.empty { border-style: dashed; }
 
-/* Board-Spalten: Rahmen, Kopf in der Farbe des Status, Versalien */
 :root[data-theme-mode='terminal'] .column { border: 1px solid var(--line); border-radius: 0; background: var(--column-bg); }
 :root[data-theme-mode='terminal'] .db-column .column-head { border-radius: 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+:root[data-theme-mode='terminal'] .db-column[data-status='backlog'] { --node-status: var(--status-backlog); }
+:root[data-theme-mode='terminal'] .db-column[data-status='waiting'] { --node-status: var(--status-waiting); }
+:root[data-theme-mode='terminal'] .db-column[data-status='in-planning'] { --node-status: var(--status-in-planning); }
+:root[data-theme-mode='terminal'] .db-column[data-status='planned'] { --node-status: var(--status-planned); }
+:root[data-theme-mode='terminal'] .db-column[data-status='in-progress'] { --node-status: var(--status-in-progress); }
+:root[data-theme-mode='terminal'] .db-column[data-status='blocked'] { --node-status: var(--status-blocked); }
+:root[data-theme-mode='terminal'] .db-column[data-status='done'] { --node-status: var(--status-done); }
+:root[data-theme-mode='terminal'] .db-column[data-status='not-needed'] { --node-status: var(--status-not-needed); }
 :root[data-theme-mode='terminal'] .db-column[data-status] .column-head h2 { color: var(--node-status, var(--text)); text-transform: uppercase; letter-spacing: 0.04em; font-size: calc(var(--term-fs) - 1px); }
 :root[data-theme-mode='terminal'] .column-empty { border-radius: 0; }
 
-/* Plaketten und Tags: nur Text in eckigen Kästchen */
 :root[data-theme-mode='terminal'] :is(.badge, .tag) { border-radius: 0; }
 :root[data-theme-mode='terminal'] .tag:not(.add) { background: none; border: 0; padding: 0; color: var(--muted); }
 :root[data-theme-mode='terminal'] .tag:not(.add)::before { content: '#'; }
 
-/* Registerkarten: [ aktiv ] invertiert */
 :root[data-theme-mode='terminal'] .db-tablist { gap: 0; }
 
-/* Dialoge und Panels: grüner Rahmen, Überschrift als invertierte Titelzeile */
 :root[data-theme-mode='terminal'] :is(.db-modal, .db-dialog) { border: 1px solid var(--accent); border-radius: 0; box-shadow: none; }
 :root[data-theme-mode='terminal'] :is(.db-modal, .db-dialog) > :is(h2, h3):first-child,
 :root[data-theme-mode='terminal'] :is(.db-modal, .db-dialog) > :first-child > :is(h2, h3):first-child { margin-top: 0; font-size: calc(var(--term-fs) + 1px); }
@@ -453,7 +433,6 @@
 
 :root[data-theme-mode='terminal'] :is(.live-text, .runs-tip) { border-radius: 0; border: 1px solid var(--line); background: var(--surface-alt); color: var(--text); }
 
-/* Fortschritt: Blöcke wie █████░░░ */
 :root[data-theme-mode='terminal'] :is(.progress-bar, .card-steps-bar) { border-radius: 0; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 8px); }
 :root[data-theme-mode='terminal'] :is(.progress-bar > span, .card-steps-fill, .card-steps-fill.complete) { border-radius: 0; background: repeating-linear-gradient(90deg, var(--usage-ok) 0 6px, transparent 6px 8px); }
 
@@ -469,7 +448,6 @@
 /* Code */
 :root[data-theme-mode='terminal'] :is(pre, code) { border-radius: 0; }
 
-/* Schmale Fenster: Navigation als Zeile über der Seite, Tastenhinweise ausgeblendet */
 @media (max-width: 900px) {
   :root[data-theme-mode='terminal'] .term-body { flex-direction: column; }
   :root[data-theme-mode='terminal'] .term-nav.nav { flex: none; flex-direction: row; flex-wrap: wrap; padding: 4px 8px; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -480,8 +458,7 @@
   :root[data-theme-mode='terminal'] .term-board { flex-basis: 200px; }
 }
 
-/* ---------- Powerline: Segmente der Prompt-Zeile und der Statuszeile ---------- */
-/* Pfeile als clip-path, damit keine Glyphe der Symbolschrift nötig ist; --term-arrow ist die Tiefe der Spitze */
+/* Arrows are clip-paths and need no symbol font glyph; --term-arrow is the tip depth */
 :root[data-theme-mode='terminal'] .term-screen { --term-arrow: 0.6em; }
 :root[data-theme-mode='terminal'] .term-prompt-label { display: flex; align-items: stretch; height: 24px; }
 :root[data-theme-mode='terminal'] .term-seg { position: relative; display: inline-flex; align-items: center; padding: 0 calc(1ch + var(--term-arrow)) 0 calc(1ch + var(--term-arrow)); margin-left: calc(var(--term-arrow) * -0.75); clip-path: polygon(0 0, calc(100% - var(--term-arrow)) 0, 100% 50%, calc(100% - var(--term-arrow)) 100%, 0 100%, var(--term-arrow) 50%); white-space: nowrap; }
@@ -494,7 +471,6 @@
 :root[data-theme-mode='terminal'] .term-seg-status[data-status='fail'] { background: var(--term-error); color: var(--term-bg); }
 :root[data-theme-mode='terminal'] .term-prompt-label .term-sigil { align-self: center; margin-left: 1ch; }
 
-/* Statuszeile: Modus in der Farbe des Bereichs mit Pfeil nach rechts, Uhr mit Pfeil nach links */
 :root[data-theme-mode='terminal'] .term-statusline { --term-mode-bg: var(--term-accent); }
 :root[data-theme-mode='terminal'] .term-statusline[data-section='inbox'] { --term-mode-bg: var(--term-ansi-yellow); }
 :root[data-theme-mode='terminal'] .term-statusline[data-section='dashboard'] { --term-mode-bg: var(--term-ansi-cyan); }
@@ -506,7 +482,6 @@
 :root[data-theme-mode='terminal'] .term-statusline > .term-mode { background: var(--term-mode-bg); color: var(--term-bg); padding-right: calc(12px + var(--term-arrow)); clip-path: polygon(0 0, calc(100% - var(--term-arrow)) 0, 100% 50%, calc(100% - var(--term-arrow)) 100%, 0 100%); }
 :root[data-theme-mode='terminal'] .term-statusline > .term-clock { gap: 1ch; border-left: 0; background: var(--line-soft); padding-left: calc(12px + var(--term-arrow)); clip-path: polygon(var(--term-arrow) 0, 100% 0, 100% 100%, var(--term-arrow) 100%, 0 50%); }
 
-/* ---------- Symbole (Nerd Font oder Unicode) ---------- */
 :root[data-theme-mode='terminal'] .term-glyph { display: inline-block; flex: none; width: 2ch; font-family: 'Term Symbols', var(--font-mono); font-style: normal; font-weight: 400; line-height: 1; text-align: center; font-variant-ligatures: none; }
 :root[data-theme-mode='terminal'] .term-glyph-unicode { font-family: var(--font-mono); }
 :root[data-theme-mode='terminal'] .term-nav.nav a .term-glyph { color: var(--term-path); }
@@ -521,7 +496,6 @@
 
 :root[data-theme-mode='terminal'] .term-glyph[data-glyph='empty'] { width: auto; color: var(--muted); font-size: 32px; }
 
-/* ---------- Fortschritt (Slot Progress): [#####·····] 5/10 ---------- */
 :root[data-theme-mode='terminal'] .term-progress { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 1ch; font-family: var(--font-mono); white-space: pre; }
 :root[data-theme-mode='terminal'] .term-progress-edge { color: var(--muted); }
 :root[data-theme-mode='terminal'] .term-progress-fill { color: var(--usage-ok); }
@@ -529,7 +503,6 @@
 :root[data-theme-mode='terminal'] .term-progress-count { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 :root[data-theme-mode='terminal'] .term-progress-caption { color: var(--muted); white-space: normal; }
 
-/* ---------- Startanimation (Slot StartAnimation) ---------- */
 :root[data-theme-mode='terminal'] .term-boot { position: fixed; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 32px 40px; background: var(--term-bg); color: var(--term-fg); font-family: var(--font-mono); font-size: var(--term-fs); line-height: 1.5; overflow: hidden; }
 :root[data-theme-mode='terminal'] .term-boot-banner { margin: 0 0 8px; color: var(--term-accent); font: inherit; font-weight: 600; }
 :root[data-theme-mode='terminal'] .term-boot-ok { color: var(--term-ansi-green); font-weight: 600; white-space: pre; }
@@ -537,18 +510,15 @@
 :root[data-theme-mode='terminal'] .term-boot-cursor { display: inline-block; width: 0.6em; height: 1.2em; margin-left: 1ch; vertical-align: text-bottom; background: var(--term-cursor); animation: term-blink 1.06s steps(1) infinite; }
 :root[data-theme-mode='terminal'] .term-boot-skip { margin-top: auto; color: var(--term-hint); }
 
-/* ---------- Effekte ---------- */
-/* Cursor ohne Blinken */
 :root[data-theme-mode='terminal'][data-term-blink='off'] :is(.term-input.caret-at-end:focus + .term-ghost .term-cursor, .term-boot-cursor) { animation: none; }
 
-/* Getippte Ausgabe: jede Zeile deckt sich Zeichen für Zeichen auf (Text steht für Screenreader sofort ganz da) */
+/* Typed output reveals line by line while screen readers get the full text at once */
 :root[data-theme-mode='terminal'] .term-output.term-typing :is(.term-out-line:not(.term-echo, .term-tone-hint), .term-out-table td) {
   animation: term-type min(calc(var(--term-chars, 1) * 8ms), 320ms) steps(var(--term-chars, 1), end) both;
   animation-delay: min(calc(var(--term-row, 0) * 40ms), 360ms);
 }
 @keyframes term-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
-/* Röhrenmonitor: Scanlines und dunkle Ränder als Ebene über allem (ohne Klicks abzufangen), Text leicht glühend */
 :root[data-theme-mode='terminal'][data-term-crt='on'] body { text-shadow: 0 0 1px color-mix(in srgb, currentColor 70%, transparent), 0 0 6px color-mix(in srgb, var(--term-accent) 22%, transparent); }
 :root[data-theme-mode='terminal'][data-term-crt='on'] .term-screen::after {
   content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;

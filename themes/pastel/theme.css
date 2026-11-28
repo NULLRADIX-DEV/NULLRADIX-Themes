@@ -1,12 +1,9 @@
-/* „Paper Notes“ ersetzt Pastell unter demselben Schlüssel „pastel“, damit gespeicherte Einstellungen gelten.
-   Fineliner-Tinte auf warmem Punktpapier, Markerfarben statt glatter Flächen, Handschrift (Patrick Hand) und
-   Überschriften in Caveat. Übernimmt die hellen Werte und ändert nur Abweichungen; --paper-* gilt nur für diesen Stil.
-   Nur dekorative Ebenen werden maskiert; Inhalte, Fokus und Popovers bleiben unbeschnitten.
-
-   Schriften (assets/fonts, nur latin-Untermengen aus @fontsource/patrick-hand und @fontsource/caveat 5.3.0):
-   Patrick Hand – Copyright (c) 2010-2012 Patrick Wagesreiter
-   Caveat – Copyright 2014 The Caveat Project Authors (github.com/googlefonts/caveat)
-   Beide stehen unter der SIL Open Font License 1.1 (openfontlicense.org); Lizenzangaben auch in den Metadaten der Dateien. */
+/* Paper Notes replaces Pastel under the key pastel and keeps saved settings valid */
+/* Fineliner ink on dotted paper, Patrick Hand text, Caveat headings; --paper-* is style only */
+/* Only decorative layers are masked, content, focus and popovers stay unclipped */
+/* Fonts: latin subsets from fontsource 5.3.0 in assets/fonts, SIL Open Font License 1.1 */
+/* Patrick Hand: Copyright 2010-2012 Patrick Wagesreiter */
+/* Caveat: Copyright 2014 The Caveat Project Authors, github.com/googlefonts/caveat */
 
 @font-face {
   font-family: 'Patrick Hand';
@@ -33,7 +30,6 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Palette: Fineliner-Tinte, warmes Punktpapier und Markerfarben */
 :root[data-theme-mode='pastel'] {
   --font-sans: 'Patrick Hand', cursive;
   --bg: #faf8f0;
@@ -147,7 +143,6 @@
   --radius-control: 5px 8px 4px 7px / 7px 4px 8px 5px;
   --radius-card: 5px 9px 4px 7px / 8px 4px 7px 5px;
   --radius-panel: 6px 10px 5px 8px / 9px 5px 8px 6px;
-  /* Nur im Paper-Notes-Stil: Schrift der Überschriften, Tinte, Punktraster, Rand und Markerfarben */
   --paper-font-display: 'Caveat', 'Patrick Hand', cursive;
   --paper-ink: #303448;
   --paper-dot: #c9c5bc;
@@ -167,8 +162,6 @@
   --paper-clip-highlight: #f1f1e9;
 }
 
-/* Formen als Bilder: Punktraster, gezeichnete Rahmen (Masken mit gleichbleibender Strichstärke), Markerkante,
-   Ringkontur für den Fortschritt und der Tintenfilter für Symbolkonturen (deterministisches Rauschen, als data:-SVG). */
 :root[data-theme-mode='pastel'] {
   --paper-grid: radial-gradient(circle, var(--paper-dot) .7px, transparent .85px);
   --paper-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180' viewBox='0 0 320 180' preserveAspectRatio='none'%3E%3Cpath d='M5 4 Q147 1 314 5 Q318 70 315 174 Q160 178 5 175 Q1 90 5 4Z M7 6 Q160 4 310 6 M313 10 Q316 90 313 170' fill='none' stroke='black' stroke-width='1.2' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -176,8 +169,7 @@
   --paper-marker: polygon(1% 12%, 17% 5%, 37% 9%, 59% 2%, 80% 7%, 98% 4%, 100% 32%, 98% 52%, 100% 81%, 82% 94%, 63% 89%, 40% 97%, 20% 91%, 1% 96%, 2% 67%, 0 43%);
   --paper-field-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='44' viewBox='0 0 320 44' preserveAspectRatio='none'%3E%3Cpath d='M9 3Q151 1 310 3Q317 3 317 10L316 34Q317 40 309 40Q152 42 10 40Q3 41 4 34L3 11Q2 3 9 3Z M12 42Q161 43 306 41' fill='none' stroke='black' stroke-width='1.1' vector-effect='non-scaling-stroke' stroke-linecap='round'/%3E%3C/svg%3E");
   --paper-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cpath d='M42 4C65 5 81 21 80 43C79 65 61 81 40 80C18 79 3 62 4 40C5 19 22 3 42 4 M43 12C60 10 72 25 72 42C73 59 58 72 41 72C25 73 11 58 12 42C11 25 26 11 43 12' fill='none' stroke='black' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E");
-  /* Nur Symbolkonturen bekommen die Stift-Unregelmäßigkeit; Text, Trefferflächen und Diagramme bleiben unverzerrt.
-     Kennt eine Engine keine Filter aus data:-URLs, bleibt das Symbol einfach glatt. */
+  /* Only icon outlines get the pen wobble, text and charts stay undistorted */
   --paper-ink-filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper-ink' x='-15%25' y='-15%25' width='130%25' height='130%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.13' numOctaves='2' seed='8' result='grain'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='grain' scale='.7' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3C/svg%3E#paper-ink");
 }
 
@@ -208,7 +200,6 @@
 [data-theme-mode='pastel'] .kpi-label { text-transform: none; letter-spacing: 0; font-size: 15px; }
 [data-theme-mode='pastel'] .kpi-value { font-family: var(--paper-font-display); font-size: 30px; }
 
-/* Notizbuchrand statt gerissener Tonpapier-Seitenleiste. */
 [data-theme-mode='pastel'] :is(.shell-sidebar) {
   background: var(--paper-grid) 8px 8px / 22px 22px, var(--sidebar-bg);
   border-right: 1px solid var(--paper-margin);
@@ -234,14 +225,13 @@
 [data-theme-mode='pastel'] .nav-icon { width: 20px; height: 20px; stroke-width: 1.5; transform: rotate(-2deg); }
 [data-theme-mode='pastel'] .nav a:nth-child(even) .nav-icon { transform: rotate(2deg); }
 
-/* Gezeichnete Bedienelemente: organische Ecken, zweite feine Tintenlinie bei Fokus. */
 [data-theme-mode='pastel'] :is(.btn, input, select, textarea, .segmented) {
   border-color: var(--paper-ink); border-radius: var(--radius-control); box-shadow: none;
 }
 [data-theme-mode='pastel'] :is(.btn) { border-width: 1.3px; }
-[data-theme-mode='pastel'] .btn.primary { background: var(--paper-yellow); color: var(--text); border-color: var(--paper-ink); }
+[data-theme-mode='pastel'] .btn.primary { background: var(--paper-yellow); color: var(--text); }
 [data-theme-mode='pastel'] .btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
-[data-theme-mode='pastel'] .btn.danger { background: var(--paper-pink); color: var(--blocked-fg); border-color: var(--blocked-fg); }
+[data-theme-mode='pastel'] .btn.danger { background: var(--paper-pink); color: var(--blocked-fg); }
 [data-theme-mode='pastel'] :is(.btn):hover:not(:disabled) { box-shadow: 1px 1px 0 var(--paper-ink); }
 [data-theme-mode='pastel'] .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
 [data-theme-mode='pastel'] :is(.btn) { position: relative; border-color: transparent; }
@@ -256,8 +246,7 @@
 [data-theme-mode='pastel'] [aria-invalid='true'] { border-color: var(--blocked-fg); background-color: var(--error-bg); }
 [data-theme-mode='pastel'] :is(input[type='checkbox'], input[type='radio']) { accent-color: var(--ok-fg); }
 
-/* Kartenkontur als skalierbares SVG mit gleichbleibender Strichstärke.
-   Kein Filter am Inhalt: Schrift bleibt scharf, Drag & Drop und Fokus bleiben nativ. */
+/* No filter on the content keeps text sharp and drag and drop native */
 [data-theme-mode='pastel'] .card {
   position: relative; isolation: isolate; border: 1px solid transparent;
   background: var(--paper-grid) 8px 8px / 22px 22px, var(--surface);
@@ -272,14 +261,13 @@
 [data-theme-mode='pastel'] .card:hover { box-shadow: none; border-color: transparent; background-color: var(--surface-alt); }
 [data-theme-mode='pastel'] .card:hover::before { inset: -2px; }
 [data-theme-mode='pastel'] .card:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
-/* Der Status steht an der Spalte (data-status), nicht an der Karte */
+/* The status sits on the column, not on the card */
 [data-theme-mode='pastel'] .db-column[data-status='blocked'] .card { --paper-card-ink: var(--blocked-fg); }
 [data-theme-mode='pastel'] .db-column[data-status='done'] .card { --paper-card-ink: var(--ok-fg); }
 [data-theme-mode='pastel'] .card.is-waiting { border: 1px dashed var(--waiting-line); }
 [data-theme-mode='pastel'] .card.is-waiting::before { opacity: .45; }
 [data-theme-mode='pastel'] .card-waiting { border-style: dashed; border-radius: var(--radius-control); }
 
-/* Statusfarbe sitzt am Marker im Kopf, die Spalte bleibt ruhiges Notizpapier. */
 [data-theme-mode='pastel'] .column { background: transparent; border-radius: 0; border-right: 1px solid var(--line-soft); }
 [data-theme-mode='pastel'] .db-column.locked { background: repeating-linear-gradient(135deg, transparent 0 10px, var(--line-soft) 10px 11px); }
 [data-theme-mode='pastel'] .column-head { border-radius: 0; border-bottom: 1px solid var(--line); background: var(--paper-grid) 8px 8px / 22px 22px, var(--bg); padding-bottom: 12px; margin-bottom: 6px; }
@@ -287,15 +275,22 @@
 [data-theme-mode='pastel'] .column-head h2 {
   font-size: 23px; position: relative; isolation: isolate;
 }
+[data-theme-mode='pastel'] .db-column[data-status='backlog'] { --node-status: var(--status-backlog); }
+[data-theme-mode='pastel'] .db-column[data-status='waiting'] { --node-status: var(--status-waiting); }
+[data-theme-mode='pastel'] .db-column[data-status='in-planning'] { --node-status: var(--status-in-planning); }
+[data-theme-mode='pastel'] .db-column[data-status='planned'] { --node-status: var(--status-planned); }
+[data-theme-mode='pastel'] .db-column[data-status='in-progress'] { --node-status: var(--status-in-progress); }
+[data-theme-mode='pastel'] .db-column[data-status='blocked'] { --node-status: var(--status-blocked); }
+[data-theme-mode='pastel'] .db-column[data-status='done'] { --node-status: var(--status-done); }
+[data-theme-mode='pastel'] .db-column[data-status='not-needed'] { --node-status: var(--status-not-needed); }
 [data-theme-mode='pastel'] .column-head h2::before {
   content: ''; position: absolute; inset: 4px -5px 0; z-index: -1;
-  background: color-mix(in srgb, var(--node-status, var(--status-backlog)) 38%, var(--bg));
+  background: color-mix(in srgb, var(--node-status) 38%, var(--bg));
   clip-path: var(--paper-marker); transform: rotate(-1deg);
 }
 [data-theme-mode='pastel'] .column-dot { border: 1px solid var(--paper-ink); border-radius: 45% 55% 48% 52%; }
 [data-theme-mode='pastel'] .column-empty { border-radius: var(--radius-control); font-size: 15px; }
 
-/* Marker statt glatter Pillen. Die bestehende Statussemantik bleibt erhalten. */
 [data-theme-mode='pastel'] :is(.badge, .tag) {
   border-radius: 4px 8px 3px 7px / 6px 3px 7px 4px;
   background-image: linear-gradient(178deg, var(--surface) 0 5%, transparent 9% 91%, var(--surface) 96%);
@@ -312,14 +307,12 @@
   content: ''; position: absolute; inset: 0; background: var(--paper-ink);
   mask: var(--paper-field-frame) center / 100% 100% no-repeat; pointer-events: none;
 }
-/* Einfache Füllungen als Markerstrich; die Statussegmente der Spec-Balken bleiben gerade aneinander. */
 [data-theme-mode='pastel'] :is(.card-steps-fill, .progress-bar > span) {
   border-radius: 2px 4px 3px 1px; clip-path: var(--paper-marker);
   background-image: repeating-linear-gradient(100deg, transparent 0 4px, color-mix(in srgb, var(--paper-ink) 12%, transparent) 4px 5px);
 }
 [data-theme-mode='pastel'] .card-steps-fill { background-color: var(--paper-mint); }
 
-/* Dieselbe Formensprache für Dashboard, Einstellungen, Popover und Dialoge. */
 [data-theme-mode='pastel'] :is(.panel, .dash-card, .kpi, .db-modal) {
   border-color: var(--paper-ink); border-radius: var(--radius-panel);
   background-color: var(--surface); box-shadow: 1px 2px 0 var(--shadow-mid);
@@ -328,8 +321,6 @@
 [data-theme-mode='pastel'] .segmented button { font-size: 15px; }
 [data-theme-mode='pastel'] :is(.banner, .empty) { border-radius: var(--radius-control); }
 
-/* Ticketdetails: Aufgabenblatt auf einem Klemmbrett. Das Panel scrollt als Ganzes; die Klammer sitzt am klebenden
-   Kopf und bleibt so beim Scrollen oben. */
 [data-theme-mode='pastel'] .db-panel {
   background: var(--paper-clipboard-sheet);
   border-left: 10px solid var(--paper-clipboard);
