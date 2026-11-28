@@ -1,5 +1,5 @@
 // Layout themes style the harness web UI: host selectors need rules and must exist in its sources
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -80,6 +80,9 @@ const HOST: Record<string, string[]> = {
   minecraft: [],
 };
 
+// Every theme with a stylesheet, the colour themes too
+const ALL = readdirSync(themesDir).filter((id) => existsSync(join(themesDir, id, 'theme.css')));
+
 const css = (id: string) => readFileSync(join(themesDir, id, 'theme.css'), 'utf8');
 const rules = (id: string) => selectors(css(id)).map((selector) => withoutRoot(selector, id));
 const entries = Object.entries(HOST).flatMap(([id, list]) => list.map((selector) => ({ id, selector })));
@@ -132,27 +135,27 @@ if (web === undefined && isCi()) {
       expect(compounds(selector).filter((names) => !knowsTogether([host], names))).toEqual([]);
     });
 
-    it.each(Object.keys(HOST))('every class in %s/theme.css exists in the web UI or the theme code', (id) => {
+    it.each(ALL)('every class in %s/theme.css exists in the web UI or the theme code', (id) => {
       const known = [host, ownClasses(join(themesDir, id))];
       const stale = [...cssClasses(css(id))].filter((name) => !knows(known, name)).sort();
       expect(stale).toEqual([]);
     });
 
-    it.each(Object.keys(HOST))('every compound selector in %s/theme.css sits on one element of the markup', (id) => {
+    it.each(ALL)('every compound selector in %s/theme.css sits on one element of the markup', (id) => {
       const known = [host, ownClasses(join(themesDir, id))];
       const all = new Set(selectors(css(id)).flatMap((selector) => compounds(selector).map((names) => `.${names.join('.')}`)));
       const stale = [...all].filter((compound) => !knowsTogether(known, compound.slice(1).split('.'))).sort();
       expect(stale).toEqual([]);
     });
 
-    it.each(Object.keys(HOST))('board columns in %s/theme.css are columns of the web UI', (id) => {
+    it.each(ALL)('board columns in %s/theme.css are columns of the web UI', (id) => {
       const columns = quoted(read('features/tickets/labels.ts').match(/COLUMNS[^=]*=\s*\[([^\]]*)\]/)![1]!);
       expect(columns).toContain('in-progress');
       const used = [...css(id).matchAll(/data-status='([\w-]+)'/g)].map((m) => m[1]!).filter((v) => v !== 'fail');
       expect(used.filter((status) => !columns.includes(status))).toEqual([]);
     });
 
-    it.each(Object.keys(HOST))('inbox kinds in %s/theme.css are kinds of the web UI, all of them when one is', (id) => {
+    it.each(ALL)('inbox kinds in %s/theme.css are kinds of the web UI, all of them when one is', (id) => {
       const kinds = quoted(read('features/inbox/queries.ts').match(/INBOX_KINDS[^=]*=\s*\[([^\]]*)\]/)![1]!);
       expect(kinds).toContain('question');
       const used = new Set([...css(id).matchAll(/\.inbox-row\.kind-([\w-]+)/g)].map((m) => m[1]!));

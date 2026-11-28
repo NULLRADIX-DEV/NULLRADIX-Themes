@@ -56,8 +56,8 @@ Themes set the color variables of the host (`--bg`, `--surface`, `--accent`, ...
 that those themes set only known variables (`dracula` and `alucard` also every color variable).
 The host sets `data-theme` to the color scheme (`light` or `dark`) and `data-theme-mode` to the theme id, so every rule of a
 theme starts with `[data-theme-mode='<id>']`; `tests/scope.test.ts` checks that for all themes.
-Layout themes also style classes of the web UI; those selectors follow the web UI of the harness and need a review
-when it changes its markup.
+Every theme styles classes of the web UI; those selectors follow the web UI of the harness and need a review
+when it changes its markup. `tests/host-selectors.test.ts` flags classes and compounds the web UI no longer has.
 
 ## Claude theme
 

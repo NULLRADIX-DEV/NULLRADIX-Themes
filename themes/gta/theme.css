@@ -4802,7 +4802,7 @@
   box-shadow: 0 0 0 2px #000, 0 0 0 3px var(--gta-line);
 }
 
-/* The frame shows the page name: a page h1 that repeats it stays for screen readers only */
+/* The frame shows the page name; a repeated page h1 is for screen readers only */
 :root[data-theme-mode='gta'][data-gta-style='sa'] .gta-sa-main :is(.db-board-head > .page-title, .dash-title > h1, .page:not(.session-detail) > .page-title) {
   position: absolute;
   width: 1px;

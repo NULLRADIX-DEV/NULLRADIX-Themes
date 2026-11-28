@@ -99,7 +99,7 @@ function dynamicParts(value: string, source: string): string[] {
   return parts;
 }
 
-// One group per className value; a value that passes className on takes what callers hand in
+// One group per className value, plus what callers hand in when it passes className on
 export function markupClasses(files: string[], data: Record<string, string[]> = {}): ClassSet {
   const set: ClassSet = { ...newGroup(), groups: [] };
   const sources = files.map(withoutCodeComments);
@@ -229,7 +229,7 @@ export function selectorClasses(selector: string): string[] {
   return [...plain(selector).matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1]!);
 }
 
-/** Classes of a selector that sit on one element, such as btn and primary in .btn.primary */
+/** Classes of a selector on one element, such as btn and primary in .btn.primary */
 export function compounds(selector: string): string[][] {
   return [...plain(selector).matchAll(/(?:\.[A-Za-z_][\w-]*){2,}/g)].map((m) => m[0].slice(1).split('.'));
 }
