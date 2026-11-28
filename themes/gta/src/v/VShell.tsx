@@ -46,7 +46,7 @@ function Keys() {
   );
 }
 
-// GTA V frame: pause menu over the evening scene; Busted and Wasted turn the frame grey (data-dead)
+// GTA V frame: pause menu over the evening scene; Busted and Wasted grey it out via data-dead
 export function VShell({ content }: { content: ReactNode }) {
   const game = useGame();
   const statsButton = useRef<HTMLButtonElement>(null);

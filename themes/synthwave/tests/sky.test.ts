@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Sky by time of day: phase bounds, fixed setting, change with a running clock, horizon in the shell
+// Sky by time of day: phase bounds, fixed setting, change with a running clock, shell horizon
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook } from '@testing-library/react';

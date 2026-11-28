@@ -8,10 +8,10 @@ import type { SoundKey } from './sounds.js';
 /** Fixed sound volume */
 const VOLUME = 0.5;
 
-/** Returns `play(key)`; no-op while sounds are off, settings are loading or the sound is missing */
+/** Returns a play function; no-op while sounds are off, settings load or the sound is missing */
 export function useSound(): (key: SoundKey) => void {
   const { values, loading } = useThemeSettings<typeof MINECRAFT_SETTINGS>();
-  // One Audio per URL, created on first play (after a user gesture)
+  // One Audio per URL, created on first play after a user gesture
   const { urls, players } = useSounds();
   const enabled = !loading && values.sounds !== false;
 

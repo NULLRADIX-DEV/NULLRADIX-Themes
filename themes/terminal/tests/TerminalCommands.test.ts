@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   boardKey, commonPrefix, completions, parentPath, parseLine, runCommand, type OutputBlock, type TerminalActions, type TerminalBoard,
@@ -34,7 +35,7 @@ function fakeActions(path = 'board', theme = 'terminal', history: string[] = [],
   return actions;
 }
 
-// Output as text, line by line (table columns joined with "|")
+// Output as text, line by line; table columns joined with "|"
 function plain(blocks: OutputBlock[] | null): string[] {
   return (blocks ?? []).flatMap((b) => (b.kind === 'line' ? [b.cells.map((c) => c.text).join('')] : b.rows.map((r) => r.map((c) => c.text).join('|'))));
 }
@@ -135,6 +136,10 @@ describe('Terminal commands', () => {
     expect(plain(await runCommand('theme dark', actions))).toEqual(['theme: Saving failed.']);
   });
 
+  it('man cd lists the section aliases', async () => {
+    expect(plain(await runCommand('man cd', fakeActions())).join('\n')).toContain('inbox (aufgaben)');
+  });
+
   it('help lists all commands', async () => {
     const names = plain(await runCommand('help', fakeActions())).map((row) => row.split(/[ |]/)[0]);
     expect(names).toEqual(['help', 'man', 'cd', 'ls', 'open', 'find', 'board', 'theme', 'top', 'fetch', 'history', 'cowsay', 'clear']);
@@ -146,8 +151,12 @@ describe('Terminal commands', () => {
     expect(completions('cd se', data)).toEqual(['cd sessions', 'cd settings']);
     expect(completions('board n', data)).toEqual(['board next-step']);
     expect(completions('theme li', data)).toEqual(['theme light']);
-    expect(completions('theme d', data)).toEqual(['theme dark']);
-    expect(completions('cd ein', data)).toEqual([]);
+    expect(completions('theme d', data)).toEqual(['theme dark', 'theme dunkel']);
+    expect(completions('theme he', data)).toEqual(['theme hell']);
+    expect(completions('theme du', data)).toEqual(['theme dunkel']);
+    expect(completions('cd auf', data)).toEqual(['cd aufgaben']);
+    expect(completions('cd fr', data)).toEqual(['cd fragen']);
+    expect(completions('cd ein', data)).toEqual(['cd einstellungen']);
     expect(completions('find x', data)).toEqual([]);
     expect(commonPrefix(['cd sessions', 'cd settings'])).toBe('cd se');
   });
@@ -188,6 +197,11 @@ describe('Terminal commands', () => {
       expect(out).toContain('theme|terminal');
       expect(out).toMatch(/_ __/);
     }
+  });
+
+  it('fetch reports the version from manifest.json', async () => {
+    const { version } = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+    expect(plain(await runCommand('fetch', fakeActions())).join('\n')).toContain(`shell|nullradix-terminal ${version}`);
   });
 
   it('fetch shows "off" when Claude usage is missing', async () => {

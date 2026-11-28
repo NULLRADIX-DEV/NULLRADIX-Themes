@@ -1,8 +1,8 @@
-// Signal für Claude: kühles Grau mit weißen Flächen, Petrol als Akzent.
-// Rollen erbt Signal aus den Basisvariablen. Werte aus theme.css; surface-3 gleich surface-2 (--nav-active-bg des hellen Schemas ist Weiß), wie im hellen Modus verlangt.
+// Signal for Claude: cool grey, white surfaces, petrol accent.
+// Roles come from the base variables. Values from theme.css; surface-3 equals surface-2.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 
-/** Einstellungen, die dieses Claude-Theme liest */
+/** Settings this Claude theme reads */
 export const CLAUDE_SETTINGS = [] as const
 
 export function lookFor(_settings: NullradixSettings): NullradixLook {

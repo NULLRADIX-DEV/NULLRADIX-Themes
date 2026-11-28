@@ -17,7 +17,7 @@ const SA = ":root[data-theme='gta'][data-gta-style='sa']";
 // Section markers are CSS comments in theme.css and stay as written there
 const MARKS = ['/* ==== Gemeinsam ==== */', '/* ==== GTA V ==== */', '/* ==== San Andreas ==== */'];
 
-// Tokens every style sets (later packages may add more, but always in both styles)
+// Tokens every style sets; later packages may add more, but always in both styles
 const TOKENS = [
   '--gta-font-ui',
   '--gta-font-title',
@@ -61,7 +61,7 @@ function topLevel(selector: string): string[] {
   return parts.map((p) => p.trim());
 }
 
-// All rule selectors (no @-rules or keyframe steps), split into their parts
+// All rule selectors without @-rules or keyframe steps, split into their parts
 function selectorParts(text: string): string[] {
   const frame = /^(from|to|\d+(\.\d+)?%)$/;
   return [...stripComments(text).matchAll(/([^{}]+)\{/g)]
@@ -70,7 +70,7 @@ function selectorParts(text: string): string[] {
     .flatMap(topLevel);
 }
 
-// Section between two comment lines (without end: to the end of the file)
+// Section between two comment lines; without an end it runs to the end of the file
 function section(text: string, start: string, end?: string): string {
   const from = text.indexOf(start);
   return text.slice(from + start.length, end ? text.indexOf(end) : undefined);
@@ -98,7 +98,7 @@ describe('GTA theme package', () => {
     expect(JSON.parse(readFileSync(join(dist, 'manifest.json'), 'utf8')).id).toBe('gta');
     expect(readFileSync(join(dist, 'theme.css'), 'utf8')).toBe(css());
     expect(readdirSync(join(dist, 'assets', 'fonts')).sort()).toEqual(readdirSync(join(root, 'assets', 'fonts')).sort());
-    // The Claude theme ships in the package; with claudeTheme NULLRADIX requires claude/hooks/hooks.json
+    // The Claude theme ships in the package; claudeTheme means NULLRADIX needs hooks.json there
     expect(readdirSync(join(dist, 'claude', 'hooks')).sort()).toEqual(readdirSync(join(root, 'claude', 'hooks')).sort());
     expect(existsSync(join(dist, 'src'))).toBe(false);
   });

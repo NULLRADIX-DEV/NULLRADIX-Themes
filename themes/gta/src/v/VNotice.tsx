@@ -8,7 +8,7 @@ const CHEAT_TEXT: Record<CheatId, string> = {
   wanted: 'Five stars',
 };
 
-// Help box next to the wordmark (cheat or new board); wrapper stays so screen readers announce it
+// Help box next to the wordmark for a cheat or new board; the wrapper stays for screen readers
 export function VNotice() {
   const { cheat, station } = useGame();
   return (

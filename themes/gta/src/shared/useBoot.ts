@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { rememberedBoot } from '../settings.js';
 import { reducedMotion } from './motion.js';
 
-/** Loading screen duration (ms) */
+/** Loading screen duration in ms */
 export const BOOT_MS = 3200;
 
 /** Starts the flow; returns whether the loading screen is visible */

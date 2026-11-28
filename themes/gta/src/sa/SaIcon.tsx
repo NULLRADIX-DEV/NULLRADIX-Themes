@@ -4,7 +4,7 @@ import { NEUTRAL, SaGlyph } from './SaGlyph.js';
 
 const PAGE = 'M5 2h9.5L20 7.5V22H5z';
 
-// Extra core icons (docs tree, text selection) in the same look as the menu list
+// Extra core icons for docs tree and text selection, same look as the menu list
 const SHAPES: Record<Exclude<IconName, 'empty'>, ReactNode> = {
   // page with two lines
   doc: <path fillRule="evenodd" d={`${PAGE}M8 12v2h9v-2zm0 4v2h9v-2z`} />,
@@ -49,7 +49,7 @@ function EmptyRadar() {
   );
 }
 
-/** Extra core icon (Icon slot); unknown names render a neutral glyph */
+/** Extra core icon for the Icon slot; unknown names render a neutral glyph */
 export function SaIcon({ name }: { name: IconName }) {
   if (name === 'empty') return <EmptyRadar />;
   const known = Object.hasOwn(SHAPES, name);

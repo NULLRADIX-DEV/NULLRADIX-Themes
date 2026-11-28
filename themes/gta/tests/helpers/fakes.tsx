@@ -136,7 +136,7 @@ export function fakeHost(overrides: Partial<ThemeHost> = {}): ThemeHost {
   };
 }
 
-/** Full game with the values of "Nova Shop"; actions are vi.fn() */
+/** Full game with the values of "Nova Shop"; actions are vi.fn */
 export function fakeGame(overrides: Partial<Game> = {}): Game {
   const nav = fakeNav();
   const state = deriveGame(fakeView(), fakeUsage(), nav);

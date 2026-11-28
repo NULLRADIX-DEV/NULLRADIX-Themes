@@ -8,7 +8,7 @@ import { FONT_ATLAS } from '../src/resources.js';
 
 afterEach(cleanup);
 
-// 128×128 atlas (16×16 cells of 8×8), only alpha is set
+// 128×128 atlas, 16×16 cells of 8×8, only alpha is set
 function atlas(fill: (cell: number, x: number, y: number) => boolean) {
   const width = 128;
   const data = new Uint8ClampedArray(width * width * 4);

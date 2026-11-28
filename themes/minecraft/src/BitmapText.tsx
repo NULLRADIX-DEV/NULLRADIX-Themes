@@ -1,4 +1,4 @@
-// Bitmap font from ascii.png (16×16 cells of 8×8); real text stays in the DOM for screen readers/copy
+// Bitmap font from ascii.png, 16×16 cells of 8×8; real text stays in the DOM for readers and copy
 import { useEffect, useState } from 'react';
 import { useResourceUrl } from './context.js';
 import { FONT_ATLAS } from './resources.js';
@@ -7,9 +7,9 @@ import { FONT_ATLAS } from './resources.js';
 const CELL = 8;
 /** On-screen glyph scale */
 export const SCALE = 2;
-/** Glyph width until the atlas is measured (no canvas, e.g. in jsdom) */
+/** Glyph width until the atlas is measured, no canvas as in jsdom */
 export const DEFAULT_GLYPH_WIDTH = 5;
-/** Space width as in the game (advance 4 with 1 gap) */
+/** Space width as in the game, advance 4 with 1 gap */
 const SPACE_WIDTH = 3;
 
 export interface GlyphRect {
@@ -26,7 +26,7 @@ export function glyphRect(char: string): GlyphRect | null {
   return { x: (code % 16) * CELL, y: Math.floor(code / 16) * CELL, width: CELL, height: CELL };
 }
 
-/** Width per char code (0–255) in atlas units: last non-transparent column of the cell + 1 */
+/** Width per char code 0–255 in atlas units: last non-transparent column of the cell plus 1 */
 export function measureGlyphWidths(image: { width: number; height: number; data: ArrayLike<number> }): number[] {
   const cellW = image.width / 16;
   const cellH = image.height / 16;
@@ -43,7 +43,7 @@ export function measureGlyphWidths(image: { width: number; height: number; data:
         }
       }
     }
-    // Scale a higher-resolution atlas (resource pack) back to the 8-unit grid
+    // Scale a higher-resolution atlas, like a resource pack, back to the 8-unit grid
     widths.push(Math.ceil(((last + 1) * CELL) / cellW));
   }
   widths[32] = SPACE_WIDTH;
@@ -76,7 +76,7 @@ function loadWidths(url: string): Promise<number[] | null> {
   });
 }
 
-// Cached atlas widths; null until measured (DEFAULT_GLYPH_WIDTH applies meanwhile)
+// Cached atlas widths; null until measured, DEFAULT_GLYPH_WIDTH applies meanwhile
 function useGlyphWidths(url: string | undefined): number[] | null {
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -100,7 +100,7 @@ function useGlyphWidths(url: string | undefined): number[] | null {
   return url ? (measured.get(url) ?? null) : null;
 }
 
-/** Text in the Minecraft font; without the atlas (loading, offline) the `mc-text--fallback` font */
+/** Text in the Minecraft font; without the atlas the `mc-text--fallback` font is used */
 export function McText({ children, className }: { children: string; className?: string }) {
   const atlas = useResourceUrl(FONT_ATLAS);
   const widths = useGlyphWidths(atlas);
@@ -117,7 +117,7 @@ export function McText({ children, className }: { children: string; className?: 
       <span className="mc-glyphs" aria-hidden="true">
         {Array.from(children).map((char, i) => {
           const rect = glyphRect(char);
-          // ascii.png lacks non-ASCII chars: draw just this one in the fallback font via CSS attr()
+          // ascii.png lacks non-ASCII chars; draw only this one in the fallback font via CSS attr
           if (!rect) return <span key={i} className="mc-glyph-fallback" data-char={char} />;
           const width = char === ' ' ? SPACE_WIDTH : widths?.[char.charCodeAt(0)] || DEFAULT_GLYPH_WIDTH;
           return (

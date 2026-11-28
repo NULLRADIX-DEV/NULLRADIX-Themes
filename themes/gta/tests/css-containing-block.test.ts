@@ -1,4 +1,4 @@
-// No lasting containing block on wrappers of core content, or core popups land inside ([data-dead] ok)
+// No lasting containing block on core content wrappers or core popups land inside; data-dead is ok
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -19,7 +19,7 @@ const SWITCHER_ROOT = /\.(proj|board-picker)(?![\w-])/;
 const PROPS =
   /(?:^|;)\s*(transform|rotate|translate|scale|filter|backdrop-filter|perspective|contain|container-type|content-visibility|will-change)\s*:\s*([^;]+)/g;
 
-// Split a selector list at top-level commas (not inside :is(), :not(), :has())
+// Split a selector list at top-level commas, not inside :is, :not or :has
 function splitList(list: string): string[] {
   const out: string[] = [];
   let depth = 0;
@@ -36,7 +36,7 @@ function splitList(list: string): string[] {
   return out;
 }
 
-// Last compound of the selector (the element the rule applies to), top-level combinators only
+// Last compound of the selector, the element the rule applies to; top-level combinators only
 function subject(selector: string): string {
   let depth = 0;
   let start = 0;

@@ -1,4 +1,4 @@
-// Claude-Theme „Terminal“: setzt Farben und Szene aus look.ts mit den Einstellungen, die NULLRADIX schreibt.
+// Claude theme Terminal: applies colors and scene from look.ts with the NULLRADIX settings.
 import type { Register } from 'claude-code'
 
 import { lookFor } from './look'

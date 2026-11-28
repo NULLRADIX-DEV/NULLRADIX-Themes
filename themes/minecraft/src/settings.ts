@@ -1,4 +1,4 @@
-// Minecraft theme settings; manifest.json holds the same schema (a test compares both)
+// Minecraft theme settings; manifest.json holds the same schema and a test compares both
 import type { ThemeSettingsSchema } from '@nullradix/theme-sdk';
 
 export const MINECRAFT_SETTINGS = {

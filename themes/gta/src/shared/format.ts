@@ -15,13 +15,13 @@ export function formatMoneySa(n: number): string {
   return `$${String(whole(n)).padStart(8, '0')}`;
 }
 
-/** Placeholder for numbers without board data (not 0: that would look like an empty board) */
+/** Placeholder for numbers without board data; 0 would look like an empty board */
 export const UNKNOWN = '–';
 /** Balance without board data: `$–`, or eight dashes like the San Andreas digits */
 export const MONEY_UNKNOWN_V = `$${UNKNOWN}`;
 export const MONEY_UNKNOWN_SA = '$--------';
 
-/** San Andreas amount (banner, cheat): `$40000` */
+/** San Andreas amount for banner and cheat: `$40000` */
 export function formatAmountSa(n: number): string {
   return `$${whole(n)}`;
 }

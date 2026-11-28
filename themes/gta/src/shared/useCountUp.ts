@@ -1,12 +1,12 @@
-// Number that counts up to its new value in small steps (HUD balance); jumps with reduced motion
+// Number counting up to its new value in small steps for the HUD balance; jumps if reduced motion
 import { useEffect, useRef, useState } from 'react';
 import { reducedMotion } from './motion.js';
 
-/** Count-up duration (ms) */
+/** Count-up duration in ms */
 export const COUNT_MS = 1200;
 const STEP_MS = 40;
 
-/** Shown value and counting flag; counts only between two live states, so a board switch jumps */
+/** Shown value and counting flag; counts only between two live states, a board switch jumps */
 export function useCountUp(target: number, live = true): { value: number; counting: boolean } {
   const [state, setState] = useState({ value: target, counting: false });
   const shown = useRef(target);
@@ -32,7 +32,7 @@ export function useCountUp(target: number, live = true): { value: number; counti
     return () => clearInterval(timer);
   }, [target, live]);
 
-  // Jumps show in this render (no stale frame); report counting before step one so the color changes
+  // Jumps show in this render, no stale frame; report counting before step one to change the color
   if (!live || !wasLive.current || state.value === target) return { value: target, counting: false };
   return { value: state.value, counting: true };
 }

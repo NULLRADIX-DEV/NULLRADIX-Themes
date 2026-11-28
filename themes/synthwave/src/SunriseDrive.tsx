@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StartAnimationProps } from '@nullradix/theme-sdk';
 
-// Runs outside ThemeHostProvider, so the shell mirrors boot switch and palette to localStorage
+// Runs outside ThemeHostProvider; the shell mirrors boot switch and palette to localStorage
 export const BOOT_KEY = 'nullradix-synthwave-boot';
 export const PALETTE_KEY = 'nullradix-synthwave-palette';
 
-/** Duration of the whole scene (ms); all keyframes in theme.css end by then */
+/** Duration of the whole scene in ms; all keyframes in theme.css end by then */
 export const SUNRISE_MS = 1800;
 
 function read(key: string): string | null {
@@ -24,7 +24,7 @@ function write(key: string, value: string): void {
   }
 }
 
-/** Remembers whether the start animation should run (the shell calls this with the "boot" setting) */
+/** Remembers whether the start animation should run; the shell passes the "boot" setting */
 export function rememberBoot(enabled: boolean): void {
   write(BOOT_KEY, enabled ? 'on' : 'off');
 }

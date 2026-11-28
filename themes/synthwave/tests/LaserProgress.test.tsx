@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Laser progress bar (Progress slot): one segment per step up to 12, a continuous beam above
+// Laser progress bar, Progress slot: one segment per step up to 12, a continuous beam above
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { LaserProgress } from '../src/LaserProgress.js';

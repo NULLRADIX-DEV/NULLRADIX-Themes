@@ -1,12 +1,12 @@
-// GTA für Claude: Flächen und Text aus den Tokens des gewählten Stils in theme.css („GTA V“ bzw. „San Andreas“),
-// die color-mix-Stufen des gemeinsamen Abschnitts als feste Werte ausgerechnet. `accent` wählt die Rolle accent wie
-// data-gta-accent. Pro ist das Violett der Statusspalten (V: --gta-c-in_planning, SA: --gta-c-planned) statt --primary:
-// --primary ist hier das Weiß des Textes, und ein farbloser Seed macht Literale im Code und die Pro-Marke grau.
+// GTA for Claude: surfaces and text from the chosen style's tokens in theme.css.
+// The color-mix steps of the shared section are precomputed as fixed values.
+// accent picks the accent role like data-gta-accent. Pro is the violet of the status columns.
+// --primary is plain white here, and a colorless seed turns literals and the pro mark grey.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 import { choice } from './nullradix-look'
 import { sceneFor, type Style } from './scene'
 
-/** Einstellungen, die dieses Claude-Theme liest */
+/** Settings this Claude theme reads */
 export const CLAUDE_SETTINGS = ['style', 'accent'] as const
 
 type Accent = 'blau' | 'gruen' | 'orange'
@@ -32,8 +32,8 @@ type StyleColors = {
 }
 
 const STYLES: Record<Style, StyleColors> = {
-  // --gta-bg #07050c, --gta-text #fff; Flächen = Text zu 4 %, 7 % und 14 % in den Grund gemischt,
-  // text-secondary 85 %, text-muted das Weiß zu 62 % Deckkraft auf dem Grund
+  // Base --gta-bg #07050c, --gta-text #fff. Surfaces mix text at 4, 7 and 14 percent into the bg.
+  // text-secondary 85 percent, text-muted white at 62 percent opacity on the ground
   v: {
     label: 'GTA V',
     anchors: {
@@ -51,7 +51,7 @@ const STYLES: Record<Style, StyleColors> = {
     pro: '#a47ee8',
     accents: { blau: '#65b4d4', gruen: '#abedab', orange: '#ffa357' },
   },
-  // --gta-bg #000, --gta-text #e1e1e1, --gta-text-dim #9fb0c2; Mischungen wie bei GTA V
+  // --gta-bg #000, --gta-text #e1e1e1, --gta-text-dim #9fb0c2; mixes like GTA V
   sa: {
     label: 'GTA San Andreas',
     anchors: {

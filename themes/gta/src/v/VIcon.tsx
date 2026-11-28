@@ -4,7 +4,7 @@ import { NEUTRAL, VGlyph } from './VGlyph.js';
 
 const SHEET = 'M6 2.5h8l5 5v14H6z';
 
-// Further core icons (docs tree, text selection) in the same look as the navigation
+// Further core icons for docs tree and text selection, same look as the navigation
 const SHAPES: Record<Exclude<IconName, 'empty'>, ReactNode> = {
   // sheet with lines
   doc: <path fillRule="evenodd" d={`${SHEET}m7.2 1.8v4h4zM8.5 12h8v1.6h-8zm0 3.6h8v1.6h-8z`} />,
@@ -51,7 +51,7 @@ function EmptyMap() {
   );
 }
 
-/** Further core icon (Icon slot); unknown names give a neutral glyph */
+/** Further core icon for the Icon slot; unknown names give a neutral glyph */
 export function VIcon({ name }: { name: IconName }) {
   if (name === 'empty') return <EmptyMap />;
   const known = Object.hasOwn(SHAPES, name);

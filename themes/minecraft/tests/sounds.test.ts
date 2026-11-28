@@ -1,4 +1,4 @@
-// Sound lookup: version JSON → asset index → resources.download.minecraft.net via proxy (fetch mocked)
+// Sound lookup: version JSON → asset index → the Mojang resource host via proxy, fetch mocked
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { themeAssetUrl } from '@nullradix/theme-sdk';

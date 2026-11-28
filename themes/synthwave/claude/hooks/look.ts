@@ -1,16 +1,15 @@
-// Synthwave für Claude: Flächen, Text und Rollen je Farbschema aus theme.css (--bg, --surface-alt, --surface,
-// --nav-active-bg, --text, --text-soft, --muted; Akzent Cyan, Pro Magenta), dazu die Neon-Szene aus scene.ts.
+// Synthwave for Claude: surfaces, text and roles per scheme from theme.css, plus the neon scene.
 import { choice, freezeScene, type NullradixLook, type NullradixSettings } from './nullradix-look'
 import { buildScene, type HorizonMode, type SceneColors, type SkyPhase } from './scene'
 
-/** Einstellungen, die dieses Claude-Theme liest */
+/** Settings this Claude theme reads */
 export const CLAUDE_SETTINGS = ['palette', 'sky', 'horizon'] as const
 
 type PaletteId = 'outrun' | 'miami' | 'nightcall'
 
 type Palette = {
   label: string
-  /** Anker für makeColors: surface-0 … text-muted */
+  /** Anchors for makeColors: surface-0 to text-muted */
   gray: {
     'surface-0': string
     'surface-1': string
@@ -24,7 +23,7 @@ type Palette = {
   scene: SceneColors
 }
 
-// surface-1 = color-mix(surface 60 %, bg), text-secondary = color-mix(fg 75 %, muted), wie theme.css sie ableitet
+// As in theme.css: surface-1 mixes surface 60 % into bg, text-secondary fg 75 % into muted
 const PALETTES: Record<PaletteId, Palette> = {
   outrun: {
     label: 'Synthwave Outrun',
@@ -97,7 +96,7 @@ const PALETTES: Record<PaletteId, Palette> = {
   },
 }
 
-/** Phase zur lokalen Stunde wie src/sky.ts: 05–09 Morgenrot, 09–17 Tag, 17–21 Dämmerung, sonst Nacht */
+/** Phase for the local hour like src/sky.ts: 05-09 sunrise, 09-17 day, 17-21 dusk, else night */
 function skyPhase(date: Date): SkyPhase {
   const hour = date.getHours()
   if (hour >= 5 && hour < 9) return 'dawn'
@@ -106,21 +105,21 @@ function skyPhase(date: Date): SkyPhase {
   return 'night'
 }
 
-/** „Nach Tageszeit“ gilt für die ganze Sitzung: Uhrzeit beim Laden des Moduls */
+/** "By time of day" holds for the whole session, read once at module load */
 const AUTO_PHASE = skyPhase(new Date())
 
-/** Himmel und Sonne je Phase für die Bildbeschreibung */
+/** Sky and sun per phase for the image description */
 const ALT_SKY: Record<SkyPhase, string> = {
-  dawn: 'Morgenrot, tief stehende gestreifte Sonne rechts vor einem rosa leuchtenden Grat',
-  day: 'Heller violetter Himmel, hoch stehende gestreifte Sonne rechts vor einem rosa leuchtenden Grat',
-  dusk: 'Violetter Nachthimmel mit funkelnden Sternen, große gestreifte Sonne rechts vor einem rosa leuchtenden Grat',
-  night: 'Sternennacht mit Mondsichel, die gestreifte Sonne fast hinter dem Horizont versunken',
+  dawn: 'Sunrise with a low striped sun right in front of a pink glowing ridge',
+  day: 'Light violet sky, high striped sun right in front of a pink glowing ridge',
+  dusk: 'Violet night sky with twinkling stars, big striped sun right in front of a pink glowing ridge',
+  night: 'Starry night with a crescent moon, the striped sun almost sunk behind the horizon',
 }
 
-/** Bildbeschreibung der Szene */
+/** Image description of the scene */
 function altOf(phase: SkyPhase, horizon: HorizonMode): string {
-  const grid = horizon === 'off' ? '' : horizon === 'animated' ? ', unten ein Neon-Gitter, das auf den Betrachter zuläuft' : ', unten ein Neon-Gitter'
-  return `${ALT_SKY[phase]}, links Drahtgitter-Berge mit Neonkanten${grid}`
+  const grid = horizon === 'off' ? '' : horizon === 'animated' ? ', a neon grid below running toward the viewer' : ', a neon grid below'
+  return `${ALT_SKY[phase]}, wireframe mountains with neon edges left${grid}`
 }
 
 export function lookFor(settings: NullradixSettings): NullradixLook {

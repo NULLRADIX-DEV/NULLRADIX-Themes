@@ -30,7 +30,7 @@ export interface TerminalSection {
   badge?: number;
 }
 
-/** What commands can trigger and read in the UI (implemented with the theme SDK hooks) */
+/** What commands can trigger and read in the UI, implemented with the theme SDK hooks */
 export interface TerminalActions {
   /** Path without a leading slash, such as `board/t/ARC-0001` (route /board?ticket=ARC-0001) */
   path(): string;
@@ -38,16 +38,16 @@ export interface TerminalActions {
   sections(): TerminalSection[];
   go(path: string): void;
   openTicket(id: string): void;
-  /** Opens the host's global search (without a query: the SDK does not pass one on) */
+  /** Opens the host's global search, without a query as the SDK cannot pass one */
   search(): void;
   /** Whether the host has a global search (the 2.0 host has none) */
   searchAvailable(): boolean;
   boards(): TerminalBoard[];
   switchBoard(board: TerminalBoard): void;
-  /** Selected color scheme (data-theme-mode), e.g. "system" or "terminal" */
+  /** Selected color scheme, data-theme-mode, like "system" or "terminal" */
   theme(): string | null;
   setTheme(mode: string): Promise<void>;
-  /** Claude usage in percent (5 h and 7 days); null when turned off or unavailable */
+  /** Claude usage in percent for 5 h and 7 days; null when turned off or unavailable */
   usage(): TerminalUsage | null;
   /** Commands submitted so far, oldest first */
   history(): string[];
@@ -59,7 +59,7 @@ export interface TerminalUsage {
   sevenDay: number | null;
 }
 
-/** Completion candidates that are not hard-coded */
+/** Completion candidates beyond the hard-coded ones */
 export interface CompletionData {
   boards: string[];
 }
@@ -85,13 +85,13 @@ interface Command {
   /** Longer description and examples for man */
   details?: string[];
   examples?: string[];
-  /** Hidden from help and completion (easter eggs) */
+  /** Hidden from help and completion, easter eggs */
   hidden?: boolean;
   run(args: string[], actions: TerminalActions): Promise<OutputBlock[] | null> | OutputBlock[] | null;
   pool?(data: CompletionData): string[];
 }
 
-// Pages of the main navigation; the first name is shown, the rest are older aliases that still work
+// Main navigation pages; the first name is shown, the rest are older aliases still working
 export const TERMINAL_SECTIONS: Section[] = [
   { route: 'board', names: ['board'] },
   { route: 'inbox', names: ['inbox', 'aufgaben'] },
@@ -119,7 +119,7 @@ const table = (rows: OutputCell[][]): OutputBlock => ({ kind: 'table', rows });
 
 const fail = (message: string, hint?: string): OutputBlock[] => [line(text(message, 'error')), ...(hint ? [line(text(hint, 'muted'))] : [])];
 
-// Lowercase with dashes for whitespace, so names can be typed and completed
+// Lowercase with dashes for whitespace, to type and complete names
 export function slug(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, '-');
 }
@@ -183,11 +183,11 @@ const cd: Command = {
   usage: 'cd <section> · cd .. · cd ~',
   summary: 'change section',
   details: [
-    'Sections: board, inbox, dashboard, questions, sessions, settings.',
+    'Sections: board, inbox (aufgaben), dashboard, questions (fragen), sessions, settings (einstellungen).',
     'A unique prefix is enough; cd .. goes up one level, cd ~ goes back to the board.',
   ],
   examples: ['cd inbox', 'cd sess', 'cd ..'],
-  pool: () => TERMINAL_SECTIONS.map((s) => s.names[0]!),
+  pool: () => TERMINAL_SECTIONS.flatMap((s) => s.names),
   run: ([target = '~'], actions) => {
     if (target === '~' || target === '/') {
       actions.go('board');
@@ -271,7 +271,7 @@ const theme: Command = {
   summary: 'list or switch the color scheme',
   details: ['Switches to a built-in theme (nullradix, system, light, dark). The terminal\'s own options are under Settings.'],
   examples: ['theme', 'theme dark'],
-  pool: () => TERMINAL_THEMES.map((t) => t.names[0]!),
+  pool: () => TERMINAL_THEMES.flatMap((t) => t.names),
   run: async ([name], actions) => {
     const current = actions.theme();
     if (!name) return [table(TERMINAL_THEMES.map((t) => [text(`${t.mode === current ? '*' : ' '} ${t.names[0]}`, t.mode === current ? 'ok' : 'plain')]))];
@@ -300,7 +300,7 @@ const top: Command = {
   },
 };
 
-// "nullradix" lettering (figlet, font "standard")
+// "nullradix" lettering, figlet font standard
 const LOGO = [
   String.raw` _ __   _____  ___   _ ___ `,
   String.raw`| '_ \ / _ \ \/ / | | / __|`,
@@ -326,7 +326,7 @@ const fetch: Command = {
       ['open', counts.length ? counts.join(' · ') : 'nothing'],
       ['claude', usage ? `5h ${percent(usage.fiveHour)} · 7d ${percent(usage.sevenDay)}` : 'off'],
       ['theme', actions.theme() ?? 'system'],
-      ['shell', 'nullradix-terminal 2.0.0'],
+      ['shell', 'nullradix-terminal 3.1.0'],
     ];
     const width = Math.max(...LOGO.map((l) => l.length));
     const rows = Array.from({ length: Math.max(LOGO.length, info.length) }, (_, i) => {
@@ -398,7 +398,7 @@ export async function runCommand(input: string, actions: TerminalActions): Promi
   }
 }
 
-// Full inputs matching what was typed: command names first, then that command's arguments
+// Full inputs matching the typed text: command names first, then the command's arguments
 export function completions(value: string, data: CompletionData): string[] {
   const match = /^(\S*)(\s+)(.*)$/.exec(value);
   if (!match) {

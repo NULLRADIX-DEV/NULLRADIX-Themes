@@ -1,4 +1,4 @@
-// Banner queue (Mission Passed, Busted, Wasted): one after another, each for BANNER_MS
+// Banner queue for Mission Passed, Busted and Wasted: one after another, each for BANNER_MS
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { GameEvent } from '../data/events.js';
 
@@ -10,7 +10,7 @@ interface Entry {
   event: GameEvent;
 }
 
-/** Esc closes the banner without swallowing the key; an Esc already handled by a core dialog leaves it */
+/** Esc closes the banner but keeps the key; an Esc handled by a core dialog leaves it alone */
 export function useBannerEscape(banner: GameEvent | null, dismiss: () => void): void {
   useEffect(() => {
     if (!banner) return;

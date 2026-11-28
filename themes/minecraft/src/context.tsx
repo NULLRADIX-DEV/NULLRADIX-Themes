@@ -1,4 +1,4 @@
-// Proxy URLs of the loaded Minecraft resources (font, logo, item icons, sounds) below the shell
+// Proxy URLs of the loaded Minecraft resources: font, logo, item icons, audio; below the shell
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { SoundUrls } from './sounds.js';
 
@@ -31,12 +31,12 @@ export function ResourcesProvider({
   );
 }
 
-/** Proxy URL of a JAR entry, or undefined while missing (loading, offline, outside the shell) */
+/** Proxy URL of a JAR entry, or undefined while missing: loading, offline or outside the shell */
 export function useResourceUrl(entry: string): string | undefined {
   return useContext(ResourcesContext)[entry];
 }
 
-/** Sound proxy URLs (empty while the asset index is missing) and the shell's audio cache */
+/** Sound proxy URLs, empty while the asset index is missing, and the shell's audio cache */
 export function useSounds(): Sounds {
   return useContext(SoundsContext);
 }

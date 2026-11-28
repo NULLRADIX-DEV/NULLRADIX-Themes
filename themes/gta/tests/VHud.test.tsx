@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// GTA V HUD top right: board switcher, clock, five stars and money that counts up on change
+// GTA V HUD top right: board switcher, clock, five stars and a balance counting up on change
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';

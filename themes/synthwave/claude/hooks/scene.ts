@@ -1,9 +1,9 @@
-// Szene „Synthwave“ für Claude: Nachthimmel mit Sternen, große gestreifte Sonne rechts vor einem rosa beleuchteten
-// Grat, Drahtgitter-Berge mit Neonkanten links, Perspektiv-Gitter am Boden und Dunst über Horizont und Mitte.
-// Das Bild ist 1600 × 1000 und wird mit „slice“ beschnitten; im Hochformat rücken Berge und Sonne per @media an die
-// sichtbaren Ränder. Bewegung nur über CSS im eigenen <style>, kein Skript, keine fremden Adressen.
+// Synthwave scene for Claude: starry night sky, big striped sun in front of a pink lit ridge,
+// wireframe mountains with neon edges left, perspective grid below, haze over horizon and middle.
+// The image is 1600 x 1000, cropped with slice; in portrait mountains and sun move in via @media.
+// Motion is CSS in the own style tag only, no script, no external addresses.
 
-/** Grundfarben eines Farbschemas, wie in theme.css (--synth-*) */
+/** Base colors of a color scheme, the --synth-* values of theme.css */
 export type SceneColors = {
   bg: string
   deep: string
@@ -20,10 +20,10 @@ export type HorizonMode = 'animated' | 'still' | 'off'
 
 const W = 1600
 const H = 1000
-/** Horizontlinie */
+/** Horizon line */
 const HY = 640
 
-/** Mischt zwei Hex-Farben wie color-mix(in srgb, a p, b) */
+/** Mixes two hex colors like color-mix in srgb */
 export function mix(a: string, b: string, p: number): string {
   const ch = (hex: string, i: number) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16)
   let out = '#'
@@ -31,10 +31,10 @@ export function mix(a: string, b: string, p: number): string {
   return out
 }
 
-/** Gekürzte Zahl für Koordinaten */
+/** Shortened number for coordinates */
 const n = (v: number) => String(Math.round(v * 10) / 10)
 
-/** Fester Zufall, damit Sterne und Berge bei jedem Start gleich liegen */
+/** Fixed random numbers: stars and mountains sit the same on every start */
 function seeded(seed: number): () => number {
   let s = seed >>> 0
   return () => {
@@ -48,10 +48,7 @@ function seeded(seed: number): () => number {
 
 type Pt = [number, number]
 
-/**
- * Low-Poly-Gebirge aus einer Gratlinie: Flächen abwechselnd hell und dunkel, dazu alle Kanten als ein Pfad.
- * Zwischen je zwei Gratpunkten liegt ein Mittelpunkt auf halber Höhe zum Horizont, von dort fällt eine Kante zum Fuß.
- */
+/** Low-poly mountains from a ridge line: faces alternate light and dark, all edges as one path */
 function mountains(ridge: Pt[], light: string, dark: string, seed: number): { faces: string; edges: string; ridge: string } {
   const rnd = seeded(seed)
   const mids: Pt[] = []
@@ -81,7 +78,7 @@ function mountains(ridge: Pt[], light: string, dark: string, seed: number): { fa
   return { faces, edges, ridge: `M${ridge.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}` }
 }
 
-/** Himmel je Phase: Verlauf oben → Mitte → Horizont, Sichtbarkeit der Sterne, Lage und Helligkeit der Sonne */
+/** Sky per phase: gradient top to middle to horizon, star visibility, sun position and glow */
 function skyOf(c: SceneColors, phase: SkyPhase) {
   switch (phase) {
     case 'dawn':
@@ -131,17 +128,14 @@ function skyOf(c: SceneColors, phase: SkyPhase) {
   }
 }
 
-/** Waagerechte Gitterlinien: so viele laufen gleichzeitig, eine Runde dauert DRIVE Sekunden */
+/** Horizontal grid lines: this many run at once, one round takes DRIVE seconds */
 const LINES = 14
 const DRIVE = 16
-/** Tiefe einer Linie am Horizont und beim Verlassen des Bildes; der Abstand zum Horizont ist 360 / Tiefe */
+/** Line depth at the horizon and when leaving the image; horizon distance is 360 / depth */
 const Z_FAR = 14
 const Z_NEAR = 0.85
 
-/**
- * Keyframes einer Gitterlinie: die Tiefe sinkt gleichmäßig, die Linie wird zum Betrachter hin schneller.
- * Die Stützstellen liegen gegen Ende dichter, damit die lineare Interpolation der Kurve folgt.
- */
+/** Grid line keyframes: depth sinks evenly, stops get denser toward the end to follow the curve */
 function driveKeyframes(): string {
   const steps = 16
   let frames = ''
@@ -154,13 +148,13 @@ function driveKeyframes(): string {
   return `@keyframes drive{${frames}}`
 }
 
-/** Baut das SVG der Szene */
+/** Builds the scene SVG */
 export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode): string {
   const sky = skyOf(c, phase)
   const rnd = seeded(84)
   const glowPink = mix(c.magenta, c.sunBottom, 0.5)
 
-  // Sterne über die ganze Breite (auch für das Hochformat), ein Teil funkelt
+  // Stars across the full width for portrait too, a few twinkle
   let stars = ''
   for (let i = 0; i < 90; i++) {
     const x = -300 + rnd() * 2200
@@ -171,7 +165,7 @@ export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode
     stars += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}" fill="${fill}"${tw}/>`
   }
 
-  // Sonne: Streifenlücken in der unteren Hälfte, nach unten breiter (Anteile des Radius)
+  // Sun: stripe gaps in the lower half, wider toward the bottom as shares of the radius
   const R = 245
   const gaps: [number, number][] = [
     [0.05, 0.028],
@@ -183,7 +177,7 @@ export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode
   ]
   const stripes = gaps.map(([y, h]) => `<rect x="-${R}" y="${n(y * R)}" width="${2 * R}" height="${n(h * R)}"/>`).join('')
 
-  // Linke Berge: vorne mit Cyan-Kanten, dahinter flacher in Violett
+  // Left mountains: cyan edges in front, flatter violet ones behind
   const front = mountains(
     [
       [-520, 330], [-410, 370], [-300, 300], [-190, 360], [-90, 290], [10, 340], [110, 268], [205, 352], [300, 318],
@@ -202,7 +196,7 @@ export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode
     mix(c.violet, c.bg, 0.12),
     11,
   )
-  // Grat hinter der Sonne: rosa beleuchtet
+  // Ridge behind the sun: pink lit
   const ridge = mountains(
     [
       [860, 640], [930, 596], [1000, 566], [1080, 580], [1160, 526], [1240, 552], [1330, 506], [1420, 534], [1500, 476],
@@ -213,7 +207,7 @@ export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode
     23,
   )
 
-  // Gitter: senkrechte Linien zum Fluchtpunkt, waagerechte laufen auf den Betrachter zu
+  // Grid: vertical lines to the vanishing point, horizontal ones run toward the viewer
   let grid = ''
   if (horizon !== 'off') {
     let rays = ''
@@ -230,7 +224,7 @@ export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode
       `</g></g>`
   }
 
-  // Mond nur nachts, über der versunkenen Sonne; liegt in der rechten Gruppe und wandert im Hochformat mit
+  // Moon at night only, above the sunk sun; sits in the right group and moves along in portrait
   const moon =
     phase === 'night'
       ? `<g transform="translate(1240 150)"><circle r="70" fill="url(#mg)"/>` +
@@ -242,7 +236,7 @@ export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode
     `.t2{animation-duration:4.4s;animation-delay:-3.1s}@keyframes tw{0%,100%{opacity:1}50%{opacity:.2}}` +
     `.hl line{animation:drive ${DRIVE}s linear infinite}${driveKeyframes()}` +
     `.glow{animation:pulse 7s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.8}}` +
-    // Hochformat: Berge an den linken, Sonne und Grat an den rechten sichtbaren Rand
+    // Portrait: mountains to the left edge, sun and ridge to the right visible edge
     `#L,#R{transform-box:view-box}#L{transform-origin:0 ${HY}px}#R{transform-origin:${W}px ${HY}px}` +
     `@media (max-aspect-ratio:1/1){#L{transform:translate(400px,0) scale(.8)}#R{transform:translate(-230px,0) scale(.8)}}` +
     `@media (max-aspect-ratio:3/5){#L{transform:translate(560px,0) scale(.56)}#R{transform:translate(-420px,0) scale(.6)}}` +
@@ -286,10 +280,10 @@ export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode
     `<mask id="mm" maskUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80">` +
     `<rect x="-40" y="-40" width="80" height="80" fill="#fff"/><circle cx="14" cy="-10" r="27" fill="#000"/></mask>` +
     `</defs>` +
-    // Himmel und Sterne
+    // Sky and stars
     `<rect x="-600" y="-200" width="2800" height="${HY + 200}" fill="url(#sky)"/>` +
     `<g opacity="${sky.stars}">${stars}</g>` +
-    // Rechts: Grat hinter der Sonne, Sonne mit Schein
+    // Right: ridge behind the sun, sun with glow
     `<g id="R">${moon}` +
     `<g opacity="${sky.sunGlow}"><ellipse class="glow" cx="1320" cy="${sky.sunY}" rx="${R * 1.85}" ry="${R * 1.85}" fill="url(#sg)"/></g>` +
     `<g>${ridge.faces}</g><path d="${ridge.edges}" stroke="${glowPink}" stroke-width="1" opacity=".4" fill="none"/>` +
@@ -297,7 +291,7 @@ export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode
     `<path d="${ridge.ridge}" stroke="${glowPink}" stroke-width="2" fill="none"/>` +
     `<g transform="translate(1320 ${sky.sunY})"><circle r="${R}" fill="url(#sun)" mask="url(#ss)"/></g>` +
     `</g>` +
-    // Links: Drahtgitter-Berge
+    // Left: wireframe mountains
     `<g id="L">` +
     `<g opacity=".85">${back.faces}<path d="${back.edges}" stroke="${c.violet}" stroke-width="1" opacity=".45" fill="none"/>` +
     `<path d="${back.ridge}" stroke="${mix(c.violet, c.cyan, 0.5)}" stroke-width="1.6" opacity=".8" fill="none"/></g>` +
@@ -305,7 +299,7 @@ export function buildScene(c: SceneColors, phase: SkyPhase, horizon: HorizonMode
     `<path d="${front.ridge}" stroke="${c.cyan}" stroke-width="7" opacity=".18" fill="none"/>` +
     `<path d="${front.ridge}" stroke="${c.cyan}" stroke-width="2" fill="none"/>` +
     `</g>` +
-    // Boden mit Gitter, Horizontlinie, Dunst am Horizont und in der Mitte
+    // Ground with grid, horizon line, haze at the horizon and in the middle
     `<rect x="-600" y="${HY}" width="2800" height="${H - HY + 100}" fill="url(#gd)"/>${grid}` +
     `<rect x="-600" y="${HY - 90}" width="2800" height="180" fill="url(#fog)"/>` +
     `<rect x="-600" y="${HY - 1}" width="2800" height="2" fill="${sky.grid}" opacity="${n(0.55 * sky.gridOpacity)}"/>` +

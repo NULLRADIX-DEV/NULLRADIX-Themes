@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// GTA V icons for the NavIcon and Icon slots: filled currentColor glyphs, hidden from screen readers
+// GTA V icons for the NavIcon and Icon slots: filled currentColor glyphs, aria-hidden
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import type { IconName, NavIconName } from '@nullradix/theme-sdk';

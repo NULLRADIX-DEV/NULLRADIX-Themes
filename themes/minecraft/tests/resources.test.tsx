@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Resource loader: version list → version JSON → client JAR → entries, all via proxy (fetch mocked)
+// Resource loader: version list → version JSON → client JAR → entries, all via proxy, fetch mocked
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { themeAssetUrl } from '@nullradix/theme-sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';

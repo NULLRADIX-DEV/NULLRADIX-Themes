@@ -1,4 +1,4 @@
-// Banner events from two states: done (Mission Passed), blocked (Busted), quota empty (Wasted)
+// Banner events from two states: done is Mission Passed, blocked is Busted, quota empty is Wasted
 import { TICKET_REWARD } from './derive.js';
 import type { BoardView, ColumnId } from './types.js';
 
@@ -11,7 +11,7 @@ function columnsById(view: BoardView): Map<string, ColumnId> {
   return new Map(view.columns.flatMap((column) => column.tickets.map((card) => [card.id, card.column] as const)));
 }
 
-/** Compares two states of the same board: existing tickets moving to done → passed, to blocked → busted */
+/** Compares two states of one board: tickets moving to done give passed, to blocked give busted */
 export function boardEvents(prev: BoardView | null, next: BoardView): GameEvent[] {
   if (!prev || prev.boardId !== next.boardId) return [];
   const before = columnsById(prev);

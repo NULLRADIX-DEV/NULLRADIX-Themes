@@ -4,7 +4,7 @@ import { useGame } from '../data/GameContext.js';
 import { Wordmark } from '../shared/Wordmark.js';
 import { SaNavIcon } from './SaNavIcon.js';
 
-// Menu column: wordmark with the core board switcher, the useNav() list, then Stats and Search
+// Menu column: wordmark with the core board switcher, the useNav list, then Stats and Search
 export function SaMenu({ statsButton }: { statsButton?: RefObject<HTMLButtonElement | null> }) {
   const items = useNav();
   const { setStatsOpen } = useGame();

@@ -1,4 +1,4 @@
-// Package: Vite builds main.js (ESM), manifest.json and theme.css to dist/; React and SDK external
+// Package: Vite builds main.js as ESM, manifest.json and theme.css to dist/; React and SDK external
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ const theme = join(import.meta.dirname, '..');
 let tmp: string;
 let dist: string;
 
-// Variables of a block (from the selector to the first closing brace)
+// Variables of a block, from the selector to the first closing brace
 function variables(css: string, selector: string): Map<string, string> {
   const start = css.indexOf(selector);
   if (start < 0) return new Map();

@@ -1,6 +1,6 @@
 import type { MermaidLook } from '@nullradix/theme-sdk';
 
-// Token value on <html> (style and accent are set when drawing); fallback when empty
+// Token value on <html>, style and accent set while drawing; fallback when empty
 function read(name: string, fallback: string): string {
   if (typeof document === 'undefined') return fallback;
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
@@ -9,7 +9,7 @@ function read(name: string, fallback: string): string {
 /** Nodes and labels are black boxes like the menu panels */
 const BOX = '#000000';
 
-// Mermaid in the active style from <html> tokens (GTA V fallbacks); no animation, diagrams stay still
+// Mermaid in the active style from <html> tokens, GTA V fallbacks; no animation, diagrams still
 export function gtaMermaid(): MermaidLook {
   const bg = read('--gta-bg', '#07050c');
   const text = read('--gta-text', '#ffffff');

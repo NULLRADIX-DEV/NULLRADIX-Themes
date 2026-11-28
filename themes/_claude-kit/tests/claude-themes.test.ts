@@ -11,7 +11,7 @@ import { checkColors, makeColors } from '../make-colors.js';
 import type { NullradixLook, NullradixSettings } from '../nullradix-look';
 
 const ROOT = resolve(import.meta.dirname, '../../..');
-/** Maximum scene length (SvgProps.source) */
+/** Maximum scene length, SvgProps.source */
 const MAX_SCENE = 131072;
 
 type Spec = { type: 'boolean'; default: boolean } | { type: 'select'; default: string; options: { value: string }[] };

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// San Andreas banners: Mission Passed with amount and respect, Busted, Wasted; click or Esc dismisses
+// San Andreas banners: Mission Passed with amount and respect, Busted, Wasted; click or Esc closes
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import type { GameEvent } from '../src/data/events.js';

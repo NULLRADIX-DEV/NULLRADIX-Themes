@@ -1,4 +1,4 @@
-// Non-shell slots per style; the start animation runs before the host, so it uses the remembered style
+// Non-shell slots per style; the start animation runs before the host and uses the remembered style
 import { useState, type ComponentType } from 'react';
 import type { IconName, NavIconName, ProgressProps, StartAnimationProps } from '@nullradix/theme-sdk';
 import { rememberedStyle, useSlotStyle, type GtaSettings } from './settings.js';

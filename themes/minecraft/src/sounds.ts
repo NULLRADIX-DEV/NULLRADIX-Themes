@@ -16,7 +16,7 @@ export type SoundKey = keyof typeof MINECRAFT_SOUNDS;
 /** Proxy URL per sound; missing sounds are left out */
 export type SoundUrls = Partial<Record<SoundKey, string>>;
 
-/** Reads the asset index named in the version JSON and returns sound proxy URLs; any error yields {} */
+/** Reads the asset index named in the version JSON and returns sound proxy URLs; errors yield {} */
 export async function resolveSoundUrls(themeId: string, versionJson: { assetIndex?: { url?: string } }, signal?: AbortSignal): Promise<SoundUrls> {
   const index = versionJson.assetIndex?.url;
   if (!index) return {};

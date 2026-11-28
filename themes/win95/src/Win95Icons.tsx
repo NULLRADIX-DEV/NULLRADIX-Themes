@@ -148,7 +148,7 @@ export const WIN95_ICONS = {
     '............kmm.',
     '.............kk.',
   ],
-  // Docs explorer: open folder, plan (checked notepad), glossary (book), ADR (certificate with seal)
+  // Docs explorer: open folder, plan as checked notepad, glossary as book, ADR as certificate
   folderOpen: [
     '................',
     '..kkkkk.........',
@@ -230,7 +230,7 @@ export const WIN95_ICONS = {
     'kkk.............',
     'k...............',
   ],
-  // Speech bubble with text lines (comment)
+  // Speech bubble with text lines, comment
   comment: [
     '................',
     '.kkkkkkkkkkkkkk.',
@@ -280,7 +280,7 @@ export const WIN95_NAV_ICONS: Record<NavIconName, Win95IconName> = {
   settings: 'computer',
 };
 
-// Pixel icon for each core icon of the Icon slot (docs, empty state, text-selection actions)
+// Pixel icon for each core icon of the Icon slot: docs, empty state, text-selection actions
 export const WIN95_CORE_ICONS: Record<IconName, Win95IconName> = {
   doc: 'document',
   plan: 'notepad',
@@ -310,7 +310,7 @@ function runs(rows: string[]): Array<{ x: number; y: number; w: number; c: strin
   return out;
 }
 
-// Size comes from CSS (16 px, 32 px on the desktop and in the Start menu)
+// Size comes from CSS: 16 px, 32 px on the desktop and in the Start menu
 export function Win95Icon({ name }: { name: Win95IconName }) {
   return (
     <svg className="nav-icon w95-pixel-icon" width="16" height="16" viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">

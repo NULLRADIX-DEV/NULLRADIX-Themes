@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StartAnimationProps } from '@nullradix/theme-sdk';
 
-// Runs before the frame, outside ThemeHostProvider, so boot switch and last login use localStorage
+// Runs before the frame, outside ThemeHostProvider; boot switch and last login use localStorage
 export const BOOT_KEY = 'nullradix-terminal-boot';
 export const LAST_LOGIN_KEY = 'nullradix-terminal-last-login';
 
-/** Delay between two boot lines and the pause at the end (ms) */
+/** Delay between two boot lines and the pause at the end, in ms */
 export const BOOT_STEP_MS = 110;
 export const BOOT_HOLD_MS = 350;
 
@@ -34,7 +34,7 @@ function write(key: string, value: string): void {
   }
 }
 
-/** Remembers whether the boot animation runs (the shell calls this with the "boot" setting) */
+/** Remembers whether the boot animation runs; the shell calls this with the "boot" setting */
 export function rememberBoot(enabled: boolean): void {
   write(BOOT_KEY, enabled ? 'on' : 'off');
 }

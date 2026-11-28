@@ -15,7 +15,7 @@ const CATEGORIES: [Category, string][] = [
 const NEXT_ORDER: Blip['column'][] = ['blocked', 'in_progress', 'planned'];
 const MAX_SEGMENTS = 12;
 
-/** Segmented bar like the preview; `segments` parts, filled up to `value` (0..1) */
+/** Segmented bar like the preview; `segments` parts, filled up to `value` from 0 to 1 */
 function StatBar({ value, segments = 5, color }: { value: number; segments?: number; color?: string }) {
   const style = { '--v-p': `${Math.round(Math.min(1, Math.max(0, value)) * 1000) / 10}%`, '--v-n': segments, '--v-c': color } as CSSProperties;
   return <span className="gta-v-statbar" style={style} aria-hidden="true" />;

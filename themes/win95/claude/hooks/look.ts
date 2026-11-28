@@ -1,12 +1,12 @@
-// Windows 95 für Claude: Silbergrau als Flächen, Marineblau als Akzent, dazu die Petrol-Szene aus scene.ts.
-// Werte aus theme.css, für das helle Schema nachjustiert: Karten und Panels eine Spur heller als die
-// Seite (#c0c0c0), weil im hellen Modus surface-0 die dunkelste Fläche ist und surface-2 = surface-3
-// sein muss (--nav-active-bg ist Navy und taugt nicht als Fläche). --muted (#808080) ist auf Silbergrau
-// zu schwach, daher dunkler. pro ist Magenta statt --primary (Grau ohne Farbton).
+// Windows 95 for Claude: silver grey surfaces, navy accent, plus the teal scene from scene.ts.
+// Values from theme.css, tuned for light: cards and panels slightly lighter than the page.
+// The page is #c0c0c0 and surface-0 must be darkest in light mode, with surface-2 = surface-3.
+// --nav-active-bg is navy, no use as a surface. --muted #808080 is too weak on silver, darker now.
+// pro is magenta instead of --primary, grey without a hue.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 import { SCENE_SVG } from './scene'
 
-/** Einstellungen, die dieses Claude-Theme liest */
+/** Settings this Claude theme reads */
 export const CLAUDE_SETTINGS = [] as const
 
 export function lookFor(_settings: NullradixSettings): NullradixLook {
@@ -27,7 +27,7 @@ export function lookFor(_settings: NullradixSettings): NullradixLook {
             'text-muted': '#505050',
           },
         },
-        // Dunkler als die Standardfarben, damit Diff-Text auf Silbergrau lesbar bleibt
+        // Darker than the defaults so diff text stays readable on silver grey
         git: {
           added: '#006000',
           removed: '#900000',
@@ -41,8 +41,8 @@ export function lookFor(_settings: NullradixSettings): NullradixLook {
     },
     scene: {
       svg: SCENE_SVG,
-      alt: 'Petrolfarbene Fläche wie ein Desktop der Neunziger, nach oben fein gerastert, mit langsam ziehenden Pixelwolken',
-      // Flaches, fast deckendes Silbergrau statt starkem Milchglas
+      alt: 'Teal ground like a nineties desktop, finely dithered upward, with slowly drifting pixel clouds',
+      // Flat, nearly opaque silver grey instead of heavy frosted glass
       glass: { blur: 2, tint: '#c0c0c0', opacity: 0.8 },
     },
   }

@@ -50,7 +50,7 @@ function decl(selector: string, prop: string): string {
   return found;
 }
 
-// Variables of a style with accent: shared, style, accent and the shell's frame variables (--sa-*)
+// Variables of a style with accent: shared, style, accent and the shell's frame variables, --sa-*
 function varsOf(style: Style, accent: Accent): Map<string, string> {
   const root = STYLES[style];
   const scopes = [ROOT, root, `${root}[data-gta-accent='${accent}']`, `${root} .gta-${style}`];
@@ -112,7 +112,7 @@ function parse(value: string, vars: Map<string, string>): Rgba {
   throw new Error(`unreadable color: ${v}`);
 }
 
-/** Stacks colors in order; the first is the (opaque) base */
+/** Stacks colors in order; the first is the opaque base */
 function stack(...layers: Rgba[]): Rgba {
   return layers.reduce((under, top) => ({
     r: top.r * top.a + under.r * (1 - top.a),
@@ -138,7 +138,7 @@ function contrast(fg: Rgba, bg: Rgba): number {
 
 // ---- Backgrounds ----
 
-// Brightest San Andreas scene spot: the sun (#fff1c4 in SaScene.tsx) under the world's brightness()
+// Brightest San Andreas scene spot: the sun #fff1c4 in SaScene.tsx under the brightness filter
 function saSceneBrightest(): Rgba {
   const factor = Number(/brightness\(([\d.]+)\)/.exec(decl(`${SA} .gta-sa-world`, 'filter'))![1]);
   const sun = parse('#fff1c4', new Map());
@@ -165,7 +165,7 @@ interface Pair {
 const both: Style[] = ['v', 'sa'];
 const onToken = (token: string) => (style: Style, accent: Accent) => surface(style, accent, token);
 
-// San Andreas card: panel (--gta-panel) over the brightest scene spot, then the card tint
+// San Andreas card: panel --gta-panel over the brightest scene spot, then the card tint
 function saCard(state: 'rest' | 'hover' | 'focus') {
   return (_style: Style, accent: Accent) => {
     const vars = varsOf('sa', accent);
@@ -210,7 +210,7 @@ const PAIRS: Pair[] = [
   // White text on the red surface
   { name: 'danger button: --gta-danger-fg on --gta-danger-bg', fg: 'var(--gta-danger-fg)', bg: onToken('--gta-danger-bg'), min: 4.5, styles: ['v'] },
   { name: 'white on --gta-danger', fg: '#ffffff', bg: onToken('--gta-danger'), min: 4.5, styles: both },
-  // GTA V: black focus ring on white surfaces (the surface is read from the element's rule)
+  // GTA V: black focus ring on white surfaces; the surface is read from the element's rule
   ...[
     [`${V} .gta-v-tab[aria-current='page']:focus-visible`, `${V} .gta-v-tab[aria-current='page']`],
     [`${V} .gta-v-cat[aria-pressed='true']:focus-visible`, `${V} .gta-v-cat[aria-pressed='true']`],

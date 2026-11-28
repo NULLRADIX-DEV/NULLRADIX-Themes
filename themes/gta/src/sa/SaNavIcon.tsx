@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { NavIconName } from '@nullradix/theme-sdk';
 import { NEUTRAL, SaGlyph } from './SaGlyph.js';
 
-// Menu list icons in the look of the San Andreas HUD icons: wide, solid shapes with an outline
+// Menu list icons like the San Andreas HUD icons: wide, filled shapes with an outline
 const SHAPES: Record<NavIconName, ReactNode> = {
   // three wide columns
   board: (
@@ -49,7 +49,7 @@ const SHAPES: Record<NavIconName, ReactNode> = {
   ),
 };
 
-/** Navigation icon (NavIcon slot); unknown names render a neutral glyph */
+/** Navigation icon for the NavIcon slot; unknown names render a neutral glyph */
 export function SaNavIcon({ name }: { name: NavIconName }) {
   const known = Object.hasOwn(SHAPES, name);
   return <SaGlyph name={known ? name : 'neutral'}>{known ? SHAPES[name] : NEUTRAL}</SaGlyph>;

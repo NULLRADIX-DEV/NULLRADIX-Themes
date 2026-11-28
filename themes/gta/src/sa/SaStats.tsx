@@ -3,7 +3,7 @@ import { useGame, type Game } from '../data/GameContext.js';
 import { formatMoneySa, formatPercent, MONEY_UNKNOWN_SA, percentOf, UNKNOWN } from '../shared/format.js';
 import { useStatsDialog } from '../shared/useStatsDialog.js';
 
-// Turf rects (x, y, w, h); a board has at most eight columns, so each column gets its own
+// Turf rects as x, y, w, h; a board has at most eight columns, each gets its own
 const TURFS: [number, number, number, number][] = [
   [22, 34, 44, 32],
   [76, 24, 50, 42],
@@ -124,7 +124,7 @@ function Numbers({ game }: { game: Game }) {
   );
 }
 
-// Focuses Close on open; Esc, Close or a backdrop click close it, then focus returns to `returnFocus`
+// Focuses Close on open; Esc, Close or a backdrop click closes it and focus goes back
 export function SaStats({ returnFocus }: { returnFocus?: RefObject<HTMLElement | null> }) {
   const game = useGame();
   const { ref, onKeyDown, close } = useStatsDialog('.gta-sa-stats-close', returnFocus);

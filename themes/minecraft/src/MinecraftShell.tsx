@@ -1,4 +1,4 @@
-// Shell slot as Minecraft title screen: panorama, host header, page panel, hotbar; Esc opens the menu
+// Shell slot as Minecraft title screen: panorama, host header, page panel, hotbar; Esc opens menu
 import { BoardSwitcher, ConnectionStatus, Outlet, SearchButton, UsageMeter, useNav, type ShellProps } from '@nullradix/theme-sdk';
 import { useEffect, useRef, useState } from 'react';
 import { McText } from './BitmapText.js';

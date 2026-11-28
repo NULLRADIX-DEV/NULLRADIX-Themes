@@ -1,4 +1,4 @@
-// GTA V evening scene as data (towers, windows, palms on 1440 × 900); a fixed seed keeps it identical
+// GTA V evening scene as data: towers, windows, palms on 1440 × 900; fixed seed, always identical
 import { random, SCENE_W, type Palm, type Rect } from '../shared/scene.js';
 
 export { SCENE_H, SCENE_W, type Palm, type Rect } from '../shared/scene.js';

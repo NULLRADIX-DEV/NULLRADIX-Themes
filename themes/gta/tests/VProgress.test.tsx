@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Progress as a segmented bar like the preview cards ("2/4 STEPS")
+// Progress as a segmented bar like the preview cards, "2/4 STEPS"
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MAX_SEGMENTS, VProgress } from '../src/v/VProgress.js';

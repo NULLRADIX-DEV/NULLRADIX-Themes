@@ -6,7 +6,7 @@ import { NavIcon } from './NavIcon.js';
 import { isShortcut } from './keys.js';
 import { useSound } from './useSound.js';
 
-/** Minimum gap between two mouse-wheel switches (touchpads fire many small events) */
+/** Minimum gap between two mouse-wheel switches; touchpads fire many small events */
 const WHEEL_PAUSE_MS = 150;
 
 export function Hotbar() {
@@ -34,7 +34,7 @@ export function Hotbar() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [nav, navigate, play]);
 
-  // Wheel over the hotbar: down = next slot, up = previous, wrapping around; the page doesn't scroll
+  // Wheel over the hotbar: down is next slot, up previous, wrapping around; the page doesn't scroll
   useEffect(() => {
     const element = bar.current;
     if (!element || nav.length === 0) return;

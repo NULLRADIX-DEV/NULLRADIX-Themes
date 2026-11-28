@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNav } from '@nullradix/theme-sdk';
 import { flipSide, useCassetteSide, type CassetteSide } from './cassette.js';
 
-// Track number as on a cassette case: side plus position (A1, A2 … or B1, B2 …)
+// Track number as on a cassette case: side plus position, A1, A2 … or B1, B2 …
 export const trackNo = (side: CassetteSide, index: number) => `${side}${index + 1}`;
 
-/** Duration of the flip rotation (ms); matches synth-flip in theme.css */
+/** Duration of the flip rotation in ms; matches synth-flip in theme.css */
 export const FLIP_MS = 500;
 
 // Only a real side change rotates the list, not the first render with a remembered side B
@@ -22,7 +22,7 @@ function useFlipping(side: CassetteSide): boolean {
   return flipping;
 }
 
-// Navigation as the cassette's track list; numbers and EQ are decorative, SIDE A/B flips the cassette
+// Navigation as the cassette's track list; numbers and EQ are decorative; SIDE A/B flips it
 export function TrackList() {
   const items = useNav();
   const side = useCassetteSide();

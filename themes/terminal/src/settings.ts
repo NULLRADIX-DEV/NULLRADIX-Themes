@@ -1,4 +1,4 @@
-// Same schema as manifest.json (a test compares them); values are mirrored as data-term-* on <html>
+// Same schema as manifest.json, a test compares them; values mirror to <html> as data-term-*
 import { useEffect, useMemo } from 'react';
 import { useThemeSettings, type ThemeSettingsSchema } from '@nullradix/theme-sdk';
 
@@ -74,7 +74,7 @@ export function resolveSettings(values: Record<string, unknown>): TerminalSettin
   return out as TerminalSettings;
 }
 
-/** Theme settings, always complete (the defaults while loading) */
+/** Theme settings, always complete, defaults while loading */
 export function useTerminalSettings(): TerminalSettings & { loading: boolean } {
   const { values, loading } = useThemeSettings();
   return useMemo(() => ({ ...resolveSettings(values ?? {}), loading }), [values, loading]);
@@ -82,7 +82,7 @@ export function useTerminalSettings(): TerminalSettings & { loading: boolean } {
 
 const onOff = (value: boolean) => (value ? 'on' : 'off');
 
-/** Attributes on <html> that theme.css reacts to */
+/** Attributes on <html> for theme.css */
 export function rootAttributes(settings: TerminalSettings): Record<string, string> {
   return {
     'data-term-font': settings.font,

@@ -5,7 +5,7 @@ export type CassetteSide = 'A' | 'B';
 
 export const SIDE_KEY = 'nullradix-synthwave-side';
 
-/** Play time of one C90 side (ms); then auto-reverse flips the cassette */
+/** Play time of one C90 side in ms; then auto-reverse flips the cassette */
 export const SIDE_MS = 45 * 60 * 1000;
 
 const listeners = new Set<() => void>();
@@ -50,7 +50,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Current cassette side (follows every flip) */
+/** Current cassette side, follows every flip */
 export function useCassetteSide(): CassetteSide {
   const [side, setState] = useState<CassetteSide>(snapshot);
   useEffect(() => {
@@ -61,7 +61,7 @@ export function useCassetteSide(): CassetteSide {
   return side;
 }
 
-/** Does the user prefer reduced motion? (no matchMedia: no) */
+/** Does the user prefer reduced motion? Without matchMedia: no */
 export function reducedMotion(): boolean {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;

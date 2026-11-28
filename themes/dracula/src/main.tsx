@@ -3,7 +3,7 @@ import { draculaMermaid } from './mermaid.js';
 import { DRACULA } from './palette.js';
 import { DraculaProgress } from './Progress.js';
 
-// Dracula: default UI in the Dracula palette (theme.css); own code for Mermaid and Progress
+// Dracula: default UI in the Dracula palette; own code for Mermaid and Progress
 const draculaTheme: ThemeDefinition = {
   id: 'dracula',
   slots: { Progress: DraculaProgress },

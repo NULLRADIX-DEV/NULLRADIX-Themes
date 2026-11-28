@@ -48,7 +48,7 @@ export function SceneArt({ className }: { className?: string }) {
   );
 }
 
-// Blurred backdrop behind the frame; propless and memoised so frame updates skip reconciling the SVG
+// Blurred backdrop behind the frame; propless and memoised to skip reconciling the SVG on updates
 export const VScene = memo(function VScene() {
   return (
     <div className="gta-v-scene" aria-hidden="true">

@@ -3,7 +3,7 @@ import type { ProgressProps } from '@nullradix/theme-sdk';
 /** Up to this many steps there is one segment per step, above it one continuous beam */
 export const MAX_SEGMENTS = 12;
 
-// Laser progress bar; when complete, a decorative STAGE CLEAR sign appears (the text says the same)
+// Laser progress bar; when complete a decorative STAGE CLEAR sign appears, the text says the same
 export function LaserProgress({ done, total, label, caption }: ProgressProps) {
   const all = Math.max(0, Math.floor(Number.isFinite(total) ? total : 0));
   const value = Math.min(all, Math.max(0, Math.floor(Number.isFinite(done) ? done : 0)));

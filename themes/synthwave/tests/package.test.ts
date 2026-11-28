@@ -1,4 +1,4 @@
-// Package: Vite build to dist/ (ESM main.js, manifest.json, theme.css); React and SDK stay external
+// Package: Vite build to dist/ with ESM main.js, manifest.json, theme.css; React and SDK external
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ const theme = join(import.meta.dirname, '..');
 let tmp: string;
 let dist: string;
 
-// The 14 base values of every palette (handbook)
+// The 14 base values of every palette, from the handbook
 const BASE = [
   '--synth-bg',
   '--synth-bg-deep',
@@ -27,7 +27,7 @@ const BASE = [
   '--synth-danger',
 ];
 
-// Variables of a block (from the selector to the first closing brace)
+// Variables of a block, from the selector to the first closing brace
 function variables(css: string, selector: string): Map<string, string> {
   const start = css.indexOf(selector);
   if (start < 0) return new Map();
@@ -96,7 +96,7 @@ describe('Synthwave theme package', () => {
     expect(parts.length).toBeGreaterThan(0);
     expect(parts.filter((p) => !p.startsWith(":root[data-theme='synthwave']"))).toEqual([]);
     expect(css).not.toMatch(/@import/);
-    // url() only relative and to files that are in the built package
+    // Only relative url values, pointing to files in the built package
     const urls = [...css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)].map((m) => m[1]!);
     expect(urls).toHaveLength(5);
     for (const url of urls) {

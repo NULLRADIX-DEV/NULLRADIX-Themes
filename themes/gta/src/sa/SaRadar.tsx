@@ -4,7 +4,7 @@ import { useGame } from '../data/GameContext.js';
 import type { Blip } from '../data/derive.js';
 import { openTickets } from '../shared/format.js';
 
-/** Side of the square that blip positions (0..1) map onto; fits inside the circle (r 71) */
+/** Side of the square the blip positions 0..1 map onto; fits inside the circle, r 71 */
 export const RADAR_INNER = 100;
 const C = 80;
 const BLIP = 9;
@@ -44,7 +44,7 @@ function Blips({ blips }: { blips: Blip[] }) {
   );
 }
 
-// Round radar with one blip per open ticket (blocked ones blink); the whole thing links to the board
+// Round radar with one blip per open ticket, blocked ones blink; links to the board
 export function SaRadar() {
   const { blips, open, loaded } = useGame();
   const clip = `${useId()}-clip`;

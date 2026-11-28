@@ -1,4 +1,4 @@
-// Same file in themes/dracula and themes/alucard (a test compares both); only palette.ts differs
+// Same file in themes/dracula and themes/alucard, a test compares both; only palette.ts differs
 import type { MermaidLook } from '@nullradix/theme-sdk';
 
 /** Palette values for the diagrams; theme.css sets them as --dracula-<name> */
@@ -19,7 +19,7 @@ export interface DraculaPalette {
   yellow: string;
 }
 
-// CSS variable on <html> (theme and scheme are set when drawing), else the fallback
+// CSS variable on <html>, theme and scheme set while drawing, else the fallback
 function cssVar(name: string, fallback: string): string {
   if (typeof document === 'undefined') return fallback;
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;

@@ -4,7 +4,7 @@ import { WIN95_NAV_ICONS, Win95Icon } from './Win95Icons.js';
 import { windowTitle } from './sectionTitles.js';
 import { useClock } from './useClock.js';
 
-/** localStorage key: window maximized (default) or floating on the desktop */
+/** localStorage key: window maximized, the default, or floating on the desktop */
 export const WIN95_MAXIMIZED_KEY = 'harness-w95-maximized';
 
 const START_LINKS: Array<[NavIconName, string]> = [
@@ -23,7 +23,7 @@ function readMaximized(): boolean {
   }
 }
 
-// Windows flag of four wavy panes (colours from theme.css)
+// Windows flag of four wavy panes, colours from theme.css
 function WindowsFlag() {
   return (
     <svg className="w95-flag" viewBox="0 0 16 16" aria-hidden="true">
@@ -107,7 +107,7 @@ function StartMenu({ active, onClose }: { active?: NavIconName; onClose: (focusS
   );
 }
 
-// Win95 shell: desktop icons as nav, page in a window (Close minimizes), taskbar with Start, clock
+// Win95 shell: desktop icons as nav, page in a window, Close minimizes; taskbar with Start, clock
 export function Win95Frame({ nav, content }: ShellProps) {
   const active = useNav().find((item) => item.active)?.id;
   const title = windowTitle(active);

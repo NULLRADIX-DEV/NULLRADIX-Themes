@@ -66,7 +66,7 @@ function EmptyScreen() {
   );
 }
 
-/** Icon for navigation and core (NavIcon and Icon slots); unknown names render nothing */
+/** Icon for navigation and core, NavIcon and Icon slots; unknown names render nothing */
 export function NeonIcon({ name }: { name: NavIconName | IconName }) {
   if (name === 'empty') return <EmptyScreen />;
   const paths = Object.hasOwn(PATHS, name) ? PATHS[name] : null;

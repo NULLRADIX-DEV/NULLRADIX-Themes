@@ -16,7 +16,7 @@ export const TIPS = [
   '"Stats" shows which tickets are up next.',
 ];
 
-// GTA V loading screen: two slanted scene panels, wordmark, tip and spinner; timing lives in useBoot
+// GTA V loading screen: two slanted scene panels, wordmark, tip and spinner; timing in useBoot
 export function VBoot({ onDone }: StartAnimationProps) {
   const enabled = useBoot(onDone);
   const tip = useTip(TIPS);

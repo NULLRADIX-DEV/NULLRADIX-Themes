@@ -84,7 +84,7 @@ function Meter({ bar }: { bar: Bar }) {
   );
 }
 
-// Minimap: open tickets as blips (blocked ones blink), links to the board; progress and quota bars
+// Minimap: open tickets as blips, blocked ones blink, links to the board; progress and quota bars
 export function VMinimap() {
   const { blips, open, loaded, boardProgress, quota5h, quota7d } = useGame();
   const noBoard = loaded ? 'Board progress: no tickets yet' : 'Board progress: board not loaded';

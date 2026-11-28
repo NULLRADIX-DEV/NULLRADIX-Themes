@@ -11,7 +11,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// Presses keys on target (default body); a string is single chars, a list is named keys like 'Tab'
+// Presses keys on target, default body; a string is single chars, a list is named keys like 'Tab'
 function press(keys: string | string[], init: KeyboardEventInit = {}, target: EventTarget = document.body): KeyboardEvent[] {
   return (typeof keys === 'string' ? [...keys] : keys).map((key) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
@@ -64,7 +64,7 @@ describe('useGameKeys', () => {
     const { onCheat } = setup();
     for (const code of Object.keys(CHEATS)) press(code.toLowerCase());
     expect(onCheat.mock.calls.map((c) => c[0])).toEqual(['money', 'money', 'clear', 'clear', 'wanted', 'wanted']);
-    // 'TURTLE' ends with E; that E alone starts no new code from the old buffer
+    // 'TURTLE' ends with E; this E alone starts no new code from the old buffer
     press('HESOYA');
     press('M');
     expect(onCheat).toHaveBeenCalledTimes(7);

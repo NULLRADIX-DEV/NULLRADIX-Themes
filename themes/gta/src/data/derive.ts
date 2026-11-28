@@ -85,7 +85,7 @@ export function deriveGame(view: BoardView | null, usage: UsageState, nav: NavIt
   };
 }
 
-// FNV-1a over UTF-16 units, then mixed (Murmur3 finalizer) so similar IDs land far apart
+// FNV-1a over UTF-16 units, then mixed with the Murmur3 finalizer to spread similar IDs apart
 function fnv1a(text: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
@@ -102,7 +102,7 @@ function mix(hash: number): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
-/** Fixed position from the ticket ID: x, y in 0..1, inside a circle of radius 0.42 around (0.5, 0.5) */
+/** Fixed position from the ticket ID: x, y in 0..1, inside a circle of radius 0.42 at 0.5, 0.5 */
 export function blipPosition(id: string): { x: number; y: number } {
   const a = mix(fnv1a(id));
   const b = mix(a ^ 0x9e3779b9);

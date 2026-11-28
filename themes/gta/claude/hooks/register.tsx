@@ -1,5 +1,4 @@
-// Claude-Theme „GTA“: setzt den Look aus look.ts (Farben und Szene des gewählten Stils) mit den Einstellungen,
-// die NULLRADIX schreibt.
+// Claude theme GTA: applies look.ts with the NULLRADIX settings, colors and scene per style.
 import type { Register } from 'claude-code'
 
 import { lookFor } from './look'

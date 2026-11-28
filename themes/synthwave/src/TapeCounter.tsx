@@ -3,7 +3,7 @@ import { SIDE_MS, flipSide, useCassetteSide } from './cassette.js';
 
 const MAX_MS = (99 * 3600 + 59 * 60 + 59) * 1000;
 
-/** How long the display shows "AUTO REVERSE" after the cassette flipped (ms) */
+/** How long the display shows "AUTO REVERSE" after the cassette flipped, in ms */
 export const REVERSE_MS = 5000;
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -17,7 +17,7 @@ export function formatCounter(ms: number): string {
 /** How often the tape has reached its end since loading */
 export const sidesPlayed = (elapsed: number) => Math.floor(Math.max(elapsed, 0) / SIDE_MS);
 
-// VHS: PLAY ▶ and elapsed time (◀ PLAY on side B), auto-reverse every 45 min; else just the clock
+// VHS: PLAY ▶ and elapsed time, ◀ PLAY on side B, auto-reverse every 45 min; else just the clock
 export function TapeCounter({ vhs }: { vhs: boolean }) {
   const start = useRef(Date.now());
   const [now, setNow] = useState(() => Date.now());

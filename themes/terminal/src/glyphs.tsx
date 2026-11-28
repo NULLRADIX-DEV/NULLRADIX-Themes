@@ -1,11 +1,11 @@
-// Nerd Font glyphs (subset in assets/fonts/term-symbols.woff2) or Unicode; new ones need a new subset
+// Nerd Font glyphs from term-symbols.woff2 or Unicode; new glyphs need a new font subset
 import type { IconName, NavIconName } from '@nullradix/theme-sdk';
 import { useTerminalSettings, type TerminalSettings } from './settings.js';
 
 /** All icons the theme shows: navigation, core icons and status line */
 export type GlyphName = NavIconName | IconName | 'clock' | 'claude';
 
-// Nerd Font name as comment (from glyphnames.json), codepoint as the character
+// Nerd Font name as comment, from glyphnames.json, codepoint as the character
 const NERD: Record<GlyphName, string> = {
   board: '\u{f0db}', // nf-fa-columns
   dashboard: '\u{f056e}', // nf-md-view_dashboard

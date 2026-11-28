@@ -3,13 +3,13 @@ import { reducedMotion } from './cassette.js';
 
 const WORD = 'NULLRADIX';
 
-/** Duration of one dropout (ms); matches synth-tube in theme.css */
+/** Duration of one dropout in ms; matches synth-tube in theme.css */
 export const FLICKER_MS = 900;
 
 /** Pause until the next dropout: random between 25 and 60 s */
 export const nextFlickerDelay = (random: number = Math.random()) => 25_000 + random * 35_000;
 
-// Logo as an aging neon tube: letters split so one occasionally drops out; steady with reduced motion
+// Logo as an aging neon tube: split letters let one drop out now and then; steady on reduced motion
 export function NeonLogo() {
   const [flicker, setFlicker] = useState<number | null>(null);
 

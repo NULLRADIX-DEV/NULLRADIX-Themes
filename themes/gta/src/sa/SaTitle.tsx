@@ -2,14 +2,14 @@ import { useGame, type Game } from '../data/GameContext.js';
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-// Board: open missions and blocked; elsewhere open tickets and questions; only questions until loaded
+// Board: open missions and blocked; else open tickets and questions; only questions until loaded
 function info(game: Game): string {
   if (!game.loaded) return count(game.questions, 'question', 'questions');
   if (game.active?.id === 'board') return `${count(game.open, 'mission', 'missions')}, ${game.blocked} blocked`;
   return `${game.open} open · ${count(game.questions, 'question', 'questions')}`;
 }
 
-// Page name is no heading (the core page has its h1); the help box names the board after a switch
+// Page name is no heading, the core page has its h1; the help box names the board after a switch
 export function SaTitle() {
   const game = useGame();
   return (

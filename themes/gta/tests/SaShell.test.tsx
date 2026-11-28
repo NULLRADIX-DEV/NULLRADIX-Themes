@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// San Andreas frame: scene, menu column with radar, header with title and HUD, content, subtitle, zone
+// San Andreas frame: scene, menu with radar, header with title and HUD, content, subtitle, zone
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { SaShell } from '../src/sa/SaShell.js';

@@ -1,4 +1,4 @@
-// Cheats and keys via a window keydown listener that never prevents or stops events
+// Cheats and keys via a window keydown listener; never prevents or stops events
 import { useEffect, useRef } from 'react';
 
 export type CheatId = 'money' | 'clear' | 'wanted';
@@ -16,7 +16,7 @@ const CODES = Object.keys(CHEATS);
 const BUFFER = 12;
 const PAUSE_MS = 3000;
 const FIELDS = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]';
-// Open core layers where letters rest (dialogs, sheets, menus, listboxes); our stats menu keeps Q/E
+// Open core layers where letters rest: dialogs, sheets, menus, listboxes; our stats menu keeps Q/E
 const OVERLAYS =
   ':is([role="dialog"], [role="alertdialog"], [aria-modal="true"], dialog[open], [role="menu"], [role="listbox"]):not([hidden], [data-gta-part="stats"])';
 // Loading screen: skipping it with a letter must not switch the tab as well
@@ -27,7 +27,7 @@ function busy(): boolean {
   return document.querySelector(`${OVERLAYS}, ${BOOT}`) !== null;
 }
 
-/** Length of the longest tail of buffer that starts a cheat code */
+/** Length of the longest tail of buffer starting a cheat code */
 export function cheatProgress(buffer: string): number {
   for (let length = Math.min(buffer.length, BUFFER); length > 0; length--) {
     const tail = buffer.slice(-length);
@@ -76,7 +76,7 @@ export function useGameKeys(options: { cheats: boolean; onCheat(id: CheatId): vo
         onCheat(cheat);
         return;
       }
-      // Mid-cheat (HESOYAM, AEZAKMI, TURTLE …) the same letters trigger no action
+      // Mid-cheat, like HESOYAM, AEZAKMI or TURTLE, the same letters trigger no action
       if (cheats && cheatProgress(buffer) >= 2) return;
       keys?.[letter.toLowerCase()]?.();
     };

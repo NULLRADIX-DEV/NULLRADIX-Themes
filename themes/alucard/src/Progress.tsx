@@ -1,4 +1,4 @@
-// Same file in themes/dracula and themes/alucard (a test compares both)
+// Same file in themes/dracula and themes/alucard, a test compares both
 import { useId } from 'react';
 import type { ProgressProps } from '@nullradix/theme-sdk';
 

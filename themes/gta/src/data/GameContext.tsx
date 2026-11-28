@@ -1,4 +1,4 @@
-// Everything the frames show in one place; frames read only via useGame(), logic and data stay here
+// Everything the frames show in one place; frames read only via useGame, logic and data stay here
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useBoards, useNav, useNavigate, useUsage, type NavItem } from '@nullradix/theme-sdk';
 import { useActiveStyle, useGtaSettings, type GtaSettings } from '../settings.js';
@@ -18,7 +18,7 @@ const PHONE_MS = 15_000;
 const ZONE_MS = 2500;
 const STATION_MS = 3000;
 const CHEAT_MS = 3000;
-/** How long `declined` reports a declined call (ms) */
+/** How long `declined` reports a declined call, in ms */
 export const DECLINED_MS = 4000;
 
 export interface Game extends GameState {

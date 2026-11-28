@@ -82,7 +82,7 @@ export function SaSceneArt({ className }: { className?: string }) {
   );
 }
 
-// Decorative backdrop; memo without props so clock and feed updates skip re-diffing the many SVG nodes
+// Decorative backdrop; memo without props skips re-diffing the SVG nodes on every update
 export const SaScene = memo(function SaScene() {
   return (
     <div className="gta-sa-scene" aria-hidden="true">

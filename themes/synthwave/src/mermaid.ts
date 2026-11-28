@@ -1,16 +1,16 @@
 import type { MermaidLook } from '@nullradix/theme-sdk';
 
-// CSS variable on <html> (theme and palette are set when drawing), else the fallback
+// CSS variable on <html>, theme and palette set while drawing, else the fallback
 function read(name: string, fallback: string): string {
   if (typeof document === 'undefined') return fallback;
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
-/** Cream of the tape labels (like the label in the deck bar) and their ink */
+/** Cream of the tape labels, like the label in the deck bar, and their ink */
 const LABEL_PAPER = '#f4ead2';
 const LABEL_INK = '#2a1a3a';
 
-// Neon Mermaid in the palette's colors (fallback Outrun): glowing nodes, laser edges, tape labels
+// Neon Mermaid in the palette's colors, fallback Outrun: glowing nodes, laser edges, tape labels
 export function synthMermaid(): MermaidLook {
   const bg = read('--synth-bg', '#120a24');
   const deep = read('--synth-bg-deep', '#0a0514');

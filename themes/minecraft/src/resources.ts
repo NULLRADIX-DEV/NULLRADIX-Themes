@@ -1,4 +1,4 @@
-// Loads assets from Mojang's client JAR via the asset proxy (never bundled; the proxy caches them)
+// Loads assets from Mojang's client JAR via the asset proxy; never bundled, the proxy caches them
 import { themeAssetUrl } from '@nullradix/theme-sdk';
 import { useCallback, useEffect, useState } from 'react';
 import { NAV_ITEM_TEXTURE } from './navIcons.js';
@@ -47,7 +47,7 @@ export interface MinecraftResources {
   total: number;
   /** Proxy URL per MINECRAFT_ENTRIES entry, complete only at `ready` */
   urls: Record<string, string>;
-  /** Proxy URL per sound; empty while the asset index is missing (the theme stays silent) */
+  /** Proxy URL per sound; empty while the asset index is missing, the theme stays silent then */
   soundUrls: SoundUrls;
   error:MinecraftResourceError | null;
   retry: () => void;
@@ -64,7 +64,7 @@ class ResourceError extends Error implements MinecraftResourceError {
   }
 }
 
-// Turn the proxy's error response (`{ code, message }`) into a readable error
+// Turn the proxy's error response, `{ code, message }`, into a readable error
 async function proxyError(res: Response): Promise<ResourceError> {
   let code = `http_${res.status}`;
   let detail = res.statusText;

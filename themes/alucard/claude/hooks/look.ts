@@ -1,8 +1,8 @@
-// Alucard für Claude: helles Dracula, Flieder-Grund mit fast weißen Flächen, Violett als Akzent.
-// Werte aus theme.css; Warnung und Erfolg bleiben die dunklen Orange- und Grüntöne von dort.
+// Alucard for Claude: light Dracula, lilac ground, near-white surfaces, violet accent.
+// Values from theme.css; warning and success keep the dark orange and green from there.
 import type { NullradixLook, NullradixSettings } from './nullradix-look'
 
-/** Einstellungen, die dieses Claude-Theme liest */
+/** Settings this Claude theme reads */
 export const CLAUDE_SETTINGS = [] as const
 
 export function lookFor(_settings: NullradixSettings): NullradixLook {

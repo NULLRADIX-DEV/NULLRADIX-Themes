@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Phone call for new questions: the ringing phone with display, Answer (Y) and Decline (N)
+// Phone call for new questions: the ringing phone with display, Answer Y and Decline N
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { SaPhone } from '../src/sa/SaPhone.js';

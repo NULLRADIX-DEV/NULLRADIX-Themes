@@ -8,7 +8,7 @@ export function win95Mermaid(): MermaidLook {
   return {
     theme: 'base',
     themeVariables: {
-      // No quotes: Mermaid puts the font name in an SVG attribute to measure labels, quotes break it
+      // No quotes: Mermaid sets the font name in an SVG attribute to size labels; quotes break it
       fontFamily: v('--font-sans').replace(/['"]/g, ''), fontSize: '12px', background: field,
       primaryColor: face, primaryBorderColor: shadow, primaryTextColor: dark, mainBkg: face, nodeBorder: shadow,
       secondaryColor: face, secondaryBorderColor: shadow, tertiaryColor: field, tertiaryBorderColor: shadow,

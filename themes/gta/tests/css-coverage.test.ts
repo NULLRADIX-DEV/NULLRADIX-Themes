@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = join(import.meta.dirname, '..');
 
-// Per group: selector as in a theme.css rule (without prefix); the name is for readable test output
+// Per group: selector as in a theme.css rule without prefix; the name is for readable test output
 const HOST: Record<string, Record<string, string>> = {
   basics: {
     button: '.btn',
@@ -332,7 +332,7 @@ function topLevel(selector: string): string[] {
   return parts.map(norm);
 }
 
-// All selectors of non-empty rules (no @-rules), without the theme and style prefix
+// All selectors of non-empty rules without @-rules, minus the theme and style prefix
 function selectors(text: string): string[] {
   return [...stripComments(text).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter((m) => m[2]!.trim() !== '' && !m[1]!.trim().startsWith('@'))
@@ -340,7 +340,7 @@ function selectors(text: string): string[] {
     .map((s) => s.replace(/^:root\[data-theme='gta'\](:not\(\[data-gta-style='sa'\]\)|\[data-gta-style='sa'\])?/, '').trim());
 }
 
-// An ancestor before the match (top-level combinator) means the rule styles only a special case
+// An ancestor before the match, a top-level combinator, means the rule styles only a special case
 function nested(prefix: string): boolean {
   let depth = 0;
   for (const ch of prefix) {
@@ -351,13 +351,13 @@ function nested(prefix: string): boolean {
   return false;
 }
 
-// The selector starts a rule (also in :is()), not as a longer name's prefix or under an ancestor
+// The selector starts a rule, also inside :is, not as a longer name's prefix or under an ancestor
 function covered(rules: string[], selector: string): boolean {
   const pattern = new RegExp(`(^|[\\s,(])${escape(norm(selector))}(?![\\w-])`, 'g');
   return rules.some((rule) => [...rule.matchAll(pattern)].some((m) => !nested(rule.slice(0, m.index + m[1]!.length))));
 }
 
-// Selectors from one style's section only (without its prefix)
+// Selectors from one style's section only, minus its prefix
 const STYLE_PREFIX = { v: ":root[data-theme='gta']:not([data-gta-style='sa'])", sa: ":root[data-theme='gta'][data-gta-style='sa']" };
 function styleSelectors(text: string, style: keyof typeof STYLE_PREFIX): string[] {
   const prefix = STYLE_PREFIX[style];

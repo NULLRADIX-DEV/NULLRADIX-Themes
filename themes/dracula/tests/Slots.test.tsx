@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Mermaid look and Progress slot of "Dracula" and "Alucard" (shared code, see package.test.ts)
+// Mermaid look and Progress slot of Dracula and Alucard, shared code, see package.test.ts
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import draculaTheme from '../src/main.js';

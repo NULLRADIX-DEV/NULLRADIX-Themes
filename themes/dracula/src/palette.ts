@@ -1,6 +1,6 @@
 import type { DraculaPalette } from './mermaid.js';
 
-/** Dracula palette (draculatheme.com); same values as --dracula-* in theme.css */
+/** Dracula palette from draculatheme.com; same values as --dracula-* in theme.css */
 export const DRACULA: DraculaPalette = {
   bg: '#282a36',
   'bg-deep': '#21222c',

@@ -5,7 +5,7 @@ import { BUTTON, BUTTON_HIGHLIGHTED, FONT_ATLAS, HOTBAR, HOTBAR_SELECTION, panor
 const OFFLINE_HINT =
   'No connection to Mojang. The resources are downloaded once on first start. Please check your internet connection and try again.';
 
-// CSS variables pointing at the proxy URLs; for missing ones the fallback colours in theme.css apply
+// CSS variables pointing at the proxy URLs; missing ones use the fallback colours in theme.css
 function cssVariables(urls: Record<string, string>): CSSProperties {
   const vars: Record<string, string> = {};
   const set = (name: string, entry: string) => {

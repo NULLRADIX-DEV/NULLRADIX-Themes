@@ -1,4 +1,4 @@
-// GTA settings (mirrored in manifest.json); style and boot also go to localStorage, boot runs first
+// GTA settings mirrored in manifest.json; style and boot also go to localStorage, boot runs first
 import { useEffect, useMemo } from 'react';
 import { useThemeSettings, type ThemeSettingsSchema } from '@nullradix/theme-sdk';
 
@@ -50,7 +50,7 @@ export function resolveSettings(values: Record<string, unknown>): GtaSettings {
   return out as GtaSettings;
 }
 
-/** Theme settings, always complete (defaults while loading) */
+/** Theme settings, always complete, defaults while loading */
 export function useGtaSettings(): GtaSettings & { loading: boolean } {
   const { values, loading } = useThemeSettings();
   return useMemo(() => ({ ...resolveSettings(values ?? {}), loading }), [values, loading]);
@@ -97,7 +97,7 @@ export function rememberedBoot(): boolean {
 
 const onOff = (value: boolean) => (value ? 'on' : 'off');
 
-/** Attributes on <html> that theme.css reacts to; style arrives resolved (see useActiveStyle) */
+/** Attributes on <html> for theme.css; style arrives resolved, see useActiveStyle */
 export function rootAttributes(settings: GtaSettings, style: Style): Record<string, string> {
   return {
     'data-gta-style': style,
@@ -114,7 +114,7 @@ export function useActiveStyle(): Style {
   return activeStyle(useGtaSettings());
 }
 
-/** Style for slots also rendered without a theme host (remembered there); useThemeSettings throws then */
+/** Style for slots rendered without a theme host, remembered there; useThemeSettings throws then */
 export function useSlotStyle(): Style {
   let state: ReturnType<typeof useThemeSettings>;
   try {

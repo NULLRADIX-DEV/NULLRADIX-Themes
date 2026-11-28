@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Theme slots: same in manifest and main.tsx; chosen by style, StartAnimation by the remembered style
+// Theme slots: same in manifest and main.tsx; chosen by style, StartAnimation by remembered style
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ReactElement } from 'react';
@@ -107,7 +107,7 @@ describe('Choice by style', () => {
     expect(container.textContent).toBe('sa-naviconsa-iconsa-progress');
   });
 
-  // Pages without a project (start, open link) render icons without a theme host
+  // Pages without a project, like start or an open link, render icons without a theme host
   it('NavIcon, Icon and Progress do not fail without a host but use the remembered style', () => {
     window.localStorage.setItem(STYLE_KEY, 'sa');
     expect(render(slots).container.textContent).toBe('sa-naviconsa-iconsa-progress');

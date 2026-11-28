@@ -4,7 +4,7 @@ import { reducedMotion } from './cassette.js';
 
 export const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 
-/** Turbo duration (ms); the car's drive (synth-car-drive in theme.css, 0.4 s + 3.2 s) ends before it */
+/** Turbo duration in ms; the synth-car-drive animation of 0.4 s + 3.2 s ends before it */
 export const OVERDRIVE_MS = 6000;
 
 const ATTRIBUTE = 'data-synth-overdrive';
@@ -14,7 +14,7 @@ function editable(target: EventTarget | null): boolean {
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
-/** Feeds the next key into the sequence; returns the new position (KONAMI.length = code complete) */
+/** Feeds the next key into the sequence; returns the new position, KONAMI.length means complete */
 export function advance(position: number, key: string): number {
   const normalized = key.length === 1 ? key.toLowerCase() : key;
   if (normalized === KONAMI[position]) return position + 1;
@@ -23,7 +23,7 @@ export function advance(position: number, key: string): number {
   return normalized === KONAMI[0] ? 1 : 0;
 }
 
-/** Listens for the Konami code and holds the turbo for OVERDRIVE_MS; returns whether it is active */
+/** Listens for the Konami code and holds the turbo for OVERDRIVE_MS; returns if it is active */
 export function useOverdrive(): boolean {
   const [active, setActive] = useState(false);
 

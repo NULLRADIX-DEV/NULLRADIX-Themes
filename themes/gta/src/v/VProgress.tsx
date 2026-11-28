@@ -5,7 +5,7 @@ export const MAX_SEGMENTS = 12;
 
 const count = (n: number) => Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
 
-// Segmented progress like the preview cards ("▮▮▯▯ 2/4 STEPS"); many steps get a percentage bar
+// Segmented progress like the preview cards, "▮▮▯▯ 2/4 STEPS"; many steps get a percentage bar
 export function VProgress({ done, total, label, caption }: ProgressProps) {
   const all = count(total);
   const value = Math.min(all, count(done));

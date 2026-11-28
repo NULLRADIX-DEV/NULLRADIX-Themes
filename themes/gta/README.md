@@ -66,8 +66,8 @@ The fonts are in `assets/fonts` (latin subset, from Google Fonts):
 
 The authors are named in the header comment of `theme.css`. Copyright and license per font and the full text of both
 licenses are in the package under `assets/fonts/licenses.json`. The wordmarks are paths generated from these free fonts
-(`src/shared/wordmarks.ts`); scenes, icons, radar, fist and phone are hand-drawn SVG/CSS. The package holds
-**no original material** from the game and loads nothing at run time (`permissions.network` is empty).
+(`src/shared/wordmarks.ts`); scenes, icons, radar, fist and phone are hand-drawn SVG/CSS. The package holds **no
+original material** from the game and loads nothing at run time (`permissions.network` is empty).
 
 "Grand Theft Auto" is a trademark of Take-Two Interactive. This theme is a fan project with no connection to
 Rockstar Games.

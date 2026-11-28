@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 type Timer = ReturnType<typeof setTimeout> | undefined;
 
-// Timer that is cleared on unmount
+// Timer cleared on unmount
 function useTimer(): { start(ms: number, done: () => void): void; stop(): void } {
   const timer = useRef<Timer>(undefined);
   const stop = useCallback(() => clearTimeout(timer.current), []);
@@ -34,7 +34,7 @@ export function useChanged<T>(value: T | null | undefined, ms: number): T | null
   return shown ? shown.value : null;
 }
 
-/** Flag that is on for `ms` after `fire()`; another `fire()` restarts the timer */
+/** Flag on for `ms` after `fire`; another `fire` restarts the timer */
 export function useFlash(ms: number): { on: boolean; fire(): void } {
   const [on, setOn] = useState(false);
   const timer = useTimer();
@@ -45,12 +45,12 @@ export function useFlash(ms: number): { on: boolean; fire(): void } {
   return useMemo(() => ({ on, fire }), [on, fire]);
 }
 
-/** Settle time after mount: the host reports counters as 0 first, then the real number; not an increase */
+/** Settle time after mount: host reports counters as 0 first, then the real number; no increase */
 export const SETTLE_MS = 5000;
-/** How long the old count stays the baseline after a drop to 0 (project switch, reload) */
+/** How long the old count stays the baseline after a drop to 0, like project switch or reload */
 export const HOLD_MS = 30_000;
 
-/** Reports a counter increase (not while settling); stays until `clear()` or `ms` */
+/** Reports a counter increase, not while settling; stays until `clear` or `ms` */
 export function useIncrease(count: number, ms: number, enabled: boolean): { value: number | null; clear(): void } {
   // Number of new items since shown; further increases add up
   const [value, setValue] = useState<number | null>(null);

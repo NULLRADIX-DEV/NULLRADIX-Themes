@@ -4,7 +4,7 @@ import { GtaShell } from './GtaShell.js';
 import { gtaMermaid } from './mermaid.js';
 import { GtaIcon, GtaNavIcon, GtaProgress, GtaStartAnimation } from './slots.js';
 
-// GTA theme: NULLRADIX as GTA V (pause menu) or San Andreas (menu list); theme.css styles core pages
+// GTA theme: NULLRADIX as GTA V pause menu or San Andreas menu list; theme.css styles core pages
 const gtaTheme: ThemeDefinition = {
   id: 'gta',
   slots: {

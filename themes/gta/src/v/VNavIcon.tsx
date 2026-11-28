@@ -54,7 +54,7 @@ const SHAPES: Record<NavIconName, ReactNode> = {
   settings: <path d="M20.7 6.4l-3 3-2.6-.5-.5-2.6 3-3a5.2 5.2 0 0 0-6.6 6.6L3.3 17.6a2.2 2.2 0 1 0 3.1 3.1l7.7-7.7a5.2 5.2 0 0 0 6.6-6.6z" />,
 };
 
-/** Navigation icon (NavIcon slot); unknown names give a neutral glyph */
+/** Navigation icon for the NavIcon slot; unknown names give a neutral glyph */
 export function VNavIcon({ name }: { name: NavIconName }) {
   const known = Object.hasOwn(SHAPES, name);
   return <VGlyph name={known ? name : 'neutral'}>{known ? SHAPES[name] : NEUTRAL}</VGlyph>;

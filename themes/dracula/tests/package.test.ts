@@ -1,4 +1,4 @@
-// Dracula and Alucard share code and differ only in palette, so these tests cover both folders
+// Dracula and Alucard share code and differ only in palette; these tests cover both folders
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,7 +16,7 @@ const THEMES = [
   { id: 'alucard', name: 'Alucard', scheme: 'light', palette: ALUCARD, start: '#f7f5fc' },
 ] as const;
 
-// Variables of a block (from the selector to the first closing brace)
+// Variables of a block, from the selector to the first closing brace
 function variables(css: string, selector: string): Map<string, string> {
   const start = css.indexOf(selector);
   if (start < 0) return new Map();
@@ -34,7 +34,7 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// Text-on-surface pairs that must reach at least 4.5:1
+// Text-on-surface pairs needing at least 4.5:1
 const TEXT_PAIRS: [string, string][] = [
   ['--text', '--bg'],
   ['--text', '--surface'],
@@ -80,7 +80,7 @@ describe.each(THEMES)('Package "$name"', ({ id, name, scheme, palette, start }) 
   it('has a manifest with the Progress slot, a preview image and no network', () => {
     const manifest = JSON.parse(read(`${id}/manifest.json`));
     expect(manifest).toMatchObject({ id, name, colorScheme: scheme, startColor: start, sdkVersion: '^2.0', preview: 'assets/preview.png' });
-    // Without a slot in the manifest NULLRADIX skips main.js, so the Mermaid look would not apply
+    // NULLRADIX skips main.js without a manifest slot, and the Mermaid look would not apply
     expect(manifest.slots).toEqual(['Progress']);
     expect(manifest.permissions.network).toEqual([]);
     expect(own().get('--bg')).toBe(start);

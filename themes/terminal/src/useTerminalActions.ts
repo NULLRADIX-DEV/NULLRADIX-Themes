@@ -55,7 +55,7 @@ export function useTerminalActions(): HostActions {
   const hasSearch = useShellParts().search !== null;
   const path = useTerminalPath();
 
-  // Commands run async, so they read the latest state instead of the state at submit time
+  // Commands run async and read the latest state instead of the state at submit time
   const latest = useRef({ nav, boards, settings, scheme, usage, path, hasSearch });
   latest.current = { nav, boards, settings, scheme, usage, path, hasSearch };
 

@@ -1,28 +1,27 @@
-// Terminal für Claude: jedes der acht Farbschemata aus theme.css als eigene Variante, dazu die Szene aus scene.ts.
+// Terminal for Claude: each of the eight color schemes from theme.css as a variant, plus the scene.
 //
-// Die Farbschemata setzen in theme.css nur Grundwerte (--term-*), der Kern leitet daraus ab:
-// --bg = --surface = --term-bg, --surface-alt = --nav-active-bg = --term-bg-alt, --accent = --primary = --ok = ANSI-Grün.
-// Weil --surface dunkler ist als --surface-alt und --primary gleich --accent, gilt hier:
-//   surface-0      ← --term-bg (--bg)
-//   surface-1..3   ← --term-bg-alt (--surface-alt, --nav-active-bg); hellere Stufen wie --term-line machen
-//                    gedämpften Text auf Menüs unlesbar
-//   text-primary   ← --term-fg (--text), text-secondary ← --term-fg-soft (--text-soft), text-muted ← --term-muted (--muted)
-//   accent         ← --term-accent (ANSI-Grün, der Prompt), success ← ANSI-Grün (--ok)
-//   danger         ← ANSI-Rot (--danger), warning ← ANSI-Gelb (--warn)
-//   pro            ← ANSI-Magenta statt --primary (= Akzent), damit Literale im Code nicht dieselbe Farbe wie Schlüsselwörter tragen
+// theme.css sets only base values per scheme, --term-*, and the core derives the rest.
+// --bg = --surface = --term-bg, --surface-alt = --nav-active-bg = --term-bg-alt, accent ANSI green
+// --surface is darker than --surface-alt and --primary equals --accent, thus here:
+//   surface-0      ← --term-bg
+//   surface-1..3   ← --term-bg-alt; lighter steps like --term-line make muted menu text unreadable
+//   text-primary   ← --term-fg, text-secondary ← --term-fg-soft, text-muted ← --term-muted
+//   accent         ← --term-accent, the prompt; success ← ANSI green
+//   danger         ← ANSI red, warning ← ANSI yellow
+//   pro            ← ANSI magenta, as --primary equals the accent and code literals would clash
 //
-// Nachjustiert für Claude Desktop (sonst „Desktop won't paint“), alles andere unverändert aus theme.css:
+// Tuned for Claude Desktop, else it will not paint; the rest is unchanged from theme.css:
 //   dracula     text-muted #8c95c4 → #9aa3d0
 //   tokyonight  text-muted #737aa2 → #868eb8
 //   solarized   text-primary #93a1a1 → #c4cdcd, text-secondary #839496 → #a3b1b2, text-muted #6c8289 → #8aa0a5
-//   nord        text-muted #8a93a5 → #a0a8ba, success-Stufe 400 heller (#c0dba8), weil die Flächen hell sind
-//   green/amber Phosphor bleibt einfarbig in Akzent und Text; Fehler, Warnung und Erfolg bekommen trotzdem
-//               einen roten, bernsteinfarbenen und grünen Ton (theme.css macht sie nur heller, Claude bräuchte die Bedeutung)
+//   nord        text-muted #8a93a5 → #a0a8ba, success step 400 lighter #c0dba8 on light surfaces
+//   green/amber phosphor stays monochrome in accent and text; error, warning and success still get
+//               red, amber and green tones; theme.css only brightens them, Claude needs meaning
 import type { ColorsInput, NullradixLook, NullradixSettings } from './nullradix-look'
 import { choice, flag } from './nullradix-look'
 import { sceneFor, type SceneColors } from './scene'
 
-/** Einstellungen, die dieses Claude-Theme liest */
+/** Settings this Claude theme reads */
 export const CLAUDE_SETTINGS = ['palette', 'crt'] as const
 
 const PALETTES = ['github', 'dracula', 'gruvbox', 'tokyonight', 'solarized', 'nord', 'green', 'amber'] as const
@@ -30,7 +29,7 @@ type Palette = (typeof PALETTES)[number]
 
 type Role = NonNullable<ColorsInput['roles']>['success']
 
-/** Grundwerte eines Farbschemas aus theme.css, Claude-Anpassungen schon eingerechnet */
+/** Base values of a color scheme from theme.css, Claude tweaks already applied */
 type Variant = {
   label: string
   bg: string
@@ -44,9 +43,9 @@ type Variant = {
   blue: string
   magenta: string
   cyan: string
-  /** Rollen, die vom ANSI-Wert abweichen (Phosphor, Nord) */
+  /** Roles differing from the ANSI value, like phosphor and Nord */
   roles?: Partial<Record<'accent' | 'danger' | 'success' | 'warning' | 'pro', Role>>
-  /** Highlighting in Claude, wo es ein passendes gibt */
+  /** Highlighting in Claude, where a matching one exists */
   codeTheme?: string
 }
 
@@ -89,13 +88,13 @@ const VARIANTS: Record<Palette, Variant> = {
     codeTheme: 'nord',
   },
   green: {
-    label: 'Phosphor grün',
+    label: 'Phosphor green',
     bg: '#0a0f0a', bgAlt: '#0f1a0f', fg: '#33ff66', fgSoft: '#2bd957', muted: '#20a443',
     red: '#c6ffc6', green: '#33ff66', yellow: '#99ff99', blue: '#66ff8c', magenta: '#80ffa0', cyan: '#4dff79',
     roles: { danger: '#ff6b57', success: '#66ff8c', warning: '#e6d64d', pro: '#4dffc3' },
   },
   amber: {
-    label: 'Phosphor bernstein',
+    label: 'Phosphor amber',
     bg: '#120b00', bgAlt: '#1c1200', fg: '#ffb000', fgSoft: '#e69e00', muted: '#b07a00',
     red: '#ffdc99', green: '#ffb000', yellow: '#ffcc4d', blue: '#ffc233', magenta: '#ffd280', cyan: '#ffbf26',
     roles: { danger: '#ff6a3d', success: '#c8d64a', warning: '#ffcc4d', pro: '#ffe0a3' },
@@ -124,7 +123,7 @@ function colorsOf(v: Variant): ColorsInput {
   }
 }
 
-/** Farben der Szene: die rohen Werte aus theme.css (Phosphor bleibt dort ganz einfarbig) */
+/** Scene colors: the raw theme.css values, phosphor stays fully monochrome there */
 function sceneColorsOf(v: Variant): SceneColors {
   return { bg: v.bg, fg: v.fg, muted: v.muted, accent: v.green, ok: v.green, warn: v.yellow, hex: v.cyan, path: v.blue }
 }
@@ -138,8 +137,8 @@ export function lookFor(settings: NullradixSettings): NullradixLook {
     scene: {
       svg: sceneFor(sceneColorsOf(variant), crt),
       alt: crt
-        ? 'Dunkles Terminal wie auf einem Röhrenmonitor: Scanlines, dunkle Ränder, gedimmte Protokollzeilen ziehen am rechten Rand langsam nach oben, oben links blinkt ein Block-Cursor'
-        : 'Dunkles Terminal: gedimmte Protokollzeilen ziehen am rechten Rand langsam nach oben, oben links blinkt ein Block-Cursor',
+        ? 'Dark terminal like on a CRT monitor: scanlines, dark edges, dimmed log lines drift up the right edge, a block cursor blinks top left'
+        : 'Dark terminal: dimmed log lines drift up the right edge, a block cursor blinks top left',
       glass: { blur: 12, tint: variant.bg, opacity: 0.62 },
     },
   }

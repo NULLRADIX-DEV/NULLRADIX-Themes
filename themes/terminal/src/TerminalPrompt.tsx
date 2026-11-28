@@ -3,7 +3,7 @@ import { useBoards } from '@nullradix/theme-sdk';
 import { boardKey, commonPrefix, completions, runCommand, slug, type CompletionData, type OutputBlock, type OutputCell, type TerminalActions } from './terminalCommands.js';
 import type { HostActions } from './useTerminalActions.js';
 
-/** Control of the prompt line from outside (the "/" key in the frame) */
+/** Control of the prompt line from outside, the "/" key in the frame */
 export interface TerminalPromptHandle {
   focus(): void;
 }
@@ -22,14 +22,14 @@ export function statusOf(blocks: OutputBlock[] | null): CommandStatus {
   return cells.some((c) => c.tone === 'error') ? 'fail' : 'ok';
 }
 
-// Characters of a line or table row; theme.css uses it for typed output (--term-chars)
+// Characters of a line or table row; theme.css uses it for typed output, --term-chars
 const length = (cells: OutputCell[]) => cells.reduce((sum, c) => sum + c.text.length, 0);
 
 const typing = (chars: number, index: number) => ({ '--term-chars': Math.max(1, chars), '--term-row': index }) as CSSProperties;
 
 const HISTORY_LIMIT = 100;
 
-// "nullradix@board" with the chosen board (else the project); the SDK does not know the user name
+// "nullradix@board" with the chosen board, else the project; the SDK does not know the user name
 function useIdentity(): string {
   const { current, boards, projects } = useBoards();
   const board = current?.board == null ? undefined : boards.find((b) => b.id === current.board);

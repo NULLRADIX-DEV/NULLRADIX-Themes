@@ -13,7 +13,7 @@ function slashBelongsElsewhere(target: EventTarget | null): boolean {
   return document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
 }
 
-// Status line clock (hh:mm); updates at most 15 s after the full minute
+// Status line clock hh:mm; updates at most 15 s after the full minute
 function useClock(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -23,7 +23,7 @@ function useClock(): Date {
   return now;
 }
 
-// Frame: powerline prompt and board switcher on top, "ls --icons ~/" nav, page, vim/tmux status line
+// Frame: powerline prompt and board switcher on top, ls --icons nav, page, vim/tmux status line
 export function TerminalFrame({ nav, content }: ShellProps) {
   const path = useTerminalPath();
   const active = useNav().find((item) => item.active)?.id;

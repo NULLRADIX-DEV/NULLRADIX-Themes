@@ -4,7 +4,7 @@ import type { SynthSettings } from './settings.js';
 
 export type SkyPhase = 'dawn' | 'day' | 'dusk' | 'night';
 
-/** Phase by local hour: 05–09 dawn, 09–17 day, 17–21 dusk, else night (lower bound inclusive) */
+/** Phase by local hour: 05–09 dawn, 09–17 day, 17–21 dusk, else night; lower bound inclusive */
 export function skyPhase(date: Date): SkyPhase {
   const hour = date.getHours();
   if (hour >= 5 && hour < 9) return 'dawn';
@@ -20,7 +20,7 @@ export function useSkyPhase(setting: SynthSettings['sky']): SkyPhase {
   useEffect(() => {
     if (setting !== 'auto') return;
     setNow(skyPhase(new Date()));
-    // setState with an equal value does not re-render, so only a phase change re-renders
+    // setState with an equal value does not re-render; only a phase change does
     const timer = setInterval(() => setNow(skyPhase(new Date())), 60_000);
     return () => clearInterval(timer);
   }, [setting]);

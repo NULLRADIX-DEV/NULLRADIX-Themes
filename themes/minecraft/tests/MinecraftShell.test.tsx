@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Menu layout: hotbar as main nav (click, keys 1–9, wheel), title menu focus, page panel, NavIcon
+// Menu layout: hotbar as main nav via click, keys 1–9, wheel; title menu focus, page panel, NavIcon
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
