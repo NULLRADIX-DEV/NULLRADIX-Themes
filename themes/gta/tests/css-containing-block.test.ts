@@ -75,11 +75,11 @@ function offenders(): string[] {
 
 describe('Bezugsrahmen der Hüllen um Inhalte des Kerns', () => {
   it('erkennt die Hüllen', () => {
-    expect(wrapsCore(":root[data-theme='gta'][data-gta-style='sa'] .gta-sa-board")).toBe(true);
-    expect(wrapsCore(":root[data-theme='gta'] .gta-v-board .proj")).toBe(true);
-    expect(wrapsCore(":root[data-theme='gta'] .gta-sa-main")).toBe(true);
-    expect(wrapsCore(":root[data-theme='gta'] .gta-sa-board .bp-field")).toBe(false);
-    expect(wrapsCore(":root[data-theme='gta'] .gta-sa-main .db-card")).toBe(false);
+    expect(wrapsCore(":root[data-theme-mode='gta'][data-gta-style='sa'] .gta-sa-board")).toBe(true);
+    expect(wrapsCore(":root[data-theme-mode='gta'] .gta-v-board .proj")).toBe(true);
+    expect(wrapsCore(":root[data-theme-mode='gta'] .gta-sa-main")).toBe(true);
+    expect(wrapsCore(":root[data-theme-mode='gta'] .gta-sa-board .bp-field")).toBe(false);
+    expect(wrapsCore(":root[data-theme-mode='gta'] .gta-sa-main .db-card")).toBe(false);
   });
 
   it('keine Hülle wird dauerhaft zum Bezugsrahmen', () => {

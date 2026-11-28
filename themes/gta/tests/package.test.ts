@@ -12,9 +12,9 @@ const root = join(import.meta.dirname, '..');
 let tmp: string;
 let dist: string;
 
-const ROOT = ":root[data-theme='gta']";
-const V = ":root[data-theme='gta']:not([data-gta-style='sa'])";
-const SA = ":root[data-theme='gta'][data-gta-style='sa']";
+const ROOT = ":root[data-theme-mode='gta']";
+const V = ":root[data-theme-mode='gta']:not([data-gta-style='sa'])";
+const SA = ":root[data-theme-mode='gta'][data-gta-style='sa']";
 const MARKS = ['/* ==== Gemeinsam ==== */', '/* ==== GTA V ==== */', '/* ==== San Andreas ==== */'];
 
 // Tokens, die jeder Stil setzt (spätere Pakete dürfen weitere ergänzen, aber immer in beiden Stilen)
@@ -138,7 +138,7 @@ describe('GTA-Theme-Paket', () => {
     expect(Object.keys(theme.slots)).toEqual(manifest.slots);
   });
 
-  it('jede Regel hängt an :root[data-theme=\'gta\'], kein @import', () => {
+  it('jede Regel hängt an :root[data-theme-mode=\'gta\'], kein @import', () => {
     const parts = selectorParts(css());
     expect(parts.length).toBeGreaterThan(0);
     expect(parts.filter((p) => !p.startsWith(ROOT))).toEqual([]);
