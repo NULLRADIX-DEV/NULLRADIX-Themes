@@ -1,8 +1,6 @@
 import { ConnectionStatus } from '@nullradix/theme-sdk';
 
-// Leuchtschild „ON AIR“ um den Verbindungspunkt des Hosts. Das SDK liefert den Zustand nur als fertigen Punkt; theme.css
-// liest ihn darüber ab (.live.off = getrennt), schaltet das Schild aus und zeigt dann „OFF AIR“ wie im Studio, wenn die
-// Sendung vorbei ist. Der Punkt bleibt für Screenreader erhalten.
+// theme.css reads the host dot and swaps the sign for OFF AIR on .live.down
 export function OnAir() {
   return (
     <span className="synth-onair">

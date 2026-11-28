@@ -599,7 +599,7 @@
   min-height: 0;
 }
 
-/* Display and deck bar keep a fixed height on wide windows, so only the page scrolls */
+/* Fixed bar height on wide windows keeps the scroll on the page */
 @media (min-width: 901px) {
   :root[data-theme-mode='synthwave'] .synth-display {
     height: var(--synth-display-h);
@@ -1001,7 +1001,7 @@
     inset 0 0 calc(6px * var(--synth-glow)) color-mix(in srgb, var(--synth-danger) 40%, transparent);
 }
 
-:root[data-theme-mode='synthwave'] .synth-onair:not(:has(.live:not(.off))) .synth-onair-text {
+:root[data-theme-mode='synthwave'] .synth-onair:has(.live.down) .synth-onair-text {
   color: color-mix(in srgb, var(--synth-danger) 55%, var(--synth-muted));
   border-color: color-mix(in srgb, var(--synth-danger) 45%, var(--synth-line));
   text-shadow: none;
@@ -2091,11 +2091,11 @@
   animation: synth-onair-off 0.5s steps(1, end) 1;
 }
 
-:root[data-theme-mode='synthwave'] .synth-onair:not(:has(.live:not(.off))) .synth-onair-text {
+:root[data-theme-mode='synthwave'] .synth-onair:has(.live.down) .synth-onair-text {
   display: none;
 }
 
-:root[data-theme-mode='synthwave'] .synth-onair:not(:has(.live:not(.off))) .synth-offair-text {
+:root[data-theme-mode='synthwave'] .synth-onair:has(.live.down) .synth-offair-text {
   display: inline-block;
 }
 

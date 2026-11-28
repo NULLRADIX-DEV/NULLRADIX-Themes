@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Versteckte Details des Kassettendecks: Seite A/B, Auto-Reverse, Neonröhre, Sternschnuppe, Overdrive, OFF AIR, STAGE CLEAR
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { ThemeHostProvider, type NavItem, type ThemeHost } from '@nullradix/theme-sdk';
@@ -33,7 +35,7 @@ const NAV: NavItem[] = [
   { id: 'dashboard', label: 'Dashboard', href: '/dashboard', active: false },
 ];
 
-function host(): ThemeHost {
+function host(tone = 'down'): ThemeHost {
   return {
     nav: NAV,
     boards: { current: null, projects: [], boards: [], loading: false, choose: vi.fn() },
@@ -49,8 +51,8 @@ function host(): ThemeHost {
       usage: <span />,
       navItems: {},
       outlet: <span />,
-      connection: <span className="live off">getrennt</span>,
-      status: <span />,
+      connection: <span />,
+      status: <span className={`live ${tone}`}>getrennt</span>,
     },
   };
 }
@@ -243,6 +245,24 @@ describe('Schilder', () => {
     expect(container.querySelector('.synth-onair-text')?.textContent).toBe('ON AIR');
     expect(container.querySelector('.synth-offair-text')?.textContent).toBe('OFF AIR');
     expect(container.querySelector('.synth-offair-text')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('OFF AIR shows for the host state down and for no other state of the dot', () => {
+    const css = readFileSync(join(import.meta.dirname, '..', 'theme.css'), 'utf8');
+    const rule = /:root\[data-theme-mode='synthwave'\] (\.synth-onair[^{]*\.synth-offair-text) \{\s*display: inline-block/.exec(css);
+    expect(rule, 'rule that shows OFF AIR').not.toBeNull();
+    const shown = (tone: string) => {
+      const { container, unmount } = render(
+        <ThemeHostProvider value={host(tone)}>
+          <OnAir />
+        </ThemeHostProvider>,
+      );
+      const visible = container.querySelector(rule![1]!) !== null;
+      unmount();
+      return visible;
+    };
+    expect(['down', 'up', 'pending', 'incompatible'].map(shown)).toEqual([true, false, false, false]);
+    expect(rule![1]).not.toContain('.off');
   });
 
   it('STAGE CLEAR erscheint nur, wenn alle Schritte erledigt sind', () => {
