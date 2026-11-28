@@ -1,6 +1,6 @@
-// Test-Hilfen des GTA-Themes: vollständiger Host, Board „Nova Shop“, vollständiges Spiel und Rendern mit beidem.
-// fakeHost() hat kein aktuelles Board, damit ein GameProvider ohne falsches fetch nichts lädt; mit Board:
-// fakeHost({ boards: { ...fakeHost().boards, current: { project: 'p1', board: NOVA_BOARD } } }) und fetch stubben.
+// Test helpers of the GTA theme: full host, board "Nova Shop", full game and rendering with both.
+// fakeHost() has no current board, so a GameProvider loads nothing without a fake fetch; with a board:
+// fakeHost({ boards: { ...fakeHost().boards, current: { project: 'NOVA', board: NOVA_BOARD } } }) and stub fetch.
 import type { ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
@@ -10,17 +10,18 @@ import { deriveGame } from '../../src/data/derive.js';
 import type { BoardView, Card, Column, ColumnId } from '../../src/data/types.js';
 import { resolveSettings } from '../../src/settings.js';
 
-export const NOVA_BOARD = 1;
+export const NOVA_BOARD = '5f0c1d7e-0000-4000-8000-0000000000a1';
+export const OTHER_BOARD = '5f0c1d7e-0000-4000-8000-0000000000a2';
 
 const COLUMN_TITLES: Record<ColumnId, string> = {
   backlog: 'Backlog',
-  waiting: 'Wartet',
-  in_planning: 'In Planung',
-  planned: 'Geplant',
-  in_progress: 'In Arbeit',
-  blocked: 'Blockiert',
-  done: 'Erledigt',
-  not_needed: 'Nicht nötig',
+  waiting: 'Waiting',
+  in_planning: 'In planning',
+  planned: 'Planned',
+  in_progress: 'In progress',
+  blocked: 'Blocked',
+  done: 'Done',
+  not_needed: 'Not needed',
 };
 
 const card = (id: string, title: string, column: ColumnId, over: Partial<Card> = {}): Card => ({
@@ -46,7 +47,24 @@ const NOVA_CARDS: Card[] = [
   card('NOVA-0008', 'Alter Checkout', 'not_needed'),
 ];
 
-/** Board „Nova Shop“; `changes` ändert Tickets nach ID (z. B. `{ 'NOVA-0003': { column: 'done' } }`), die Spalten folgen */
+/** Answer of GET /api/v1/tickets for "Nova Shop"; `changes` as for fakeView */
+export function fakeTicketList(changes: Record<string, Partial<Card>> = {}): { items: Record<string, unknown>[] } {
+  const items = NOVA_CARDS.map((c) => ({ ...c, ...changes[c.id] })).map((c) => ({
+    key: c.id,
+    title: c.title,
+    column: c.column.replaceAll('_', '-'),
+    status: c.column === 'waiting' ? 'backlog' : c.column.replaceAll('_', '-'),
+    blockedReason: c.blockedReason,
+    stepsDone: c.stepsDone,
+    stepsTotal: c.stepsTotal,
+    priority: c.priority,
+    assignee: c.assignee,
+    description: 'not needed by the theme',
+  }));
+  return { items };
+}
+
+/** Board "Nova Shop"; `changes` edits tickets by id (such as `{ 'NOVA-0003': { column: 'done' } }`), the columns follow */
 export function fakeView(changes: Record<string, Partial<Card>> = {}): BoardView {
   const cards = NOVA_CARDS.map((c) => ({ ...c, ...changes[c.id] }));
   const columns: Column[] = (Object.keys(COLUMN_TITLES) as ColumnId[]).map((id) => ({
@@ -60,15 +78,13 @@ export function fakeView(changes: Record<string, Partial<Card>> = {}): BoardView
 export function fakeNav(active: NavItem['id'] = 'board', badges: Partial<Record<NavItem['id'], number>> = { inbox: 2, questions: 1 }): NavItem[] {
   const items: [NavItem['id'], string][] = [
     ['board', 'Board'],
+    ['inbox', 'Inbox'],
     ['dashboard', 'Dashboard'],
-    ['inbox', 'Meine Aufgaben'],
+    ['questions', 'Questions'],
     ['sessions', 'Sessions'],
-    ['questions', 'Fragen'],
-    ['docs', 'Docs'],
-    ['guide', 'Anleitung'],
-    ['settings', 'Einstellungen'],
+    ['settings', 'Settings'],
   ];
-  return items.map(([id, label]) => ({ id, label, href: `/p/p1/${id}`, active: id === active, badge: badges[id] }));
+  return items.map(([id, label]) => ({ id, label, href: `/${id}`, active: id === active, badge: badges[id] }));
 }
 
 export const fakeUsage = (fiveHour = 42, sevenDay = 18): UsageState => ({
@@ -85,10 +101,10 @@ export function fakeHost(overrides: Partial<ThemeHost> = {}): ThemeHost {
     nav: fakeNav(),
     boards: {
       current: null,
-      projects: [{ id: 'p1', name: 'Nova' }],
+      projects: [{ id: 'NOVA', name: 'Nova' }],
       boards: [
-        { id: NOVA_BOARD, project: 'p1', name: 'Nova Shop' },
-        { id: 2, project: 'p1', name: 'Nova App' },
+        { id: NOVA_BOARD, project: 'NOVA', name: 'Nova Shop' },
+        { id: OTHER_BOARD, project: 'NOVA', name: 'Nova App' },
       ],
       loading: false,
       choose: vi.fn(),
@@ -118,7 +134,7 @@ export function fakeGame(overrides: Partial<Game> = {}): Game {
   const state = deriveGame(fakeView(), fakeUsage(), nav);
   return {
     ...state,
-    pid: 'p1',
+    pid: 'NOVA',
     settings: { ...resolveSettings({}), loading: false },
     style: 'v',
     boardName: 'Nova Shop',

@@ -16,7 +16,7 @@ const card = (id: string, column: ColumnId, stepsDone = 0, stepsTotal = 0, block
 });
 
 const VIEW: BoardView = {
-  boardId: 1,
+  boardId: 'b1',
   columns: [
     { id: 'backlog', title: 'Backlog', tickets: [card('N-1', 'backlog', 0, 4)] },
     { id: 'in_progress', title: 'In Arbeit', tickets: [card('N-2', 'in_progress', 2, 5), card('N-3', 'in_progress', 1, 1)] },
@@ -36,7 +36,7 @@ const usage = (five: number, seven: number): UsageState => ({
 });
 
 const nav = (badges: Partial<Record<NavItem['id'], number>>): NavItem[] =>
-  (['board', 'inbox', 'questions'] as const).map((id) => ({ id, label: id, href: `/p/p1/${id}`, active: false, badge: badges[id] }));
+  (['board', 'inbox', 'questions'] as const).map((id) => ({ id, label: id, href: `/${id}`, active: false, badge: badges[id] }));
 
 describe('deriveGame', () => {
   it('ohne Board-Stand: nichts geladen, alles leer', () => {
@@ -72,7 +72,7 @@ describe('deriveGame', () => {
   });
 
   it('Board ohne Tickets: Fortschritt null', () => {
-    const empty: BoardView = { boardId: 1, columns: [{ id: 'backlog', title: 'Backlog', tickets: [] }] };
+    const empty: BoardView = { boardId: 'b1', columns: [{ id: 'backlog', title: 'Backlog', tickets: [] }] };
     expect(deriveGame(empty, NO_USAGE, [])).toMatchObject({ loaded: true, total: 0, boardProgress: null, money: 0 });
   });
 

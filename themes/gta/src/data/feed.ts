@@ -1,6 +1,6 @@
-// Hält den Board-Stand aktuell: sofort laden, dann über den Ereignisstrom des Servers bei Änderungen nachladen. Ein
-// Sicherheitsnetz lädt alle 30 s, solange der Strom nicht offen ist. Beides nur im sichtbaren Tab; wird er wieder
-// sichtbar, wird einmal nachgeladen. Fehler bleiben still; der letzte gute Stand bleibt.
+// Keeps the board state fresh: load at once, then reload on changes from the event stream of the daemon. A safety net
+// reloads every 30 s while the stream is not open. Both run in the visible tab only; a tab that becomes visible again
+// reloads once. Errors stay silent; the last good state stays.
 import { useEffect, useState } from 'react';
 import { eventsUrl, fetchBoardView } from './api.js';
 import type { BoardView } from './types.js';
@@ -11,17 +11,31 @@ export interface BoardFeed {
 }
 
 export const SAFETY_MS = 30_000;
-/** Länger wartet eine Anfrage nicht; danach gilt sie als gescheitert und blockiert kein Nachladen mehr */
+/** A request waits no longer than this; then it counts as failed and blocks no further reload */
 export const REQUEST_MS = 20_000;
+/** Longest `change` event taken */
+const MAX_EVENT_CHARS = 1000;
 const OPEN = 1; // EventSource.OPEN
 
 const EMPTY: BoardFeed = { view: null, failed: false };
 
-// Strom des Boards oder null, wenn es keinen EventSource gibt. Nach einer Unterbrechung kann eine Änderung verpasst
-// worden sein; deshalb beim Wiederverbinden einmal nachladen.
-function openStream(pid: string, boardId: number, onChange: () => void): EventSource | null {
+// A change concerns the board when a ticket changed (the event names the ticket, not its board) or the board itself did
+function concerns(data: unknown, boardId: string): boolean {
+  if (typeof data !== 'string' || data.length > MAX_EVENT_CHARS) return false;
+  let change: { entity?: unknown; entityId?: unknown };
+  try {
+    change = JSON.parse(data);
+  } catch {
+    return false;
+  }
+  if (typeof change !== 'object' || change === null) return false;
+  return change.entity === 'ticket' || (change.entity === 'board' && change.entityId === boardId);
+}
+
+// Stream of the daemon or null without EventSource. After a gap a change may have been missed, so it reloads on reconnect.
+function openStream(boardId: string, onChange: () => void): EventSource | null {
   if (typeof EventSource === 'undefined') return null;
-  const source = new EventSource(eventsUrl(pid, boardId));
+  const source = new EventSource(eventsUrl());
   let wasDown = false;
   source.onerror = () => {
     wasDown = true;
@@ -31,27 +45,21 @@ function openStream(pid: string, boardId: number, onChange: () => void): EventSo
     wasDown = false;
     onChange();
   };
-  source.onmessage = (event: MessageEvent) => {
-    let message: { type?: unknown; boardId?: unknown };
-    try {
-      message = JSON.parse(String(event.data));
-    } catch {
-      return;
-    }
-    if ((message.type === 'dbboard' && message.boardId === boardId) || message.type === 'reset') onChange();
-  };
+  source.addEventListener('reset', onChange);
+  source.addEventListener('change', (event) => {
+    if (concerns((event as MessageEvent).data, boardId)) onChange();
+  });
   return source;
 }
 
-export function useBoardFeed(pid: string, boardId: number | null): BoardFeed {
-  const key = boardId === null ? null : `${pid}:${boardId}`;
-  // Stand samt Board, zu dem er gehört: nach einem Wechsel gilt er sofort nicht mehr
+export function useBoardFeed(boardId: string | null): BoardFeed {
+  // State with the board it belongs to: after a switch it stops counting at once
   const [state, setState] = useState<{ key: string | null; feed: BoardFeed }>({ key: null, feed: EMPTY });
 
   useEffect(() => {
     if (boardId === null) return;
-    // Alten Stand verwerfen: ein Rückwechsel A → B → A zeigt sonst kurz den alten Stand von A
-    setState({ key, feed: EMPTY });
+    // Drop the old state: a switch A, B, A would otherwise show the old state of A for a moment
+    setState({ key: boardId, feed: EMPTY });
     let alive = true;
     let running: AbortController | null = null;
     let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -70,8 +78,8 @@ export function useBoardFeed(pid: string, boardId: number | null): BoardFeed {
         if (!alive) return;
         running = null;
         setState((prev) => {
-          const last = prev.key === key ? prev.feed.view : null;
-          return { key, feed: view ? { view, failed: false } : { view: last, failed: true } };
+          const last = prev.key === boardId ? prev.feed.view : null;
+          return { key: boardId, feed: view ? { view, failed: false } : { view: last, failed: true } };
         });
         if (again) {
           again = false;
@@ -80,12 +88,12 @@ export function useBoardFeed(pid: string, boardId: number | null): BoardFeed {
       });
     };
 
-    // Strom und Sicherheitsnetz nur im sichtbaren Tab: Über http:// erlaubt der Browser 6 Verbindungen je Herkunft, und
-    // der Kern hält je Tab schon einen eigenen Strom offen – mit unserem zweiten hingen ab drei Tabs weitere Anfragen.
+    // Stream and safety net in the visible tab only: over http:// the browser allows 6 connections per origin, and the
+    // host holds a stream per tab already - with our second one further requests would hang from three tabs on.
     let source: EventSource | null = null;
     let safety: ReturnType<typeof setInterval> | undefined;
     const connect = () => {
-      source = openStream(pid, boardId, load);
+      source = openStream(boardId, load);
       safety = setInterval(() => {
         if (!source || source.readyState !== OPEN) load();
       }, SAFETY_MS);
@@ -116,7 +124,7 @@ export function useBoardFeed(pid: string, boardId: number | null): BoardFeed {
       clearTimeout(timeout);
       running?.abort();
     };
-  }, [pid, boardId, key]);
+  }, [boardId]);
 
-  return key !== null && state.key === key ? state.feed : EMPTY;
+  return boardId !== null && state.key === boardId ? state.feed : EMPTY;
 }

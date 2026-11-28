@@ -1,28 +1,33 @@
 // @vitest-environment jsdom
-// GameProvider: Werte aus Feed und Host, Banner, Anruf, Cheats, Tasten je Stil, Einblendungen
+// GameProvider: values from feed and host, banners, phone call, cheats, keys per style, overlays
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ThemeHostProvider, type ThemeHost } from '@nullradix/theme-sdk';
 import { CHEAT_MONEY, DECLINED_MS, GameProvider, MAX_WANTED, useGame, type Game } from '../src/data/GameContext.js';
 import { STEP_REWARD, TICKET_REWARD } from '../src/data/derive.js';
-import type { BoardView } from '../src/data/types.js';
 import { BANNER_MS } from '../src/shared/banners.js';
 import { HOLD_MS, SETTLE_MS } from '../src/shared/transient.js';
-import { fakeHost, fakeNav, fakeUsage, fakeView, NOVA_BOARD } from './helpers/fakes.js';
+import { fakeHost, fakeNav, fakeTicketList, fakeUsage, NOVA_BOARD, OTHER_BOARD } from './helpers/fakes.js';
 
 class FakeEventSource {
   static all: FakeEventSource[] = [];
   readyState = 1;
-  onmessage: ((event: { data: string }) => void) | null = null;
+  private listeners = new Map<string, (event: { data: string }) => void>();
   constructor(readonly url: string) {
     FakeEventSource.all.push(this);
+  }
+  addEventListener(type: string, listener: (event: { data: string }) => void) {
+    this.listeners.set(type, listener);
+  }
+  emit(type: string, data: unknown) {
+    this.listeners.get(type)?.({ data: JSON.stringify(data) });
   }
   close() {
     this.readyState = 2;
   }
 }
 
-let serverView: BoardView;
+let serverTickets: ReturnType<typeof fakeTicketList>;
 let game: Game;
 
 function Probe() {
@@ -35,11 +40,11 @@ const flush = () =>
     for (let i = 0; i < 20; i++) await Promise.resolve();
   });
 
-// Host mit „Nova Shop“ als aktuellem Board; values = Einstellungen des Themes
-function host(over: Partial<ThemeHost> = {}, values: Record<string, unknown> = {}): ThemeHost {
+// Host with "Nova Shop" as the current board; values = settings of the theme
+function host(over: Partial<ThemeHost> = {}, values: Record<string, string | boolean> = {}): ThemeHost {
   const base = fakeHost();
   return fakeHost({
-    boards: { ...base.boards, current: { project: 'p1', board: NOVA_BOARD } },
+    boards: { ...base.boards, current: { project: 'NOVA', board: NOVA_BOARD } },
     themeSettings: { ...base.themeSettings, values },
     ...over,
   });
@@ -47,7 +52,7 @@ function host(over: Partial<ThemeHost> = {}, values: Record<string, unknown> = {
 
 const tree = (value: ThemeHost) => (
   <ThemeHostProvider value={value}>
-    <GameProvider pid="p1">
+    <GameProvider pid="NOVA">
       <Probe />
     </GameProvider>
   </ThemeHostProvider>
@@ -62,10 +67,10 @@ async function mount(value: ThemeHost = host()) {
   } };
 }
 
-// Das Board ändert sich auf dem Server und meldet sich über den Ereignisstrom
-async function serverChanges(view: BoardView) {
-  serverView = view;
-  act(() => FakeEventSource.all[FakeEventSource.all.length - 1]!.onmessage?.({ data: JSON.stringify({ type: 'dbboard', boardId: NOVA_BOARD }) }));
+// The board changes on the server and reports through the event stream
+async function serverChanges(changes: Parameters<typeof fakeTicketList>[0]) {
+  serverTickets = fakeTicketList(changes);
+  act(() => FakeEventSource.all[FakeEventSource.all.length - 1]!.emit('change', { seq: 9, entity: 'ticket', entityId: 'x', op: 'update', at: 0 }));
   await flush();
 }
 
@@ -76,10 +81,10 @@ function press(keys: string) {
 const tick = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
 beforeEach(() => {
-  serverView = fakeView();
+  serverTickets = fakeTicketList();
   FakeEventSource.all = [];
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
-  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => serverView })));
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(serverTickets), { status: 200 })));
   vi.stubGlobal('EventSource', FakeEventSource);
 });
 
@@ -92,9 +97,9 @@ afterEach(() => {
 describe('GameProvider: Werte', () => {
   it('liest Board-Stand, Verbrauch, Navigation und Einstellungen', async () => {
     await mount(host({ usage: fakeUsage(25, 50) }, { style: 'sa', cheats: false }));
-    expect(fetch).toHaveBeenCalledWith('/api/db/boards/1/view', expect.anything());
+    expect(fetch).toHaveBeenCalledWith(`/api/v1/tickets?boardId=${NOVA_BOARD}`, expect.anything());
     expect(game).toMatchObject({
-      pid: 'p1',
+      pid: 'NOVA',
       loaded: true,
       total: 7,
       done: 2,
@@ -146,7 +151,7 @@ describe('GameProvider: Werte', () => {
 describe('GameProvider: Banner', () => {
   it('Ticket blockiert bzw. erledigt → Banner nacheinander in Reihenfolge des Boards', async () => {
     await mount();
-    await serverChanges(fakeView({ 'NOVA-0003': { column: 'done' }, 'NOVA-0005': { column: 'blocked', blockedReason: 'Wartet auf Freigabe' } }));
+    await serverChanges({ 'NOVA-0003': { column: 'done' }, 'NOVA-0005': { column: 'blocked', blockedReason: 'Wartet auf Freigabe' } });
     expect(game.banner).toEqual({ kind: 'busted', ticketId: 'NOVA-0005', title: 'Gutscheine', reason: 'Wartet auf Freigabe' });
     act(() => game.dismissBanner());
     expect(game.banner).toEqual({ kind: 'passed', ticketId: 'NOVA-0003', title: 'Kasse', reward: TICKET_REWARD });
@@ -162,7 +167,7 @@ describe('GameProvider: Banner', () => {
 
   it('Schalter „Banner“ aus: keine Banner, kein Anruf', async () => {
     const { update } = await mount(host({}, { banners: false }));
-    await serverChanges(fakeView({ 'NOVA-0003': { column: 'done' } }));
+    await serverChanges({ 'NOVA-0003': { column: 'done' } });
     await update(host({ nav: fakeNav('board', { questions: 3 }) }, { banners: false }));
     expect(game.banner).toBeNull();
     expect(game.phone).toBeNull();
@@ -215,7 +220,7 @@ describe('GameProvider: Anruf', () => {
     tick(SETTLE_MS);
     await update(host({ navigate: value.navigate, nav: fakeNav('board', { questions: 2 }) }));
     act(() => game.answerPhone());
-    expect(value.navigate).toHaveBeenCalledWith('/p/p1/questions');
+    expect(value.navigate).toHaveBeenCalledWith('/questions');
     expect(game.phone).toBeNull();
     await update(host({ navigate: value.navigate, nav: fakeNav('board', { questions: 3 }) }));
     act(() => game.dismissPhone());
@@ -255,7 +260,7 @@ describe('GameProvider: Cheats', () => {
     expect(game.wanted).toBe(MAX_WANTED);
     tick(3000);
     expect(game.cheat).toBeNull();
-    await serverChanges(fakeView({ 'NOVA-0005': { column: 'blocked' } }));
+    await serverChanges({ 'NOVA-0005': { column: 'blocked' } });
     expect(game.wanted).toBe(2);
     expect(game.moneyShown).toBe(game.money + 2 * CHEAT_MONEY);
   });
@@ -276,12 +281,12 @@ describe('GameProvider: Tasten', () => {
     const { update } = await mount(value);
     tick(SETTLE_MS);
     press('q');
-    expect(value.navigate).toHaveBeenLastCalledWith('/p/p1/settings');
+    expect(value.navigate).toHaveBeenLastCalledWith('/settings');
     press('e');
-    expect(value.navigate).toHaveBeenLastCalledWith('/p/p1/dashboard');
+    expect(value.navigate).toHaveBeenLastCalledWith('/inbox');
     await update(host({ navigate: value.navigate, nav: fakeNav('settings') }));
     press('e');
-    expect(value.navigate).toHaveBeenLastCalledWith('/p/p1/board');
+    expect(value.navigate).toHaveBeenLastCalledWith('/board');
     // Y/N gelten im Stil v nicht, auch wenn das Handy klingelt
     await update(host({ navigate: value.navigate, nav: fakeNav('settings', { questions: 4 }) }));
     expect(game.phone).not.toBeNull();
@@ -301,7 +306,7 @@ describe('GameProvider: Tasten', () => {
     expect(value.navigate).not.toHaveBeenCalled();
     await update(host({ navigate: value.navigate, nav: fakeNav('board', { questions: 3 }) }, { style: 'sa' }));
     press('y');
-    expect(value.navigate).toHaveBeenCalledWith('/p/p1/questions');
+    expect(value.navigate).toHaveBeenCalledWith('/questions');
     expect(game.phone).toBeNull();
   });
 });
@@ -312,10 +317,10 @@ describe('GameProvider: Einblendungen', () => {
     const { update } = await mount(value);
     expect(game.zone).toBeNull();
     await update(host({ nav: fakeNav('questions') }));
-    expect(game.zone).toBe('Fragen');
+    expect(game.zone).toBe('Questions');
     tick(2500);
     expect(game.zone).toBeNull();
-    await update(host({ nav: fakeNav('questions'), boards: { ...value.boards, current: { project: 'p1', board: 2 } } }));
+    await update(host({ nav: fakeNav('questions'), boards: { ...value.boards, current: { project: 'NOVA', board: OTHER_BOARD } } }));
     expect(game.station).toBe('Nova App');
     tick(2999);
     expect(game.station).toBe('Nova App');
