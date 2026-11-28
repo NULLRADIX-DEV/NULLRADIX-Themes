@@ -19,7 +19,7 @@ describe('SaMenu', () => {
   });
 
   it('ein Eintrag je Punkt der Navigation mit Symbol, Beschriftung und Zähler', () => {
-    renderWithGame(<SaMenu />);
+    renderWithGame(<SaMenu />, fakeGame(), fakeHost({ nav: fakeNav('board', { inbox: 2, questions: 1 }) }));
     expect(links().map((link) => link.querySelector('.gta-sa-menu-label')?.textContent)).toEqual([
       'Board',
       'Inbox',

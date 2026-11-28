@@ -17,6 +17,7 @@ const card = (id: string, column: ColumnId, stepsDone = 0, stepsTotal = 0, block
 
 const VIEW: BoardView = {
   boardId: 'b1',
+  openQuestions: 3,
   columns: [
     { id: 'backlog', title: 'Backlog', tickets: [card('N-1', 'backlog', 0, 4)] },
     { id: 'in_progress', title: 'In Arbeit', tickets: [card('N-2', 'in_progress', 2, 5), card('N-3', 'in_progress', 1, 1)] },
@@ -72,7 +73,7 @@ describe('deriveGame', () => {
   });
 
   it('Board ohne Tickets: Fortschritt null', () => {
-    const empty: BoardView = { boardId: 'b1', columns: [{ id: 'backlog', title: 'Backlog', tickets: [] }] };
+    const empty: BoardView = { boardId: 'b1', openQuestions: 0, columns: [{ id: 'backlog', title: 'Backlog', tickets: [] }] };
     expect(deriveGame(empty, NO_USAGE, [])).toMatchObject({ loaded: true, total: 0, boardProgress: null, money: 0 });
   });
 
@@ -92,8 +93,9 @@ describe('deriveGame', () => {
     expect(deriveGame(VIEW, { ...usage(10, 10), sevenDay: null }, [])).toMatchObject({ quota5h: 0.9, quota7d: null });
   });
 
-  it('Badges von „Meine Aufgaben“ und „Fragen“', () => {
-    expect(deriveGame(null, NO_USAGE, nav({ inbox: 4, questions: 2, board: 9 }))).toMatchObject({ tasks: 4, questions: 2 });
+  it('tasks follow the inbox badge when the host sets one (the real one sets none), questions come from the board', () => {
+    expect(deriveGame(null, NO_USAGE, nav({ inbox: 4, questions: 2, board: 9 }))).toMatchObject({ tasks: 4, questions: 0 });
+    expect(deriveGame(VIEW, NO_USAGE, nav({}))).toMatchObject({ tasks: 0, questions: 3 });
     expect(deriveGame(null, NO_USAGE, nav({}))).toMatchObject({ tasks: 0, questions: 0 });
   });
 

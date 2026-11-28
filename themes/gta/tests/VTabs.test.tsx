@@ -18,7 +18,7 @@ describe('VTabs', () => {
   });
 
   it('zeigt Zähler nur, wo der Host einen hat', () => {
-    renderWithGame(<VTabs />);
+    renderWithGame(<VTabs />, fakeGame(), fakeHost({ nav: fakeNav('board', { inbox: 2, questions: 1 }) }));
     const badges = [...document.querySelectorAll('.gta-v-tab')].map((tab) => tab.querySelector('.gta-v-badge')?.textContent ?? null);
     expect(badges).toEqual([null, '2', null, '1', null, null]);
   });

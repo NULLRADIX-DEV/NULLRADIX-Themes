@@ -34,8 +34,8 @@ export interface GameState {
   money: number; // Spielgeld: done * TICKET_REWARD + Schritte offener Tickets * STEP_REWARD
   quota5h: number | null; // Rest des 5-Stunden-Kontingents 0..1; null wenn nicht verfügbar
   quota7d: number | null;
-  tasks: number; // Badge von „Meine Aufgaben“ (NavItem inbox)
-  questions: number; // Badge von „Fragen“ (NavItem questions)
+  tasks: number; // badge of the inbox when the host sets one, else 0
+  questions: number; // open questions of the board (the host sets no badge)
   columns: ColumnStat[]; // in Reihenfolge des Boards, ohne not_needed
   blips: Blip[]; // offene Tickets
 }
@@ -72,7 +72,7 @@ export function deriveGame(view: BoardView | null, usage: UsageState, nav: NavIt
     quota5h: quota(usage, usage.fiveHour),
     quota7d: quota(usage, usage.sevenDay),
     tasks: badge(nav, 'inbox'),
-    questions: badge(nav, 'questions'),
+    questions: view?.openQuestions ?? 0,
     columns: (view?.columns ?? [])
       .filter((column) => column.id !== 'not_needed')
       .map((column) => ({ id: column.id, title: column.title, count: column.tickets.length })),

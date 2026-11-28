@@ -2,7 +2,7 @@
 // Load the board state and keep it fresh: event stream, no pile-up, safety net, cleanup, late answers
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { REQUEST_MS, SAFETY_MS, useBoardFeed } from '../src/data/feed.js';
+import { DEBOUNCE_MS, RECONNECT_MS, REQUEST_MS, SAFETY_MS, useBoardFeed } from '../src/data/feed.js';
 
 const KEY = 'cd'.repeat(32);
 const A = 'board-a';
@@ -21,8 +21,8 @@ class FakeEventSource {
   constructor(readonly url: string) {
     FakeEventSource.all.push(this);
   }
-  addEventListener(type: string, listener: (event: { data: string }) => void) {
-    this.listeners.set(type, listener);
+  addEventListener(type: string, listener: (event: { data: string }) => void, options?: { once?: boolean }) {
+    this.listeners.set(type, options?.once ? (event) => { this.listeners.delete(type); listener(event); } : listener);
   }
   close() {
     this.readyState = FakeEventSource.CLOSED;
@@ -138,31 +138,45 @@ describe('useBoardFeed', () => {
     source.change('board', B);
     source.change('run');
     source.change('comment');
-    source.emit('ready', { seq: 4 });
     source.emit('change', 'not json');
     source.emit('change', 'null');
     source.emit('change', 'x'.repeat(5000));
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(1);
     source.change('ticket');
+    expect(calls).toHaveLength(1);
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(2);
     await answer(calls[1]!, list('Checkout'));
     expect(titleOf(result.current.view)).toBe('Checkout');
     source.change('board', A);
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(3);
     await answer(calls[2]!, list());
-    source.emit('reset', { seq: 9 });
+    source.change('question');
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(4);
+    await answer(calls[3]!, list());
+    source.emit('reset', { seq: 9 });
+    tick(DEBOUNCE_MS);
+    expect(calls).toHaveLength(5);
   });
 
   it('no pile-up: during a request it reloads exactly once afterwards', async () => {
     renderHook(() => useBoardFeed(A));
     const source = FakeEventSource.all[0]!;
-    for (let i = 0; i < 4; i++) source.change('ticket');
-    expect(calls).toHaveLength(1);
     await answer(calls[0]!, list());
+    source.change('ticket');
+    tick(DEBOUNCE_MS);
+    expect(calls).toHaveLength(2);
+    // events during the request wait for it, then reload once
+    for (let i = 0; i < 4; i++) source.change('ticket');
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(2);
     await answer(calls[1]!, list());
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(3);
+    await answer(calls[2]!, list());
+    expect(calls).toHaveLength(3);
   });
 
   it('safety net: reloads every 30 s while the stream is not open', async () => {
@@ -223,6 +237,7 @@ describe('useBoardFeed', () => {
     await answer(calls[1]!, list('Checkout'));
     expect(titleOf(result.current.view)).toBe('Checkout');
     last(FakeEventSource.all).emit('reset');
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(3);
   });
 
@@ -256,6 +271,7 @@ describe('useBoardFeed', () => {
     const { result, rerender } = renderHook(({ id }) => useBoardFeed(id), { initialProps: { id: A } });
     await answer(calls[0]!, list());
     FakeEventSource.all[0]!.change('ticket');
+    tick(DEBOUNCE_MS);
     const old = calls[1]!;
     rerender({ id: B });
     expect(result.current).toEqual({ view: null, failed: false });
@@ -275,8 +291,10 @@ describe('useBoardFeed', () => {
     renderHook(({ id }) => useBoardFeed(id), { initialProps: { id: B } });
     await answer(calls[0]!, list());
     FakeEventSource.all[0]!.change('board', A);
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(1);
     FakeEventSource.all[0]!.change('board', B);
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(2);
   });
 
@@ -285,40 +303,95 @@ describe('useBoardFeed', () => {
     await answer(calls[0]!, list());
     const source = FakeEventSource.all[0]!;
     source.emit('reset');
+    tick(DEBOUNCE_MS);
     calls[1]!.fail();
     await flush();
     expect(result.current.failed).toBe(true);
     expect(titleOf(result.current.view)).toBe('Cart');
     source.emit('reset');
+    tick(DEBOUNCE_MS);
     await answer(calls[2]!, { broken: true });
     expect(result.current.failed).toBe(true);
     expect(titleOf(result.current.view)).toBe('Cart');
     source.emit('reset');
+    tick(DEBOUNCE_MS);
     await answer(calls[3]!, list('Checkout'));
     expect(result.current.failed).toBe(false);
     expect(titleOf(result.current.view)).toBe('Checkout');
   });
 
-  it('after a gap of the stream it reloads once on reconnect', async () => {
+  it('reloads once on the first ready of a stream and not on later ones', async () => {
     renderHook(() => useBoardFeed(A));
     await answer(calls[0]!, list());
     const source = FakeEventSource.all[0]!;
-    act(() => source.onopen?.());
-    expect(calls).toHaveLength(1);
-    act(() => source.onerror?.());
-    act(() => source.onopen?.());
+    source.emit('ready', { seq: 4 });
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(2);
     await answer(calls[1]!, list());
-    act(() => source.onopen?.());
+    source.emit('ready', { seq: 5 });
+    tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(2);
+  });
+
+  it('a burst of events makes one reload after the debounce', async () => {
+    renderHook(() => useBoardFeed(A));
+    await answer(calls[0]!, list());
+    const source = FakeEventSource.all[0]!;
+    for (let i = 0; i < 5; i++) {
+      source.change('ticket');
+      tick(DEBOUNCE_MS - 1);
+    }
+    expect(calls).toHaveLength(1);
+    tick(1);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('after a drop it opens a new stream with the current tab key, not the old one', async () => {
+    renderHook(() => useBoardFeed(A));
+    await answer(calls[0]!, list());
+    const first = FakeEventSource.all[0]!;
+    expect(first.url).toBe(`/api/v1/events?k=${KEY}`);
+    const adopted = 'ef'.repeat(32);
+    window.sessionStorage.setItem('nullradix-tab-key', adopted);
+    act(() => first.onerror?.());
+    expect(first.readyState).toBe(FakeEventSource.CLOSED);
+    expect(FakeEventSource.all).toHaveLength(1);
+    tick(RECONNECT_MS);
+    expect(FakeEventSource.all).toHaveLength(2);
+    expect(last(FakeEventSource.all).url).toBe(`/api/v1/events?k=${adopted}`);
+    // the safety net reloads while there is no stream
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+  });
+
+  it('the safety net reloads while the stream is down', async () => {
+    renderHook(() => useBoardFeed(A));
+    await answer(calls[0]!, list());
+    act(() => FakeEventSource.all[0]!.onerror?.());
+    tick(RECONNECT_MS);
+    // the new stream has not connected yet
+    last(FakeEventSource.all).readyState = FakeEventSource.CONNECTING;
+    tick(SAFETY_MS - RECONNECT_MS);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('a stale error of a closed stream opens nothing', async () => {
+    renderHook(() => useBoardFeed(A));
+    await answer(calls[0]!, list());
+    const first = FakeEventSource.all[0]!;
+    visibility('hidden');
+    act(() => first.onerror?.());
+    tick(RECONNECT_MS * 2);
+    expect(FakeEventSource.all).toHaveLength(1);
   });
 
   it('a hanging request is aborted after REQUEST_MS and counts as an error', async () => {
     const { result } = renderHook(() => useBoardFeed(A));
     await answer(calls[0]!, list());
     FakeEventSource.all[0]!.emit('reset');
+    tick(DEBOUNCE_MS);
     FakeEventSource.all[0]!.emit('reset');
-    tick(REQUEST_MS - 1);
+    tick(DEBOUNCE_MS);
+    tick(REQUEST_MS - 1 - DEBOUNCE_MS);
     expect(calls[1]!.signal.aborted).toBe(false);
     tick(1);
     await flush();

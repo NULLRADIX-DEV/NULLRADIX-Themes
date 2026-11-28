@@ -11,6 +11,8 @@ import type { BoardView, Card, Column, ColumnId } from '../../src/data/types.js'
 import { resolveSettings } from '../../src/settings.js';
 
 export const NOVA_BOARD = '5f0c1d7e-0000-4000-8000-0000000000a1';
+/** Open questions of Nova Shop; the real host sets no nav badge, the theme counts them from the tickets */
+export const NOVA_QUESTIONS = 1;
 export const OTHER_BOARD = '5f0c1d7e-0000-4000-8000-0000000000a2';
 
 const COLUMN_TITLES: Record<ColumnId, string> = {
@@ -48,8 +50,8 @@ const NOVA_CARDS: Card[] = [
 ];
 
 /** Answer of GET /api/v1/tickets for "Nova Shop"; `changes` as for fakeView */
-export function fakeTicketList(changes: Record<string, Partial<Card>> = {}): { items: Record<string, unknown>[] } {
-  const items = NOVA_CARDS.map((c) => ({ ...c, ...changes[c.id] })).map((c) => ({
+export function fakeTicketList(changes: Record<string, Partial<Card>> = {}, questions = NOVA_QUESTIONS): { items: Record<string, unknown>[] } {
+  const items = NOVA_CARDS.map((c) => ({ ...c, ...changes[c.id] })).map((c, i) => ({
     key: c.id,
     title: c.title,
     column: c.column.replaceAll('_', '-'),
@@ -60,22 +62,24 @@ export function fakeTicketList(changes: Record<string, Partial<Card>> = {}): { i
     priority: c.priority,
     assignee: c.assignee,
     description: 'not needed by the theme',
+    // the open questions sit on the first tickets
+    openQuestions: i < questions ? [{ key: `NOVA-Q${String(i + 1).padStart(4, '0')}`, title: 'Question' }] : [],
   }));
   return { items };
 }
 
 /** Board "Nova Shop"; `changes` edits tickets by id (such as `{ 'NOVA-0003': { column: 'done' } }`), the columns follow */
-export function fakeView(changes: Record<string, Partial<Card>> = {}): BoardView {
+export function fakeView(changes: Record<string, Partial<Card>> = {}, questions = NOVA_QUESTIONS): BoardView {
   const cards = NOVA_CARDS.map((c) => ({ ...c, ...changes[c.id] }));
   const columns: Column[] = (Object.keys(COLUMN_TITLES) as ColumnId[]).map((id) => ({
     id,
     title: COLUMN_TITLES[id],
     tickets: cards.filter((c) => c.column === id),
   }));
-  return { boardId: NOVA_BOARD, columns };
+  return { boardId: NOVA_BOARD, columns, openQuestions: questions };
 }
 
-export function fakeNav(active: NavItem['id'] = 'board', badges: Partial<Record<NavItem['id'], number>> = { inbox: 2, questions: 1 }): NavItem[] {
+export function fakeNav(active: NavItem['id'] = 'board', badges: Partial<Record<NavItem['id'], number>> = {}): NavItem[] {
   const items: [NavItem['id'], string][] = [
     ['board', 'Board'],
     ['inbox', 'Inbox'],
@@ -116,7 +120,7 @@ export function fakeHost(overrides: Partial<ThemeHost> = {}): ThemeHost {
     navigate: vi.fn(),
     openSearch: vi.fn(),
     parts: {
-      search: <button type="button">teil-suche</button>,
+      search: null,
       boardSwitcher: <span>teil-board</span>,
       usage: <span>teil-verbrauch</span>,
       navItems: {},

@@ -18,7 +18,7 @@ const card = (id: string, column: ColumnId, blockedReason: string | null = null)
 // Board aus Karten; die Spalten ergeben sich aus den Karten
 function board(boardId: string, cards: Card[]): BoardView {
   const ids = [...new Set(cards.map((c) => c.column))];
-  return { boardId, columns: ids.map((id) => ({ id, title: id, tickets: cards.filter((c) => c.column === id) })) };
+  return { boardId, openQuestions: 0, columns: ids.map((id) => ({ id, title: id, tickets: cards.filter((c) => c.column === id) })) };
 }
 
 const BEFORE = board('b1', [card('N-1', 'in_progress'), card('N-2', 'in_progress'), card('N-3', 'planned'), card('N-4', 'blocked', 'alt')]);

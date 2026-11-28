@@ -78,6 +78,17 @@ describe('parseTicketList', () => {
     expect(many?.columns.reduce((sum, c) => sum + c.tickets.length, 0)).toBe(MAX_TICKETS);
   });
 
+  it('counts the distinct open questions of the tickets, bounded', () => {
+    const q = (key: unknown) => ({ key, title: 'x' });
+    const view = parseTicketList(
+      { items: [ticket({ key: 'A-1', openQuestions: [q('A-Q1'), q('A-Q2'), null, q(5)] }), ticket({ key: 'A-2', openQuestions: [q('A-Q1')] }), ticket({ key: 'A-3', openQuestions: 'x' }), ticket({ key: 'A-4' })] },
+      BOARD,
+    );
+    expect(view?.openQuestions).toBe(2);
+    const many = parseTicketList({ items: [ticket({ openQuestions: Array.from({ length: 80 }, (_, i) => q(`Q-${i}`)) })] }, BOARD);
+    expect(many?.openQuestions).toBe(50);
+  });
+
   it('gives null for nonsense', () => {
     for (const json of [null, undefined, 'x', 3, [], {}, { items: {} }, { items: 'x' }, { columns: [] }]) {
       expect(parseTicketList(json, BOARD), JSON.stringify(json)).toBeNull();

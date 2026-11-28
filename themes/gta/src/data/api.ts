@@ -1,12 +1,11 @@
-// Read access to the daemon API, same origin only: the cookie plus the key of the tab in a header
-// (an event stream cannot send headers, so the stream takes the key as `?k=`).
+// Read access to the daemon API, same origin only; streams take the tab key as `?k=`.
 import { parseTicketList, type BoardView } from './types.js';
 
 const KEY_HEADER = 'X-Nullradix-Key';
 const KEY_STORAGE = 'nullradix-tab-key';
 const KEY_PATTERN = /^[0-9a-f]{64}$/;
-/** Largest answer taken; a bigger one counts as a failure */
-export const MAX_BODY_CHARS = 4_000_000;
+/** Largest answer taken in bytes (16 MiB); a bigger one counts as a failure */
+export const MAX_BODY_BYTES = 16 * 1024 * 1024;
 
 /** Key of this tab, or null without storage or with a key of the wrong shape */
 export function tabKey(): string | null {
@@ -33,14 +32,46 @@ export function eventsUrl(): string {
   return key ? `/api/v1/events?k=${encodeURIComponent(key)}` : '/api/v1/events';
 }
 
+// Reads the body with a running byte count; null as soon as it passes the cap
+async function readCapped(res: Response): Promise<string | null> {
+  const declared = Number(res.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
+    void res.body?.cancel().catch(() => undefined);
+    return null;
+  }
+  if (!res.body) {
+    const text = await res.text();
+    return new TextEncoder().encode(text).length > MAX_BODY_BYTES ? null : text;
+  }
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > MAX_BODY_BYTES) {
+      void reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, at);
+    at += chunk.length;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 /** Loads the tickets of a board; never throws, gives null on any failure */
 export async function fetchBoardView(boardId: string, signal: AbortSignal): Promise<BoardView | null> {
   try {
     const res = await fetch(ticketsUrl(boardId), { headers: apiHeaders(), credentials: 'same-origin', signal });
     if (!res.ok) return null;
-    const text = await res.text();
-    if (text.length > MAX_BODY_CHARS) return null;
-    return parseTicketList(JSON.parse(text), boardId);
+    const text = await readCapped(res);
+    return text === null ? null : parseTicketList(JSON.parse(text), boardId);
   } catch {
     return null;
   }

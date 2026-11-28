@@ -1,6 +1,4 @@
-// Keeps the board state fresh: load at once, then reload on changes from the event stream of the daemon. A safety net
-// reloads every 30 s while the stream is not open. Both run in the visible tab only; a tab that becomes visible again
-// reloads once. Errors stay silent; the last good state stays.
+// Keeps the board state fresh: load at once, then reload on stream events (debounced); errors keep the last state.
 import { useEffect, useState } from 'react';
 import { eventsUrl, fetchBoardView } from './api.js';
 import type { BoardView } from './types.js';
@@ -15,11 +13,15 @@ export const SAFETY_MS = 30_000;
 export const REQUEST_MS = 20_000;
 /** Longest `change` event taken */
 const MAX_EVENT_CHARS = 1000;
+/** Trailing debounce of event-driven reloads (ms) */
+export const DEBOUNCE_MS = 750;
+/** Wait before a dropped stream is opened again, with the current tab key (ms) */
+export const RECONNECT_MS = 3000;
 const OPEN = 1; // EventSource.OPEN
 
 const EMPTY: BoardFeed = { view: null, failed: false };
 
-// A change concerns the board when a ticket changed (the event names the ticket, not its board) or the board itself did
+// A change concerns the board: any ticket or question (events name those, not the board) or the board itself
 function concerns(data: unknown, boardId: string): boolean {
   if (typeof data !== 'string' || data.length > MAX_EVENT_CHARS) return false;
   let change: { entity?: unknown; entityId?: unknown };
@@ -29,22 +31,16 @@ function concerns(data: unknown, boardId: string): boolean {
     return false;
   }
   if (typeof change !== 'object' || change === null) return false;
-  return change.entity === 'ticket' || (change.entity === 'board' && change.entityId === boardId);
+  return change.entity === 'ticket' || change.entity === 'question' || (change.entity === 'board' && change.entityId === boardId);
 }
 
-// Stream of the daemon or null without EventSource. After a gap a change may have been missed, so it reloads on reconnect.
-function openStream(boardId: string, onChange: () => void): EventSource | null {
+// Stream of the daemon (url with the current tab key) or null without EventSource
+function openStream(boardId: string, onChange: () => void, onDown: (source: EventSource) => void): EventSource | null {
   if (typeof EventSource === 'undefined') return null;
   const source = new EventSource(eventsUrl());
-  let wasDown = false;
-  source.onerror = () => {
-    wasDown = true;
-  };
-  source.onopen = () => {
-    if (!wasDown) return;
-    wasDown = false;
-    onChange();
-  };
+  source.onerror = () => onDown(source);
+  // The first `ready` of a stream closes the gap between the last load and the subscription
+  source.addEventListener('ready', onChange, { once: true });
   source.addEventListener('reset', onChange);
   source.addEventListener('change', (event) => {
     if (concerns((event as MessageEvent).data, boardId)) onChange();
@@ -88,12 +84,26 @@ export function useBoardFeed(boardId: string | null): BoardFeed {
       });
     };
 
-    // Stream and safety net in the visible tab only: over http:// the browser allows 6 connections per origin, and the
-    // host holds a stream per tab already - with our second one further requests would hang from three tabs on.
+    // Stream and safety net run in the visible tab only (the browser allows 6 connections per origin)
     let source: EventSource | null = null;
     let safety: ReturnType<typeof setInterval> | undefined;
+    let debounce: ReturnType<typeof setTimeout> | undefined;
+    let reconnect: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      clearTimeout(debounce);
+      debounce = setTimeout(load, DEBOUNCE_MS);
+    };
+    const open = () => {
+      source = openStream(boardId, schedule, (down) => {
+        if (down !== source) return;
+        source?.close();
+        source = null;
+        clearTimeout(reconnect);
+        reconnect = setTimeout(open, RECONNECT_MS);
+      });
+    };
     const connect = () => {
-      source = openStream(boardId, load);
+      open();
       safety = setInterval(() => {
         if (!source || source.readyState !== OPEN) load();
       }, SAFETY_MS);
@@ -103,6 +113,8 @@ export function useBoardFeed(boardId: string | null): BoardFeed {
       source = null;
       clearInterval(safety);
       safety = undefined;
+      clearTimeout(debounce);
+      clearTimeout(reconnect);
     };
     const onVisibility = () => {
       const visible = document.visibilityState !== 'hidden';

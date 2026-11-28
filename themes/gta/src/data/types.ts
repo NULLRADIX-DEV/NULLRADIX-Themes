@@ -23,6 +23,8 @@ export interface Column {
 export interface BoardView {
   boardId: string;
   columns: Column[];
+  /** Distinct open questions of the tickets of the board */
+  openQuestions: number;
 }
 
 /** Most tickets one board view takes; more are dropped */
@@ -31,6 +33,8 @@ const MAX_TITLE = 200;
 const MAX_REASON = 500;
 const MAX_NAME = 100;
 const MAX_STEPS = 1000;
+const MAX_QUESTIONS_PER_TICKET = 50;
+const MAX_QUESTIONS = 5000;
 
 /** Board columns in display order with the column names of the web UI */
 export const COLUMNS: readonly { id: ColumnId; api: string; title: string }[] = [
@@ -68,12 +72,25 @@ function parseCard(json: unknown): Card | null {
   };
 }
 
+// Keys of the open questions of a ticket, at most MAX_QUESTIONS_PER_TICKET
+function questionKeys(json: unknown): string[] {
+  if (!isRecord(json) || !Array.isArray(json.openQuestions)) return [];
+  return json.openQuestions
+    .slice(0, MAX_QUESTIONS_PER_TICKET)
+    .map((question) => (isRecord(question) && typeof question.key === 'string' ? question.key.slice(0, MAX_NAME) : ''))
+    .filter((key) => key !== '');
+}
+
 /** Takes the ticket list of one board tolerantly; broken tickets drop out, nonsense gives null */
 export function parseTicketList(json: unknown, boardId: string): BoardView | null {
   if (!isRecord(json) || !Array.isArray(json.items)) return null;
-  const cards = json.items.slice(0, MAX_TICKETS).map(parseCard).filter((card): card is Card => card !== null);
+  const items = json.items.slice(0, MAX_TICKETS);
+  const cards = items.map(parseCard).filter((card): card is Card => card !== null);
+  const questions = new Set<string>();
+  for (const item of items) for (const key of questionKeys(item)) if (questions.size < MAX_QUESTIONS) questions.add(key);
   return {
     boardId,
+    openQuestions: questions.size,
     columns: COLUMNS.map(({ id, title }) => ({ id, title, tickets: cards.filter((card) => card.column === id) })),
   };
 }

@@ -7,6 +7,7 @@ import { CHEAT_MONEY, DECLINED_MS, GameProvider, MAX_WANTED, useGame, type Game 
 import { STEP_REWARD, TICKET_REWARD } from '../src/data/derive.js';
 import { BANNER_MS } from '../src/shared/banners.js';
 import { HOLD_MS, SETTLE_MS } from '../src/shared/transient.js';
+import { DEBOUNCE_MS } from '../src/data/feed.js';
 import { fakeHost, fakeNav, fakeTicketList, fakeUsage, NOVA_BOARD, OTHER_BOARD } from './helpers/fakes.js';
 
 class FakeEventSource {
@@ -58,7 +59,9 @@ const tree = (value: ThemeHost) => (
   </ThemeHostProvider>
 );
 
-async function mount(value: ThemeHost = host()) {
+// Mounts with the given number of open questions on the board
+async function mount(value: ThemeHost = host(), questions?: number) {
+  if (questions !== undefined) serverTickets = fakeTicketList({}, questions);
   const view = render(tree(value));
   await flush();
   return { ...view, update: async (next: ThemeHost) => {
@@ -68,9 +71,10 @@ async function mount(value: ThemeHost = host()) {
 }
 
 // The board changes on the server and reports through the event stream
-async function serverChanges(changes: Parameters<typeof fakeTicketList>[0]) {
-  serverTickets = fakeTicketList(changes);
+async function serverChanges(changes: Parameters<typeof fakeTicketList>[0], questions?: number) {
+  serverTickets = fakeTicketList(changes, questions);
   act(() => FakeEventSource.all[FakeEventSource.all.length - 1]!.emit('change', { seq: 9, entity: 'ticket', entityId: 'x', op: 'update', at: 0 }));
+  act(() => void vi.advanceTimersByTime(DEBOUNCE_MS));
   await flush();
 }
 
@@ -109,7 +113,7 @@ describe('GameProvider: Werte', () => {
       wanted: 1,
       quota5h: 0.75,
       quota7d: 0.5,
-      tasks: 2,
+      tasks: 0,
       questions: 1,
       style: 'sa',
       boardName: 'Nova Shop',
@@ -166,9 +170,9 @@ describe('GameProvider: Banner', () => {
   });
 
   it('Schalter „Banner“ aus: keine Banner, kein Anruf', async () => {
-    const { update } = await mount(host({}, { banners: false }));
+    await mount(host({}, { banners: false }));
     await serverChanges({ 'NOVA-0003': { column: 'done' } });
-    await update(host({ nav: fakeNav('board', { questions: 3 }) }, { banners: false }));
+    await serverChanges({}, 3);
     expect(game.banner).toBeNull();
     expect(game.phone).toBeNull();
   });
@@ -176,53 +180,53 @@ describe('GameProvider: Banner', () => {
 
 describe('GameProvider: Anruf', () => {
   it('neue Fragen klingeln 15 s', async () => {
-    const { update } = await mount();
+    await mount();
     tick(SETTLE_MS);
-    await update(host({ nav: fakeNav('board', { questions: 3 }) }));
+    await serverChanges({}, 3);
     expect(game.phone).toEqual({ count: 2 });
     tick(15_000);
     expect(game.phone).toBeNull();
   });
 
   it('wie im echten Host: erst 0, dann die vorhandenen Fragen – kein Anruf; danach klingelt nur eine neue', async () => {
-    const { update } = await mount(host({ nav: fakeNav('board', {}) }));
-    await update(host({ nav: fakeNav('board', { questions: 3 }) }));
+    await mount(host(), 0);
+    await serverChanges({}, 3);
     expect(game.phone).toBeNull();
     tick(SETTLE_MS);
     expect(game.phone).toBeNull();
-    await update(host({ nav: fakeNav('board', { questions: 4 }) }));
+    await serverChanges({}, 4);
     expect(game.phone).toEqual({ count: 1 });
   });
 
   it('Neuladen der Fragen (Zähler kurz weg) klingelt nicht', async () => {
-    const { update } = await mount(host({ nav: fakeNav('board', { questions: 3 }) }));
+    await mount(host(), 3);
     tick(SETTLE_MS);
-    await update(host({ nav: fakeNav('board', {}) }));
-    await update(host({ nav: fakeNav('board', { questions: 3 }) }));
+    await serverChanges({}, 0);
+    await serverChanges({}, 3);
     expect(game.phone).toBeNull();
-    await update(host({ nav: fakeNav('board', {}) }));
-    await update(host({ nav: fakeNav('board', { questions: 4 }) }));
+    await serverChanges({}, 0);
+    await serverChanges({}, 4);
     expect(game.phone).toEqual({ count: 1 });
   });
 
   it('nach der Haltezeit klingelt die erste Frage wieder', async () => {
-    const { update } = await mount(host({ nav: fakeNav('board', { questions: 3 }) }));
+    await mount(host(), 3);
     tick(SETTLE_MS);
-    await update(host({ nav: fakeNav('board', {}) }));
+    await serverChanges({}, 0);
     tick(HOLD_MS);
-    await update(host({ nav: fakeNav('board', { questions: 1 }) }));
+    await serverChanges({}, 1);
     expect(game.phone).toEqual({ count: 1 });
   });
 
   it('annehmen führt zu den Fragen, ablehnen schließt nur', async () => {
     const value = host();
-    const { update } = await mount(value);
+    await mount(value);
     tick(SETTLE_MS);
-    await update(host({ navigate: value.navigate, nav: fakeNav('board', { questions: 2 }) }));
+    await serverChanges({}, 2);
     act(() => game.answerPhone());
     expect(value.navigate).toHaveBeenCalledWith('/questions');
     expect(game.phone).toBeNull();
-    await update(host({ navigate: value.navigate, nav: fakeNav('board', { questions: 3 }) }));
+    await serverChanges({}, 3);
     act(() => game.dismissPhone());
     expect(game.phone).toBeNull();
     expect(value.navigate).toHaveBeenCalledTimes(1);
@@ -230,13 +234,13 @@ describe('GameProvider: Anruf', () => {
 
   it('nach dem Ablehnen meldet declined kurz den abgelehnten Anruf, nach dem Annehmen nicht', async () => {
     const value = host();
-    const { update } = await mount(value);
+    await mount(value);
     tick(SETTLE_MS);
     expect(game.declined).toBe(false);
-    await update(host({ navigate: value.navigate, nav: fakeNav('board', { questions: 2 }) }));
+    await serverChanges({}, 2);
     act(() => game.answerPhone());
     expect(game.declined).toBe(false);
-    await update(host({ navigate: value.navigate, nav: fakeNav('board', { questions: 3 }) }));
+    await serverChanges({}, 3);
     act(() => game.dismissPhone());
     expect(game.declined).toBe(true);
     tick(DECLINED_MS);
@@ -288,7 +292,7 @@ describe('GameProvider: Tasten', () => {
     press('e');
     expect(value.navigate).toHaveBeenLastCalledWith('/board');
     // Y/N gelten im Stil v nicht, auch wenn das Handy klingelt
-    await update(host({ navigate: value.navigate, nav: fakeNav('settings', { questions: 4 }) }));
+    await serverChanges({}, 4);
     expect(game.phone).not.toBeNull();
     press('y');
     expect(value.navigate).toHaveBeenCalledTimes(3);
@@ -300,11 +304,11 @@ describe('GameProvider: Tasten', () => {
     tick(SETTLE_MS);
     press('qeyn');
     expect(value.navigate).not.toHaveBeenCalled();
-    await update(host({ navigate: value.navigate, nav: fakeNav('board', { questions: 2 }) }, { style: 'sa' }));
+    await serverChanges({}, 2);
     press('n');
     expect(game.phone).toBeNull();
     expect(value.navigate).not.toHaveBeenCalled();
-    await update(host({ navigate: value.navigate, nav: fakeNav('board', { questions: 3 }) }, { style: 'sa' }));
+    await serverChanges({}, 3);
     press('y');
     expect(value.navigate).toHaveBeenCalledWith('/questions');
     expect(game.phone).toBeNull();
