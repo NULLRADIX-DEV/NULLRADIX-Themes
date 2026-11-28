@@ -1,8 +1,5 @@
 #!/usr/bin/env node
-// Compares the theme SDK of this repo with a harness checkout: sdk/src and sdk/tests (verbatim copies of
-// <harness>/sdk/theme/src and /tests), the SDK version and the host color variables used by the tests.
-// Usage: node scripts/sync-sdk.mjs <harness-checkout> [--write]
-// Exits 1 on drift; with --write it copies the harness files over the local ones and removes extra files.
+// Compares the SDK files of this repo with a harness checkout; usage: sync-sdk.mjs <harness> [--write]
 
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -17,7 +14,14 @@ export const FOLDERS = [
 ];
 
 /** Single files copied verbatim */
-export const FILES = [['host-fixtures/variables.css', 'web/src/app/styles/variables.css']];
+export const FILES = [
+  ['host-fixtures/variables.css', 'web/src/app/styles/variables.css'],
+  ['sdk/tsconfig.build.json', 'sdk/theme/tsconfig.build.json'],
+  ['sdk/vitest.config.ts', 'sdk/theme/vitest.config.ts'],
+];
+
+/** package.json fields that must match; the file itself is adapted by hand, so these are only reported */
+export const PACKAGE_FIELDS = ['version', 'scripts', 'dependencies', 'peerDependencies', 'devDependencies'];
 
 // Relative paths of all files below a folder, sorted; empty when it does not exist
 function listFiles(dir) {
@@ -30,16 +34,16 @@ function listFiles(dir) {
 
 const same = (a, b) => existsSync(a) && existsSync(b) && readFileSync(a).equals(readFileSync(b));
 
-/** Version field of a package.json, or null */
-function versionOf(file) {
+/** Parsed package.json, or an empty object */
+function readPackage(file) {
   try {
-    return JSON.parse(readFileSync(file, 'utf8')).version ?? null;
+    return JSON.parse(readFileSync(file, 'utf8'));
   } catch {
-    return null;
+    return {};
   }
 }
 
-/** Compares (and with `write` fixes) this repo against a harness checkout; returns the drifted paths */
+/** Compares this repo with a harness checkout (--write fixes copies); returns drift and manual findings */
 export function syncSdk(harness, { write = false, root = repo } = {}) {
   const drift = [];
   for (const [local, remote] of FOLDERS) {
@@ -68,10 +72,12 @@ export function syncSdk(harness, { write = false, root = repo } = {}) {
     mkdirSync(dirname(join(root, local)), { recursive: true });
     cpSync(theirs, join(root, local));
   }
-  const mineVersion = versionOf(join(root, 'sdk/package.json'));
-  const theirVersion = versionOf(join(harness, 'sdk/theme/package.json'));
-  if (mineVersion !== theirVersion) drift.push(`sdk/package.json version ${mineVersion} != ${theirVersion} (edit it by hand)`);
-  return drift;
+  const mine = readPackage(join(root, 'sdk/package.json'));
+  const theirs = readPackage(join(harness, 'sdk/theme/package.json'));
+  const manual = PACKAGE_FIELDS.filter((field) => JSON.stringify(mine[field] ?? null) !== JSON.stringify(theirs[field] ?? null)).map(
+    (field) => `sdk/package.json ${field} differs from the harness; edit it by hand`,
+  );
+  return { drift, manual };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -82,16 +88,16 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error('Usage: node scripts/sync-sdk.mjs <harness-checkout> [--write]');
     process.exit(2);
   }
-  let drift;
+  let result;
   try {
-    drift = syncSdk(resolve(harness), { write });
+    result = syncSdk(resolve(harness), { write });
   } catch (error) {
     console.error(error.message);
     process.exit(2);
   }
-  for (const path of drift) console.log(`${write ? 'synced' : 'drifted'}: ${path}`);
-  if (drift.length === 0) console.log('SDK in sync');
-  // Only the version line stays after --write
-  const remaining = write ? drift.filter((path) => path.includes('version')) : drift;
-  if (remaining.length > 0) process.exit(1);
+  for (const path of result.drift) console.log(`${write ? 'synced' : 'drifted'}: ${path}`);
+  for (const message of result.manual) console.log(`manual: ${message}`);
+  if (result.drift.length === 0 && result.manual.length === 0) console.log('SDK in sync');
+  // Copies fix drift under --write; package.json findings always need a hand edit
+  if (result.manual.length > 0 || (!write && result.drift.length > 0)) process.exit(1);
 }
