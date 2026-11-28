@@ -71,4 +71,26 @@ tile; both are described in `themes/README.md`.
 
 ## Catalog
 
-The catalog index of these packages is published by a workflow.
+The NULLRADIX Harness reads these themes from a catalog index:
+
+```
+https://github.com/NULLRADIX-DEV/NULLRADIX-Themes/releases/download/catalog/index.json
+```
+
+Add that address as a source in the theme store to browse and install the themes.
+
+On every push to `main` that touches themes, the SDK, scripts or the lock files, `.github/workflows/catalog.yml` builds the harness CLI at a pinned commit, packs every theme with `npm run build` and runs `scripts/catalog-index.mjs`. The script checks every entry with the rules the harness applies to an index and fails the build on a bad one, so a broken index is never published. A second job with write access, which runs no repository code, then publishes to the release tagged `catalog`:
+
+- `<id>-<version>-<12 hex of the SHA-256>.nullradix`, the package of each theme
+- `<id>-<version>-<12 hex>-preview.<png|jpg|webp>`, the preview image, when the theme has a valid one (PNG, JPEG or WebP up to 2 MiB; anything else is dropped with a warning)
+- `index.json`, replaced last and only after the new packages were downloaded and checked
+
+Asset names carry the content hash, so a published file is never overwritten and clients holding the previous index keep working. The assets of the previous index stay for one more generation, older ones are deleted. `ci.yml` runs the same build with a dry run of the index on every pull request.
+
+Run the index tests with `node --test 'scripts/*.test.mjs'`.
+
+Version rule: the harness offers an update only when the `version` in `themes/<id>/manifest.json` is higher than the installed one. Bump `version` (semver, no build metadata) with every change that users should receive. A publish fails when the live index already lists the same id and version with different contents. `sdkVersion` must be `^MAJOR.MINOR` or `^MAJOR.MINOR.PATCH` and accept the SDK version of the pinned harness.
+
+### Signing
+
+The packages are not signed yet (harness plan item T7). Signing needs a minisign key held by the repository owner. Once the owner provides it, a `<file>.minisig` goes next to `index.json` and every package on the release, and the public key is listed in this README. The harness then verifies the signatures per source.

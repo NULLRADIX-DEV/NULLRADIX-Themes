@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  HARNESS_COMMIT: c05464240b7a8bde500c27dce4865836678f938c
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  LIVE_INDEX_URL: https://github.com/${{ github.repository }}/releases/download/catalog/index.json
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      NULLRADIX_BIN: ${{ github.workspace }}/harness/target/release/nullradix
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: NULLRADIX-DEV/NULLRADIX-Harness
+          ref: ${{ env.HARNESS_COMMIT }}
+          path: harness
+          persist-credentials: false
+      - run: rustup toolchain install
+        working-directory: harness
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: harness
+      - run: cargo build --release --locked -p nullradix-cli --bin nullradix
+        working-directory: harness
+      - id: sdk
+        run: |
+          version=$(sed -n 's/^pub const SDK_VERSION: &str = "\([0-9.]*\)";$/\1/p' harness/crates/domain/src/theme.rs)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - run: node --test 'scripts/*.test.mjs'
+      - run: npm run build
+      - env:
+          SDK_VERSION: ${{ steps.sdk.outputs.version }}
+        run: node scripts/catalog-index.mjs --packages dist/themes --themes themes --base https://example.invalid/x --out dist/catalog --sdk "$SDK_VERSION"
+      - run: node scripts/check-catalog-conflicts.mjs dist/catalog/index.json "$LIVE_INDEX_URL"
