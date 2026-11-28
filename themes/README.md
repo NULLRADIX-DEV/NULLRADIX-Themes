@@ -52,7 +52,8 @@ them through an import map, and bundling them would run two Reacts.
 
 Themes set the color variables of the host (`--bg`, `--surface`, `--accent`, ...) under
 `:root[data-theme='<id>']`. `host-fixtures/variables.css` is a snapshot of the variables of the harness web UI;
-`npm run sync-sdk -- <harness>` reports when it drifts, and the package tests check that themes set only known variables.
+`npm run sync-sdk -- <harness>` reports when it drifts. The package tests of `dracula`, `alucard`, `synthwave`, `terminal` and `win95` check
+that those themes set only known variables (`dracula` and `alucard` also every color variable).
 Layout themes also style classes of the web UI; those selectors follow the web UI of the harness and need a review
 when it changes its markup.
 

@@ -18,7 +18,7 @@ tests/                  repo-wide tests: package rules, sync-sdk, the shell test
 
 ## Setup
 
-Node 22.12 or newer. The repo is an npm workspace (`sdk` and `themes/*`), so one install covers everything:
+Node 22.22.2, 24.15 or newer (jsdom 31 sets this floor). The repo is an npm workspace (`sdk` and `themes/*`), so one install covers everything:
 
 ```
 npm ci
@@ -57,7 +57,7 @@ repo). Themes import `@nullradix/theme-sdk` for types, hooks and parts; at run t
 Compared with 1.x: board ids are strings, `ThemeSettings` is just `{ theme }`, `pid` is the project key of the current
 board (empty while there is none), `themeAssetUrl` uses `/api/v1/themes/{id}/fetch`, and the web UI has flat routes
 (`/board`, `/inbox`, `/dashboard`, `/questions`, `/sessions`, `/sessions/:id`, `/settings`). A manifest with
-`sdkVersion` `^1.x` is refused. Keep the copy current with `npm run sync-sdk -- <harness> --write`.
+`sdkVersion` `^1.x` still packs, but the harness catalog marks such a theme incompatible and the web host does not run its code. Keep the copy current with `npm run sync-sdk -- <harness> --write`.
 
 ## Version rule
 
