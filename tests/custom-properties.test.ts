@@ -1,4 +1,4 @@
-// A theme must not read a custom property that neither it nor the host defines
+// A theme reads only custom properties defined by itself or by the host
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -10,7 +10,7 @@ const themes = readdirSync(themesDir).filter((id) => existsSync(join(themesDir, 
 
 const defined = (css: string) => new Set([...stripComments(css).matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]!));
 
-// var(--x) with no fallback; a nested var inside a fallback counts as read without one
+// Reads of a custom property without a fallback, also a var nested in a fallback
 export function readWithoutFallback(css: string): Set<string> {
   const names = new Set<string>();
   for (const m of stripComments(css).matchAll(/var\(\s*(--[\w-]+)\s*([,)])/g)) if (m[2] === ')') names.add(m[1]!);
