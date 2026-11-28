@@ -2,7 +2,7 @@
 // Board state stays fresh: event stream, no pile-up, safety net, cleanup, late answers
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEBOUNCE_MS, RECONNECT_MS, REQUEST_MS, SAFETY_MS, useBoardFeed } from '../src/data/feed.js';
+import { DEBOUNCE_MS, MAX_WAIT_MS, RECONNECT_MAX_MS, RECONNECT_MS, REQUEST_MS, SAFETY_MS, useBoardFeed } from '../src/data/feed.js';
 
 const KEY = 'cd'.repeat(32);
 const A = 'board-a';
@@ -320,17 +320,37 @@ describe('useBoardFeed', () => {
     expect(titleOf(result.current.view)).toBe('Checkout');
   });
 
-  it('reloads once on the first ready of a stream and not on later ones', async () => {
+  it('the first ready adds no second load, a reconnected stream reloads on its ready', async () => {
     renderHook(() => useBoardFeed(A));
     await answer(calls[0]!, list());
-    const source = FakeEventSource.all[0]!;
-    source.emit('ready', { seq: 4 });
+    FakeEventSource.all[0]!.emit('ready', { seq: 4 });
+    tick(DEBOUNCE_MS);
+    expect(calls).toHaveLength(1);
+    act(() => FakeEventSource.all[0]!.onerror?.());
+    tick(RECONNECT_MS);
+    last(FakeEventSource.all).emit('ready', { seq: 9 });
     tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(2);
     await answer(calls[1]!, list());
-    source.emit('ready', { seq: 5 });
+    last(FakeEventSource.all).emit('ready', { seq: 10 });
     tick(DEBOUNCE_MS);
     expect(calls).toHaveLength(2);
+  });
+
+  it('opens the stream before the first load', () => {
+    const order: string[] = [];
+    vi.stubGlobal('EventSource', class extends FakeEventSource {
+      constructor(url: string) {
+        super(url);
+        order.push('stream');
+      }
+    });
+    vi.stubGlobal('fetch', vi.fn((url: string, init: { signal: AbortSignal; headers: Record<string, string> }) => {
+      order.push('load');
+      return fakeFetch(url, init);
+    }));
+    renderHook(() => useBoardFeed(A));
+    expect(order).toEqual(['stream', 'load']);
   });
 
   it('a burst of events makes one reload after the debounce', async () => {
@@ -339,11 +359,51 @@ describe('useBoardFeed', () => {
     const source = FakeEventSource.all[0]!;
     for (let i = 0; i < 5; i++) {
       source.change('ticket');
-      tick(DEBOUNCE_MS - 1);
+      tick(100);
     }
+    tick(DEBOUNCE_MS - 100 - 1);
     expect(calls).toHaveLength(1);
     tick(1);
     expect(calls).toHaveLength(2);
+    tick(MAX_WAIT_MS * 2);
+    expect(calls).toHaveLength(2);
+  });
+
+  it('a steady stream of events still reloads at least every max wait', async () => {
+    renderHook(() => useBoardFeed(A));
+    await answer(calls[0]!, list());
+    const source = FakeEventSource.all[0]!;
+    // an event every 500 ms for 10 s never leaves the debounce quiet
+    for (let t = 0; t < 10_000; t += 500) {
+      source.change('ticket');
+      tick(500);
+      await answer(last(calls), list());
+    }
+    expect(calls.length - 1).toBeGreaterThanOrEqual(Math.floor(10_000 / MAX_WAIT_MS));
+    expect(calls.length - 1).toBeLessThanOrEqual(Math.ceil(10_000 / MAX_WAIT_MS));
+  });
+
+  it('a failing stream backs off from 3 s to 60 s and a ready resets the wait', async () => {
+    renderHook(() => useBoardFeed(A));
+    await answer(calls[0]!, list());
+    const waits: number[] = [];
+    let wait = RECONNECT_MS;
+    for (let i = 0; i < 8; i++) {
+      const before = FakeEventSource.all.length;
+      act(() => last(FakeEventSource.all).onerror?.());
+      tick(wait - 1);
+      expect(FakeEventSource.all, `before ${wait}`).toHaveLength(before);
+      tick(1);
+      expect(FakeEventSource.all).toHaveLength(before + 1);
+      waits.push(wait);
+      wait = Math.min(wait * 2, RECONNECT_MAX_MS);
+    }
+    expect(waits).toEqual([3000, 6000, 12_000, 24_000, 48_000, 60_000, 60_000, 60_000]);
+    last(FakeEventSource.all).emit('ready', { seq: 1 });
+    const before = FakeEventSource.all.length;
+    act(() => last(FakeEventSource.all).onerror?.());
+    tick(RECONNECT_MS);
+    expect(FakeEventSource.all).toHaveLength(before + 1);
   });
 
   it('after a drop it opens a new stream with the current tab key, not the old one', async () => {

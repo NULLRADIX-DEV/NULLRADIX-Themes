@@ -15,8 +15,11 @@ export const REQUEST_MS = 20_000;
 const MAX_EVENT_CHARS = 1000;
 /** Trailing debounce of event-driven reloads (ms) */
 export const DEBOUNCE_MS = 750;
-/** Wait before a dropped stream is opened again, with the current tab key (ms) */
+/** Longest wait of a reload while events keep coming (ms) */
+export const MAX_WAIT_MS = 3000;
+/** First wait before a dropped stream is opened again; it doubles up to RECONNECT_MAX_MS (ms) */
 export const RECONNECT_MS = 3000;
+export const RECONNECT_MAX_MS = 60_000;
 const OPEN = 1; // EventSource.OPEN
 
 const EMPTY: BoardFeed = { view: null, failed: false };
@@ -35,12 +38,16 @@ function concerns(data: unknown, boardId: string): boolean {
 }
 
 // Stream of the daemon (url with the current tab key) or null without EventSource
-function openStream(boardId: string, onChange: () => void, onDown: (source: EventSource) => void): EventSource | null {
+function openStream(
+  boardId: string,
+  onChange: () => void,
+  onReady: () => void,
+  onDown: (source: EventSource) => void,
+): EventSource | null {
   if (typeof EventSource === 'undefined') return null;
   const source = new EventSource(eventsUrl());
   source.onerror = () => onDown(source);
-  // The first `ready` of a stream closes the gap between the last load and the subscription
-  source.addEventListener('ready', onChange, { once: true });
+  source.addEventListener('ready', onReady, { once: true });
   source.addEventListener('reset', onChange);
   source.addEventListener('change', (event) => {
     if (concerns((event as MessageEvent).data, boardId)) onChange();
@@ -60,12 +67,14 @@ export function useBoardFeed(boardId: string | null): BoardFeed {
     let running: AbortController | null = null;
     let timeout: ReturnType<typeof setTimeout> | undefined;
     let again = false;
+    let loads = 0;
 
     const load = () => {
       if (running) {
         again = true;
         return;
       }
+      loads++;
       const controller = new AbortController();
       running = controller;
       timeout = setTimeout(() => controller.abort(), REQUEST_MS);
@@ -88,19 +97,40 @@ export function useBoardFeed(boardId: string | null): BoardFeed {
     let source: EventSource | null = null;
     let safety: ReturnType<typeof setInterval> | undefined;
     let debounce: ReturnType<typeof setTimeout> | undefined;
+    let maxWait: ReturnType<typeof setTimeout> | undefined;
     let reconnect: ReturnType<typeof setTimeout> | undefined;
+    let delay = RECONNECT_MS;
+    const fire = () => {
+      clearTimeout(debounce);
+      clearTimeout(maxWait);
+      maxWait = undefined;
+      load();
+    };
+    // Trailing debounce with a max wait, so a steady stream of events still reloads
     const schedule = () => {
       clearTimeout(debounce);
-      debounce = setTimeout(load, DEBOUNCE_MS);
+      debounce = setTimeout(fire, DEBOUNCE_MS);
+      maxWait ??= setTimeout(fire, MAX_WAIT_MS);
     };
     const open = () => {
-      source = openStream(boardId, schedule, (down) => {
-        if (down !== source) return;
-        source?.close();
-        source = null;
-        clearTimeout(reconnect);
-        reconnect = setTimeout(open, RECONNECT_MS);
-      });
+      const loadsAtOpen = loads;
+      source = openStream(
+        boardId,
+        schedule,
+        () => {
+          delay = RECONNECT_MS;
+          // A load started after the stream opened already covers the gap
+          if (loads === loadsAtOpen) schedule();
+        },
+        (down) => {
+          if (down !== source) return;
+          source?.close();
+          source = null;
+          clearTimeout(reconnect);
+          reconnect = setTimeout(open, delay);
+          delay = Math.min(delay * 2, RECONNECT_MAX_MS);
+        },
+      );
     };
     const connect = () => {
       open();
@@ -114,6 +144,8 @@ export function useBoardFeed(boardId: string | null): BoardFeed {
       clearInterval(safety);
       safety = undefined;
       clearTimeout(debounce);
+      clearTimeout(maxWait);
+      maxWait = undefined;
       clearTimeout(reconnect);
     };
     const onVisibility = () => {
@@ -125,8 +157,9 @@ export function useBoardFeed(boardId: string | null): BoardFeed {
       }
     };
 
-    load();
+    // The stream opens first, so the first load starts after the subscription began
     if (document.visibilityState !== 'hidden') connect();
+    load();
     document.addEventListener('visibilitychange', onVisibility);
 
     return () => {

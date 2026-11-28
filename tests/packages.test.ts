@@ -61,6 +61,12 @@ function entryPathProblem(path: string): string | null {
 // Style text without comments and strings, so the scan sees code only
 const stripCssLiterals = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/"(?:[^"\n]|\\.)*"|'(?:[^'\n]|\\.)*'/g, '""');
 
+// Names of file-loading functions in the style text, as in the CLI: the name or a `-name` suffix
+function loadingFunctions(css: string): string[] {
+  const names = [...stripCssLiterals(css).matchAll(/([\w-]+)\s*\(/g)].map((match) => match[1]!.toLowerCase());
+  return names.filter((name) => LOADING_FUNCTIONS.some((banned) => name === banned || name.endsWith(`-${banned}`)));
+}
+
 // What the build packs: the source folder of a CSS-only theme, the Vite output of a code theme
 function listFiles(dir: string, base = dir): { path: string; size: number; link: boolean }[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -119,13 +125,15 @@ describe('the rule helpers', () => {
   });
 
   it('the CSS scan finds loading functions with prefixes and ignores comments and strings', () => {
-    const found = (css: string) => LOADING_FUNCTIONS.some((name) => new RegExp(`(?<![\\w-])(?:-[a-z]+-)?${name}\\s*\\(`, 'i').test(stripCssLiterals(css)));
+    const found = (css: string) => loadingFunctions(css).length > 0;
     for (const name of LOADING_FUNCTIONS) {
       expect(found(`a { background: ${name}(x); }`), name).toBe(true);
       expect(found(`a { background: -webkit-${name}(x); }`), `-webkit-${name}`).toBe(true);
       expect(found(`a { background: ${name.toUpperCase()} (x); }`), name.toUpperCase()).toBe(true);
     }
-    expect(found('a { src: url(x.woff2); } /* image(x) */ b::after { content: "src(" }')).toBe(false);
+    for (const name of ['my-image', '--x-src', 'x-image-set', 'a-element', 'b-cross-fade']) expect(found(`a { b: ${name}(x); }`), name).toBe(true);
+    expect(found('a { b: myimage(x) var(--x-image) }')).toBe(false);
+    expect(found('a { src: url(x.woff2); /* image(x) */ b::after { content: "src(" }')).toBe(false);
     expect(found('a { background-image: url(x.png); }')).toBe(false);
   });
 });
@@ -274,9 +282,8 @@ describe.each(ids)('theme %s', (id) => {
   it('has style text without backslash, CR or FF, @import, loading functions or outside urls', () => {
     expect(css).not.toContain('\\');
     expect(css).not.toMatch(/[\r\f]/);
-    const code = stripCssLiterals(css);
-    expect(code).not.toMatch(/@import/i);
-    for (const name of LOADING_FUNCTIONS) expect(code, name).not.toMatch(new RegExp(`(?<![\\w-])(?:-[a-z]+-)?${name}\\s*\\(`, 'i'));
+    expect(stripCssLiterals(css)).not.toMatch(/@import/i);
+    expect(loadingFunctions(css)).toEqual([]);
     for (const match of css.matchAll(/url\(\s*(["']?)([^"')]*)\1\s*\)/gi)) {
       const url = match[2] ?? '';
       if (/^data:/i.test(url)) continue;
