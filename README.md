@@ -18,7 +18,7 @@ tests/                  repo-wide tests: package rules, sync-sdk, the shell test
 
 ## Setup
 
-Node 22.22.2, 24.15 or newer (jsdom 31 sets this floor). The repo is an npm workspace (`sdk` and `themes/*`), so one install covers everything:
+Node 22.22.2 or newer, 24.15 or newer, or 26 or newer (jsdom 31 sets this range, see `engines`). The repo is an npm workspace (`sdk` and `themes/*`), so one install covers everything:
 
 ```
 npm ci
