@@ -35,9 +35,13 @@ npm ci
 | `node scripts/sync-claude-kit.mjs [--check]` | copies the Claude kit files and the default settings into every `claude/hooks/` |
 
 `tests/host-selectors.test.ts` checks the layout themes (gta, win95, terminal, synthwave, minecraft) against the web UI
-of a harness checkout: every class in their `theme.css` must exist in its `web/src` or in the theme's own code. Point
-`NULLRADIX_HARNESS` at the checkout, such as `NULLRADIX_HARNESS=../NULLRADIX-Harness npm test`. Without it the check
-is skipped with a message; with `CI` set it fails instead, and both workflows pass their harness checkout.
+of a harness checkout: every class in their `theme.css` must be set by a `className` in its `web/src` or in the theme's
+own code, and a compound such as `.btn.primary` must sit on one element. Point `NULLRADIX_HARNESS` at the checkout, such
+as `NULLRADIX_HARNESS=../NULLRADIX-Harness npm test`. Without it the check is skipped with a message; with a truthy `CI`
+it fails instead, and both workflows pass their harness checkout.
+
+The host sets `data-theme` to the color scheme and `data-theme-mode` to the theme id, so `tests/scope.test.ts` requires
+every rule of every `theme.css` to start with `[data-theme-mode='<id>']`, or to use only classes with the prefix `<id>-`.
 
 ## Pack
 

@@ -5,25 +5,32 @@ import { describe, expect, it } from 'vitest';
 import {
   HARNESS_ENV,
   classValues,
+  compounds,
   covered,
   cssClasses,
   harnessWeb,
   hostClasses,
+  isCi,
   knows,
+  knowsTogether,
   literals,
+  markupClasses,
   ownClasses,
   selectorClasses,
   selectors,
+  unionValues,
   withoutRoot,
-  type ClassSet,
 } from './helpers/hostSelectors';
 
 const themesDir = join(import.meta.dirname, '..', 'themes');
 
-// Per layout theme: host selectors as they start a rule of theme.css (without the root)
+// Host selectors per layout theme as they start a rule of theme.css
 const HOST: Record<string, string[]> = {
   gta: [
     // building blocks
+    'input', 'textarea', 'select', '.field', '.btn:disabled', 'th', 'summary', '.page-title', '.db-modal',
+    '.db-dialog', '.todo-group', '.project-row', '.runs-seg', '.tx-system', '.fc-list', '.qx-decide', '.page > .state',
+    '.db-card:active', '.db-card:focus-within', '.db-card:has(.badge.blocked)', ".inbox-row[draggable='true']",
     '.btn', '.btn.primary', '.btn.danger', '.icon-btn', '.link-btn', '.field-hint', '.tag', '.badge', '.panel',
     '.page-section', '.banner', '.state.empty', '.runs-tip', '.theme-notice', '.db-modal-backdrop', '.qx-filter',
     '.qx-filter.on', '.segmented',
@@ -94,7 +101,7 @@ describe('host selectors of the layout themes have rules', () => {
 const web = harnessWeb();
 const MISSING = `${HARNESS_ENV} is not set, so the host selectors are not checked against the harness web UI; set it to a NULLRADIX-Harness checkout`;
 
-if (web === undefined && process.env['CI']) {
+if (web === undefined && isCi()) {
   describe('host selectors against the harness web UI', () => {
     it(`needs ${HARNESS_ENV} in CI`, () => {
       throw new Error(MISSING);
@@ -110,18 +117,31 @@ if (web === undefined && process.env['CI']) {
     it(`${HARNESS_ENV} points at a harness checkout`, () => {
       expect(existsSync(join(web, 'app', 'routes.tsx')), `${web}/app/routes.tsx`).toBe(true);
     });
-    const host = existsSync(web) ? hostClasses(web) : { names: new Set<string>(), prefixes: new Set<string>() };
+    const host = existsSync(web)
+      ? hostClasses(web, {
+          'fd-line': unionValues(web, 'DiffLineKindDto'),
+          'tx-system': unionValues(web, 'SystemLevelDto'),
+        })
+      : { names: new Set<string>(), prefixes: new Set<string>(), groups: [] };
     const read = (path: string) => readFileSync(join(web, path), 'utf8');
     const quoted = (text: string) => [...text.matchAll(/'([\w-]+)'/g)].map((m) => m[1]!);
 
     it.each(entries)('$id: the classes of $selector exist in the web UI', ({ selector }) => {
       const missing = selectorClasses(selector).filter((name) => !knows([host], name));
       expect(missing).toEqual([]);
+      expect(compounds(selector).filter((names) => !knowsTogether([host], names))).toEqual([]);
     });
 
     it.each(Object.keys(HOST))('every class in %s/theme.css exists in the web UI or the theme code', (id) => {
-      const known: ClassSet[] = [host, ownClasses(join(themesDir, id))];
+      const known = [host, ownClasses(join(themesDir, id))];
       const stale = [...cssClasses(css(id))].filter((name) => !knows(known, name)).sort();
+      expect(stale).toEqual([]);
+    });
+
+    it.each(Object.keys(HOST))('every compound selector in %s/theme.css sits on one element of the markup', (id) => {
+      const known = [host, ownClasses(join(themesDir, id))];
+      const all = new Set(selectors(css(id)).flatMap((selector) => compounds(selector).map((names) => `.${names.join('.')}`)));
+      const stale = [...all].filter((compound) => !knowsTogether(known, compound.slice(1).split('.'))).sort();
       expect(stale).toEqual([]);
     });
 
@@ -164,6 +184,29 @@ describe('the helpers of the host selector check', () => {
     expect(words).toContain('kind-${');
     expect(words).toContain('on');
     expect(words).not.toContain('title');
+  });
+
+  it('takes a compound from one className value, with values of a variable and passed on classes', () => {
+    const set = markupClasses([
+      'type Tone = "up" | "down"; const a = <i className={`live ${tone}`} />; const b = <p className="btn other" />;',
+      'function Btn({ className }) { return <button className={`btn${className ? ` ${className}` : ""}`} />; }',
+      'const c = <Btn className="small" />;',
+    ]);
+    expect(knowsTogether([set], ['live', 'down'])).toBe(true);
+    expect(knowsTogether([set], ['btn', 'small'])).toBe(true);
+    expect(knowsTogether([set], ['live', 'off'])).toBe(false);
+    expect(knowsTogether([set], ['btn', 'down'])).toBe(false);
+    expect(knowsTogether([set], ['other', 'small'])).toBe(false);
+  });
+
+  it('reads the classes of a compound and ignores pseudo classes between them', () => {
+    expect(compounds('.a:hover.b .c:not(.d) .e')).toEqual([['a', 'b']]);
+    expect(compounds(":is(.tab, .qx-filter).on .db-card:has(.badge.blocked)")).toEqual([['badge', 'blocked']]);
+  });
+
+  it('counts only a truthy CI value as CI', () => {
+    expect([undefined, '', '0', 'false', 'FALSE'].map((CI) => isCi({ CI }))).toEqual([false, false, false, false, false]);
+    expect(['1', 'true', 'yes'].map((CI) => isCi({ CI }))).toEqual([true, true, true]);
   });
 
   it('leaves keyframe steps and at-rule preludes out of the selectors', () => {

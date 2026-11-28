@@ -406,7 +406,6 @@
   border-color: var(--line); border-radius: 0; background-color: var(--bg); color: var(--text); caret-color: var(--accent); caret-shape: block; box-shadow: none;
 }
 :root[data-theme-mode='terminal'] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not(.term-input), select, textarea):focus { border-color: var(--accent); box-shadow: none; outline: none; }
-:root[data-theme-mode='terminal'] .search { border-radius: 0; }
 
 /* Kontrollkästchen [x] und Optionsfelder (*) */
 :root[data-theme-mode='terminal'] input:is([type='checkbox'], [type='radio']) {

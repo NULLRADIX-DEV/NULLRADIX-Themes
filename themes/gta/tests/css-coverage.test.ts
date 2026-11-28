@@ -2,43 +2,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { covered, escape, stripComments, topLevel } from '../../../tests/helpers/hostSelectors';
 
 const root = join(import.meta.dirname, '..');
 const css = () => readFileSync(join(root, 'theme.css'), 'utf8');
-
-const stripComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
-const norm = (text: string) => text.replace(/"/g, "'").replace(/\s+/g, ' ').trim();
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-// Parts of a selector list; only commas outside of brackets split
-function topLevel(selector: string): string[] {
-  const parts = [''];
-  let depth = 0;
-  for (const ch of selector) {
-    if (ch === '(') depth++;
-    if (ch === ')') depth--;
-    if (ch === ',' && depth === 0) parts.push('');
-    else parts[parts.length - 1] += ch;
-  }
-  return parts.map(norm);
-}
-
-// An ancestor before the match (a combinator outside brackets) means the rule styles a special case
-function nested(prefix: string): boolean {
-  let depth = 0;
-  for (const ch of prefix) {
-    if (ch === '(') depth++;
-    else if (ch === ')') depth--;
-    else if (depth === 0 && /[\s>+~]/.test(ch)) return true;
-  }
-  return false;
-}
-
-// A rule starts with the selector (also in :is()), not as part of a longer name or under a parent
-function covered(rules: string[], selector: string): boolean {
-  const pattern = new RegExp(`(^|[\\s,(])${escape(norm(selector))}(?![\\w-])`, 'g');
-  return rules.some((rule) => [...rule.matchAll(pattern)].some((m) => !nested(rule.slice(0, m.index + m[1]!.length))));
-}
 
 // Selectors of the section of one style only, without its prefix
 const STYLE_PREFIX = { v: ":root[data-theme-mode='gta']:not([data-gta-style='sa'])", sa: ":root[data-theme-mode='gta'][data-gta-style='sa']" };

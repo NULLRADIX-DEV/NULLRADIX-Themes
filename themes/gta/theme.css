@@ -3,10 +3,6 @@
    Tokens (--gta-font-*, Flächen, Text, Akzent, Zustände, Spaltenfarben --gta-c-*); der gemeinsame Abschnitt bildet die
    Variablen des Kerns darauf ab. Die Wortmarken sind fertig umrissene Pfade (src/shared/wordmarks.ts), keine Schrift.
 
-   Aufbau: @font-face, dann die Abschnitte „Gemeinsam“ (:root[data-theme-mode='gta']), „GTA V“
-   (:root[data-theme-mode='gta']:not([data-gta-style='sa']), gilt auch, solange kein Stil gesetzt ist) und „San Andreas“
-   (:root[data-theme-mode='gta'][data-gta-style='sa']).
-
    Attribute, die die Shell auf <html> setzt (aus den Einstellungen):
    data-gta-style  – Stil des Rahmens: v (GTA V, Standard), sa (San Andreas)
    data-gta-accent – Akzentfarbe: blau (Grundwert des Stils), gruen, orange
@@ -378,10 +374,6 @@
   gap: 4px 8px;
 }
 
-:root[data-theme-mode='gta'] .search svg {
-  color: var(--gta-text-dim);
-}
-
 /* Links: Farbe kommt über --accent des Kerns; Knöpfe, die wie Links aussehen, unterstrichen */
 :root[data-theme-mode='gta'] .link-btn {
   color: var(--gta-accent);
@@ -569,7 +561,6 @@
   border-color: var(--gta-text);
 }
 
-/* Switches (theme code): square track and square knob; on = accent color */
 :root[data-theme-mode='gta'] input[role='switch'] {
   -webkit-appearance: none;
   appearance: none;
@@ -610,15 +601,11 @@
 
 /* Registerkarten und Umschalter: Reiter des Pausenmenüs bzw. Menüzeilen in Michroma; gewählt hell bzw. in der
    Akzentfarbe. Filterchips folgen derselben Sprache */
-:root[data-theme-mode='gta'] :is(.tabs, .segmented) {
+:root[data-theme-mode='gta'] .segmented {
   gap: 2px;
   padding: 0;
   border-radius: 0;
   background: transparent;
-}
-
-:root[data-theme-mode='gta'] .tabs {
-  border-bottom: 1px solid var(--gta-line);
 }
 
 :root[data-theme-mode='gta'] :is(.segmented button, .qx-filter) {
@@ -655,15 +642,10 @@
   text-transform: var(--gta-chip-case);
 }
 
-:root[data-theme-mode='gta'] .tag:not(.add) {
+:root[data-theme-mode='gta'] .tag {
   background: var(--gta-chip-bg);
   box-shadow: var(--gta-chip-edge);
   color: var(--gta-text);
-}
-
-:root[data-theme-mode='gta'] .tag.add {
-  border-color: var(--gta-accent);
-  color: var(--gta-accent);
 }
 
 /* :not(:is()) hält die Spezifität klein, damit Regeln für Marken auf Karten darüber stehen */
@@ -1367,7 +1349,7 @@
   transition: background-color 0.12s, color 0.12s;
 }
 
-:root[data-theme-mode='gta'] .session-row.waiting {
+:root[data-theme-mode='gta'] .session-row:has(.session-state-waiting) {
   box-shadow: inset 3px 0 0 var(--gta-warn);
 }
 
@@ -1431,7 +1413,7 @@
   font-family: var(--gta-font-mono);
 }
 
-/* Systemmeldungen: Fehler heller als das Rot des Stils, damit sie auf Schwarz lesbar bleiben */
+/* Errors lighter than the red of the style to stay readable on black */
 :root[data-theme-mode='gta'] .tx-system.error {
   color: color-mix(in srgb, var(--gta-danger) 70%, #fff);
 }
@@ -1452,7 +1434,7 @@
 }
 
 :root[data-theme-mode='gta'] .fc-head:hover,
-:root[data-theme-mode='gta'] .fc-file.open .fc-head {
+:root[data-theme-mode='gta'] .fc-head[aria-expanded='true'] {
   background: var(--gta-hover-bg);
 }
 
@@ -1465,7 +1447,6 @@
   border-radius: 0;
 }
 
-/* Reiter und Umschalter wie die Reiter des Pausenmenüs */
 :root[data-theme-mode='gta'] .qx-filter {
   border-bottom: 0;
   background: var(--gta-tab-bg);
@@ -1494,7 +1475,6 @@
   background: transparent;
 }
 
-/* Liste: Zeilen mit feiner Trennlinie, eine neue Frage mit Akzentrahmen */
 :root[data-theme-mode='gta'] .qx-row {
   border-top-color: rgba(255, 255, 255, 0.08);
   transition: background-color 0.12s, color 0.12s;
@@ -1568,12 +1548,6 @@
   border-radius: 0;
 }
 
-:root[data-theme-mode='gta'] .account-row.off {
-  border: 1px dashed var(--gta-line);
-  background: rgba(0, 0, 0, 0.4);
-}
-
-/* Dispatcher: Kopf der Tabellen wie Beschriftungen, Vorschläge mit Kante in der Akzentfarbe */
 :root[data-theme-mode='gta'] .dispatcher-row.head {
   color: var(--gta-label-color);
   font: var(--gta-label-font);
@@ -2911,7 +2885,7 @@
   color: inherit;
 }
 
-:root[data-theme-mode='gta']:not([data-gta-style='sa']) .db-card .badge.question {
+:root[data-theme-mode='gta']:not([data-gta-style='sa']) .db-card .badge.waiting[title] {
   background: var(--gta-warn);
   color: #000000;
 }
@@ -2921,7 +2895,7 @@
   color: #000000;
 }
 
-:root[data-theme-mode='gta']:not([data-gta-style='sa']) .db-card:is(:hover, :focus-within) :is(.tag:not(.add), .badge:not(:is(.blocked, .waiting, .question, .prio-high, .prio-urgent))) {
+:root[data-theme-mode='gta']:not([data-gta-style='sa']) .db-card:is(:hover, :focus-within) :is(.tag, .badge:not(:is(.blocked, .waiting, .prio-high, .prio-urgent))) {
   background: rgba(0, 0, 0, 0.13);
   color: #000000;
 }
@@ -3186,7 +3160,7 @@
   color: rgba(0, 0, 0, 0.68);
 }
 
-:root[data-theme-mode='gta']:not([data-gta-style='sa']) .session-row:is(:hover, :focus-within) :is(.tag:not(.add), .badge:not(.waiting)) {
+:root[data-theme-mode='gta']:not([data-gta-style='sa']) .session-row:is(:hover, :focus-within) :is(.tag, .badge:not(.waiting)) {
   background: rgba(0, 0, 0, 0.13);
   color: #000000;
 }
@@ -4497,7 +4471,7 @@
   color: #ffa8a8;
 }
 
-:root[data-theme-mode='gta'][data-gta-style='sa'] .db-card .badge.question {
+:root[data-theme-mode='gta'][data-gta-style='sa'] .db-card .badge.waiting[title] {
   color: var(--gta-warn);
 }
 
@@ -4821,7 +4795,7 @@
   color: #cfd6dd;
 }
 
-/* Bars right over the scene (inbox filters, session tabs, dashboard switch) get a black base */
+/* Bars over the scene art need a solid base to stay readable */
 :root[data-theme-mode='gta'][data-gta-style='sa'] .gta-sa-main :is(.page > .inbox-filters, .page > .sd-tabs, .dash-head .segmented) {
   padding: 4px 8px;
   background: var(--gta-panel-2);
