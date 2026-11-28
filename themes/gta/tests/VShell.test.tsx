@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { VShell } from '../src/v/VShell.js';
-import { fakeGame, fakeHost, renderWithGame } from './helpers/fakes.js';
+import { fakeGame, fakeHost, fakeHostWithSearch, NOVA_BOARD, renderWithGame } from './helpers/fakes.js';
 
 afterEach(cleanup);
 
@@ -43,13 +43,20 @@ describe('VShell', () => {
   });
 
   it('nennt mit aktuellem Board auch das Projekt davor', () => {
-    const host = fakeHost({ boards: { ...fakeHost().boards, current: { project: 'p1', board: 1 } } });
+    const host = fakeHost({ boards: { ...fakeHost().boards, current: { project: 'NOVA', board: NOVA_BOARD } } });
     renderWithGame(<VShell content={content} />, fakeGame(), host);
     expect(part('zone')!.querySelector('.gta-v-zone-board')?.textContent).toBe('Nova · Nova Shop');
   });
 
+  it('without a host search the key hints show only Q and E', () => {
+    renderWithGame(<VShell content={content} />);
+    const keys = part('shell')!.querySelector('.gta-v-keys') as HTMLElement;
+    expect([...keys.querySelectorAll('kbd')].map((kbd) => kbd.textContent)).toEqual(['Q', 'E']);
+    expect(within(keys).queryByRole('button', { name: /Suchen/ })).toBeNull();
+  });
+
   it('Tastenhinweise: Q und E für die Reiter, Strg K öffnet per Klick die Suche', () => {
-    const host = fakeHost();
+    const host = fakeHostWithSearch();
     renderWithGame(<VShell content={content} />, fakeGame(), host);
     const keys = part('shell')!.querySelector('.gta-v-keys') as HTMLElement;
     expect([...keys.querySelectorAll('kbd')].map((kbd) => kbd.textContent)).toEqual(['Q', 'E', 'Strg', 'K']);

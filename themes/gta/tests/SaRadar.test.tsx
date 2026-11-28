@@ -15,10 +15,10 @@ describe('SaRadar', () => {
     const host = fakeHost();
     renderWithGame(<SaRadar />, fakeGame(), host);
     const link = screen.getByRole('link', { name: 'Radar: 5 offene Tickets, zum Board' });
-    expect(link.getAttribute('href')).toBe('/p/p1/board');
+    expect(link.getAttribute('href')).toBe('/board');
     expect(radar().contains(link)).toBe(true);
     fireEvent.click(link);
-    expect(host.navigate).toHaveBeenCalledWith('/p/p1/board');
+    expect(host.navigate).toHaveBeenCalledWith('/board');
   });
 
   it('ohne Board-Stand nennt der Link keine Zahl', () => {

@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 
 // @ts-expect-error reines JavaScript ohne Typen
-import { claudeThemes, defaultsOf, expectedFiles } from '../../../scripts/themes/sync-claude-kit.mjs';
+import { claudeThemes, defaultsOf, expectedFiles } from '../../../scripts/sync-claude-kit.mjs';
 import { checkColors, makeColors } from '../make-colors.js';
 import type { NullradixLook, NullradixSettings } from '../nullradix-look';
 
@@ -54,7 +54,7 @@ describe.each(themes.map((theme) => [theme.manifest.id, theme] as const))('Claud
     expect(existsSync(join(dir, 'claude', 'hooks', 'look.ts'))).toBe(true);
   });
 
-  it('trägt das Kit und die Standardwerte unverändert (npm-Skript: node scripts/themes/sync-claude-kit.mjs)', () => {
+  it('carries the kit and the defaults unchanged (fix with node scripts/sync-claude-kit.mjs)', () => {
     for (const [name, content] of expectedFiles(ROOT, manifest) as Map<string, string>) {
       expect(readFileSync(join(dir, 'claude', 'hooks', name), 'utf8'), name).toBe(content);
     }

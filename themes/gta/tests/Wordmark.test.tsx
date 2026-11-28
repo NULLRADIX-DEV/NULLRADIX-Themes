@@ -12,7 +12,7 @@ const NAMES: WordmarkName[] = ['nullradix', 'missionPassed', 'missionPassedSa', 
 describe('Wortmarken', () => {
   it('kennt genau die Marken beider Previews, gleiche Einträge nur einmal', () => {
     expect(Object.keys(WORDMARKS).sort()).toEqual([...NAMES].sort());
-    expect(WORDMARKS.nullradix.box).toEqual([2, -64, 253, 64]);
+    expect(WORDMARKS.nullradix.box).toEqual([2, -80, 413, 80]);
     expect(WORDMARKS.missionPassed.box).toEqual([2, -80, 663, 100]);
     expect(WORDMARKS.missionPassedSa.box).toEqual([2, -80, 690, 100]);
     expect(WORDMARKS.nullradix.d.startsWith('M49.3 0L49.3 -55.8')).toBe(true);

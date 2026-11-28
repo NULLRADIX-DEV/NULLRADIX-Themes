@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@nullradix/theme-sdk": ["./sdk/src/index.ts"]
+    }
+  },
+  "include": ["tests", "vitest.config.ts"]
+}

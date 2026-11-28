@@ -8,8 +8,8 @@ import { useThemeSettings, type ThemeSettingsSchema } from '@nullradix/theme-sdk
 export const GTA_SETTINGS = {
   style: {
     type: 'select',
-    label: 'Stil',
-    hint: 'Rahmen im Look von GTA V (Pausenmenü) oder San Andreas (Menüliste)',
+    label: 'Style',
+    hint: 'Frame in the look of GTA V (pause menu) or San Andreas (menu list)',
     options: [
       { value: 'v', label: 'GTA V' },
       { value: 'sa', label: 'San Andreas' },
@@ -18,19 +18,19 @@ export const GTA_SETTINGS = {
   },
   accent: {
     type: 'select',
-    label: 'Akzentfarbe',
-    hint: 'Farbe der Auswahl in Menü und Reitern',
+    label: 'Accent color',
+    hint: 'Color of the selection in menu and tabs',
     options: [
-      { value: 'blau', label: 'Blau' },
-      { value: 'gruen', label: 'Grün' },
+      { value: 'blau', label: 'Blue' },
+      { value: 'gruen', label: 'Green' },
       { value: 'orange', label: 'Orange' },
     ],
     default: 'blau',
   },
-  radar: { type: 'boolean', label: 'Radar', hint: 'Minimap bzw. Radar unten links mit den Tickets des Boards', default: true },
-  banners: { type: 'boolean', label: 'Banner', hint: 'Mission Passed, Busted, Wasted und Handy-Meldungen zu neuen Fragen', default: true },
-  boot: { type: 'boolean', label: 'Ladebildschirm', hint: 'Ladebildschirm beim Öffnen der Oberfläche', default: true },
-  cheats: { type: 'boolean', label: 'Cheats', hint: 'Tastenfolgen wie HESOYAM; ändern nur die Anzeige', default: true },
+  radar: { type: 'boolean', label: 'Radar', hint: 'Minimap or radar at the bottom left with the tickets of the board', default: true },
+  banners: { type: 'boolean', label: 'Banners', hint: 'Mission Passed, Busted, Wasted and phone messages about new questions', default: true },
+  boot: { type: 'boolean', label: 'Loading screen', hint: 'Loading screen when the interface opens', default: true },
+  cheats: { type: 'boolean', label: 'Cheats', hint: 'Key sequences such as HESOYAM; they change the display only', default: true },
 } as const satisfies ThemeSettingsSchema;
 
 type Schema = typeof GTA_SETTINGS;

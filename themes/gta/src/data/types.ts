@@ -1,5 +1,5 @@
-// Board-Stand, wie das Theme ihn braucht: nur die Felder, aus denen Spielwerte und Ereignisse entstehen.
-// Der Server liefert mehr; parseBoardView nimmt seine Antwort tolerant an und lässt den Rest weg.
+// Board state as the theme needs it: only the fields that game values and events come from.
+// parseTicketList takes the answer of GET /api/v1/tickets?boardId= tolerantly and drops the rest.
 
 export type ColumnId = 'backlog' | 'waiting' | 'in_planning' | 'planned' | 'in_progress' | 'blocked' | 'done' | 'not_needed';
 
@@ -21,41 +21,76 @@ export interface Column {
 }
 
 export interface BoardView {
-  boardId: number;
+  boardId: string;
   columns: Column[];
+  /** Distinct open questions of the tickets of the board */
+  openQuestions: number;
 }
 
-const COLUMN_IDS: readonly string[] = ['backlog', 'waiting', 'in_planning', 'planned', 'in_progress', 'blocked', 'done', 'not_needed'];
+/** Most tickets one board view takes; more are dropped */
+export const MAX_TICKETS = 2000;
+const MAX_TITLE = 200;
+const MAX_REASON = 500;
+const MAX_NAME = 100;
+const MAX_STEPS = 1000;
+const MAX_QUESTIONS_PER_TICKET = 50;
+const MAX_QUESTIONS = 5000;
 
-const isColumnId = (value: unknown): value is ColumnId => typeof value === 'string' && COLUMN_IDS.includes(value);
+/** Board columns in display order with the column names of the web UI */
+export const COLUMNS: readonly { id: ColumnId; api: string; title: string }[] = [
+  { id: 'backlog', api: 'backlog', title: 'Backlog' },
+  { id: 'waiting', api: 'waiting', title: 'Waiting' },
+  { id: 'in_planning', api: 'in-planning', title: 'In planning' },
+  { id: 'planned', api: 'planned', title: 'Planned' },
+  { id: 'in_progress', api: 'in-progress', title: 'In progress' },
+  { id: 'blocked', api: 'blocked', title: 'Blocked' },
+  { id: 'done', api: 'done', title: 'Done' },
+  { id: 'not_needed', api: 'not-needed', title: 'Not needed' },
+];
+
+const PRIORITIES: readonly string[] = ['low', 'normal', 'high', 'urgent'];
+
+const columnOf = (value: unknown): ColumnId | null => COLUMNS.find((column) => column.api === value)?.id ?? null;
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
-const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0);
-const textOrNull = (value: unknown) => (typeof value === 'string' ? value : null);
+const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.min(Math.floor(value), MAX_STEPS) : 0);
+const textOrNull = (value: unknown, max: number) => (typeof value === 'string' && value !== '' ? value.slice(0, max) : null);
 
-// Karte ohne ID oder Titel ist kaputt; fehlt die Spalte, gilt die der Spalte, in der sie steht
-function parseCard(json: unknown, column: ColumnId): Card | null {
-  if (!isRecord(json) || typeof json.id !== 'string' || typeof json.title !== 'string') return null;
+// A ticket without key or title is broken; a missing column falls back to the status
+function parseCard(json: unknown): Card | null {
+  if (!isRecord(json) || typeof json.key !== 'string' || json.key === '' || typeof json.title !== 'string') return null;
+  const column = columnOf(json.column) ?? columnOf(json.status);
+  if (column === null) return null;
   return {
-    id: json.id,
-    title: json.title,
-    column: isColumnId(json.column) ? json.column : column,
-    blockedReason: textOrNull(json.blockedReason),
+    id: json.key.slice(0, MAX_NAME),
+    title: json.title.slice(0, MAX_TITLE),
+    column,
+    blockedReason: textOrNull(json.blockedReason, MAX_REASON),
     stepsDone: count(json.stepsDone),
     stepsTotal: count(json.stepsTotal),
-    priority: typeof json.priority === 'string' ? json.priority : 'normal',
-    assignee: textOrNull(json.assignee),
+    priority: typeof json.priority === 'string' && PRIORITIES.includes(json.priority) ? json.priority : 'normal',
+    assignee: textOrNull(json.assignee, MAX_NAME),
   };
 }
 
-function parseColumn(json: unknown): Column | null {
-  if (!isRecord(json) || !isColumnId(json.id)) return null;
-  const id = json.id;
-  const tickets = Array.isArray(json.tickets) ? json.tickets.map((t) => parseCard(t, id)).filter((t): t is Card => t !== null) : [];
-  return { id, title: typeof json.title === 'string' ? json.title : id, tickets };
+// Keys of the open questions of a ticket, at most MAX_QUESTIONS_PER_TICKET
+function questionKeys(json: unknown): string[] {
+  if (!isRecord(json) || !Array.isArray(json.openQuestions)) return [];
+  return json.openQuestions
+    .slice(0, MAX_QUESTIONS_PER_TICKET)
+    .map((question) => (isRecord(question) && typeof question.key === 'string' ? question.key.slice(0, MAX_NAME) : ''))
+    .filter((key) => key !== '');
 }
 
-/** Nimmt die Antwort des Servers tolerant an; unbekannte Spalten und kaputte Karten fallen weg, bei Unsinn null */
-export function parseBoardView(json: unknown): BoardView | null {
-  if (!isRecord(json) || !Number.isFinite(json.boardId) || !Array.isArray(json.columns)) return null;
-  return { boardId: json.boardId as number, columns: json.columns.map(parseColumn).filter((c): c is Column => c !== null) };
+/** Takes the ticket list of one board tolerantly; broken tickets drop out, nonsense gives null */
+export function parseTicketList(json: unknown, boardId: string): BoardView | null {
+  if (!isRecord(json) || !Array.isArray(json.items)) return null;
+  const items = json.items.slice(0, MAX_TICKETS);
+  const cards = items.map(parseCard).filter((card): card is Card => card !== null);
+  const questions = new Set<string>();
+  for (const item of items) for (const key of questionKeys(item)) if (questions.size < MAX_QUESTIONS) questions.add(key);
+  return {
+    boardId,
+    openQuestions: questions.size,
+    columns: COLUMNS.map(({ id, title }) => ({ id, title, tickets: cards.filter((card) => card.column === id) })),
+  };
 }

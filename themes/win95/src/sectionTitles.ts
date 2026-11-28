@@ -6,8 +6,6 @@ const SECTION_TITLES: Partial<Record<NavIconName, string>> = {
   dashboard: 'Dashboard',
   sessions: 'Sessions',
   questions: 'Fragen',
-  docs: 'Docs',
-  guide: 'Anleitung',
   settings: 'Einstellungen',
 };
 

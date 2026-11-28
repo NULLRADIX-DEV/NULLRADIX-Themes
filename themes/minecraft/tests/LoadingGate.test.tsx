@@ -7,7 +7,7 @@ import { MINECRAFT_ENTRIES, type MinecraftResources } from '../src/resources.js'
 
 afterEach(cleanup);
 
-const base: MinecraftResources = { phase: 'entries', done: 3, total: 9, urls: {}, error: null, retry: () => {} };
+const base: MinecraftResources = { phase: 'entries', done: 3, total: 9, urls: {}, soundUrls: {}, error: null, retry: () => {} };
 const page = <button type="button">Seite</button>;
 
 describe('LoadingGate', () => {

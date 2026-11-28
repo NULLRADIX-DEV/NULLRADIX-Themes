@@ -8,15 +8,15 @@ import { fakeGame, fakeNav, renderWithGame } from './helpers/fakes.js';
 afterEach(cleanup);
 
 const info = () => document.querySelector('.gta-sa-title-info')?.textContent;
-const onPage = (id: 'board' | 'docs') => {
+const onPage = (id: 'board' | 'sessions') => {
   const nav = fakeNav(id);
   return { nav, active: nav.find((item) => item.active) };
 };
 
 describe('SaTitle', () => {
   it('zeigt den Namen der aktiven Seite groß, ohne zweites h1 neben dem der Seite', () => {
-    renderWithGame(<SaTitle />, fakeGame(onPage('docs')));
-    expect(document.querySelector('.gta-sa-title-page')?.textContent).toBe('Docs');
+    renderWithGame(<SaTitle />, fakeGame(onPage('sessions')));
+    expect(document.querySelector('.gta-sa-title-page')?.textContent).toBe('Sessions');
     expect(screen.queryByRole('heading')).toBeNull();
   });
 
@@ -29,15 +29,15 @@ describe('SaTitle', () => {
   });
 
   it('auf anderen Seiten: offene Tickets und Fragen', () => {
-    renderWithGame(<SaTitle />, fakeGame({ ...onPage('docs'), open: 5, questions: 2 }));
+    renderWithGame(<SaTitle />, fakeGame({ ...onPage('sessions'), open: 5, questions: 2 }));
     expect(info()).toBe('5 offen · 2 Fragen');
     cleanup();
-    renderWithGame(<SaTitle />, fakeGame({ ...onPage('docs'), open: 5, questions: 1 }));
+    renderWithGame(<SaTitle />, fakeGame({ ...onPage('sessions'), open: 5, questions: 1 }));
     expect(info()).toBe('5 offen · 1 Frage');
   });
 
   it('ohne Board-Stand nennt die Unterzeile nur, was bekannt ist', () => {
-    renderWithGame(<SaTitle />, fakeGame({ ...onPage('docs'), loaded: false, open: 0, questions: 2 }));
+    renderWithGame(<SaTitle />, fakeGame({ ...onPage('sessions'), loaded: false, open: 0, questions: 2 }));
     expect(info()).toBe('2 Fragen');
     cleanup();
     renderWithGame(<SaTitle />, fakeGame({ ...onPage('board'), loaded: false, open: 0, blocked: 0, questions: 1 }));

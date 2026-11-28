@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BoardSwitcher, SearchButton, useNav, type ShellProps } from '@nullradix/theme-sdk';
+import { BoardSwitcher, SearchButton, useNav, useShellParts, type ShellProps } from '@nullradix/theme-sdk';
 import { useRootAttributes, useSynthSettings } from './settings.js';
 import { TrackList } from './TrackList.js';
 import { VuMeter } from './VuMeter.js';
@@ -20,6 +20,7 @@ import { OverdriveCar } from './OverdriveCar.js';
 // data-synth-* auf <html>. Seite B der Kassette ist die Nachtfahrt: der Himmel wird Nacht, egal was eingestellt ist.
 export function SynthShell({ content }: ShellProps) {
   const active = useNav().find((item) => item.active);
+  const hasSearch = useShellParts().search !== null;
   const settings = useSynthSettings();
   const side = useCassetteSide();
   const sky = useSkyPhase(side === 'B' ? 'night' : settings.sky);
@@ -41,9 +42,11 @@ export function SynthShell({ content }: ShellProps) {
         <div className="synth-board">
           <BoardSwitcher />
         </div>
-        <div className="synth-search">
-          <SearchButton />
-        </div>
+        {hasSearch ? (
+          <div className="synth-search">
+            <SearchButton />
+          </div>
+        ) : null}
         {overdrive && (
           <span className="synth-overdrive-osd" aria-hidden="true">
             OVERDRIVE ▶▶

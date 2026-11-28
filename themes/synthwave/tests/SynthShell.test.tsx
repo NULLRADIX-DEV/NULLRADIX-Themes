@@ -10,17 +10,17 @@ import theme from '../src/main.js';
 afterEach(cleanup);
 
 const NAV: NavItem[] = [
-  { id: 'board', label: 'Board', href: '/p/p1/board', active: false },
-  { id: 'inbox', label: 'Meine Aufgaben', href: '/p/p1/inbox', active: false, badge: 3 },
-  { id: 'dashboard', label: 'Dashboard', href: '/p/p1/dashboard', active: false },
-  { id: 'sessions', label: 'Sessions', href: '/p/p1/sessions', active: true },
-  { id: 'settings', label: 'Einstellungen', href: '/p/p1/settings', active: false },
+  { id: 'board', label: 'Board', href: '/board', active: false },
+  { id: 'inbox', label: 'Meine Aufgaben', href: '/inbox', active: false, badge: 3 },
+  { id: 'dashboard', label: 'Dashboard', href: '/dashboard', active: false },
+  { id: 'sessions', label: 'Sessions', href: '/sessions', active: true },
+  { id: 'settings', label: 'Einstellungen', href: '/settings', active: false },
 ];
 
 // Host mit Navigation, Bausteinen und gespeicherten Einstellungen des Themes
-function fakeHost(values: Record<string, boolean | string> = {}): ThemeHost {
+function fakeHost(values: Record<string, boolean | string> = {}, search = false): ThemeHost {
   const parts = {
-    search: <button type="button">teil-suche</button>,
+    search: search ? <button type="button">teil-suche</button> : null,
     boardSwitcher: <span>teil-board</span>,
     usage: <span>teil-verbrauch</span>,
     navItems: {},
@@ -41,8 +41,8 @@ function fakeHost(values: Record<string, boolean | string> = {}): ThemeHost {
   };
 }
 
-function renderShell(values: Record<string, boolean | string> = {}) {
-  const host = fakeHost(values);
+function renderShell(values: Record<string, boolean | string> = {}, search = false) {
+  const host = fakeHost(values, search);
   const result = render(
     <ThemeHostProvider value={host}>
       <SynthShell pid="p1" nav={null} content={<main>seiten-inhalt</main>} parts={host.parts} />
@@ -56,14 +56,20 @@ describe('Rahmen „Kassettendeck“', () => {
     expect(theme.slots.Shell).toBe(SynthShell);
   });
 
-  it('zeigt oben das Display mit Schriftzug, Board-Auswahl und Suche', () => {
+  it('shows the display with the logo and the board switcher on top', () => {
     renderShell();
     const display = document.querySelector('header.synth-display') as HTMLElement;
     expect(display).toBeTruthy();
     expect(display.querySelector('.synth-logo')?.textContent).toBe('NULLRADIX');
     expect(display.querySelector('.synth-logo')?.getAttribute('aria-hidden')).toBe('true');
     expect(within(display).getByText('teil-board')).toBeTruthy();
-    expect(within(display).getByRole('button', { name: 'teil-suche' })).toBeTruthy();
+    // the 2.0 host has no search part, so there is no search slot either
+    expect(display.querySelector('.synth-search')).toBeNull();
+  });
+
+  it('shows the search when the host has a search part', () => {
+    renderShell({}, true);
+    expect(within(document.querySelector('.synth-search') as HTMLElement).getByRole('button', { name: 'teil-suche' })).toBeTruthy();
   });
 
   it('listet die Navigation als nummerierte Titel in der Reihenfolge des Hosts', () => {
@@ -81,7 +87,7 @@ describe('Rahmen „Kassettendeck“', () => {
     renderShell();
     const links = within(screen.getByRole('navigation', { name: 'Hauptnavigation' })).getAllByRole('link');
     const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
-    expect(active.map((a) => a.getAttribute('href'))).toEqual(['/p/p1/sessions']);
+    expect(active.map((a) => a.getAttribute('href'))).toEqual(['/sessions']);
     expect(active[0]!.className).toContain('active');
     expect(active[0]!.querySelector('.synth-eq')?.getAttribute('aria-hidden')).toBe('true');
     expect(active[0]!.querySelectorAll('.synth-eq i')).toHaveLength(3);

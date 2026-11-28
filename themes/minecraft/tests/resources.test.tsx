@@ -21,7 +21,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 // Proxy-Attrappe: antwortet je nach angefragter Mojang-URL; Einträge mit Platzhalter-Bytes
-function proxy(overrides: (url: string) => Response | Promise<Response> | undefined = () => undefined) {
+function proxy(overrides: (url: string) => Response | Promise<Response | undefined> | undefined = () => undefined) {
   return vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     const custom = await overrides(url);

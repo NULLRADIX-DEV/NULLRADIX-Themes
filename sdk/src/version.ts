@@ -1,2 +1,2 @@
-/** Version des Theme-SDK; Bezug für `sdkVersion` im Manifest eines Themes (muss zur Paketversion passen). Ab 1.0.0 semver, Regeln siehe README */
-export const SDK_VERSION = '1.3.0';
+// Keep in step with package.json and SDK_VERSION in crates/domain/src/theme.rs (xtask checks it)
+export const SDK_VERSION = '2.0.0';

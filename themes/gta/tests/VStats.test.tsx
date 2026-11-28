@@ -49,7 +49,7 @@ describe('VStats', () => {
     open();
     fireEvent.click(within(dialog()).getByRole('button', { name: 'Spalten' }));
     expect(within(dialog()).getByRole('button', { name: 'Spalten' }).getAttribute('aria-pressed')).toBe('true');
-    expect(rows()).toEqual({ Backlog: '1', Wartet: '1', 'In Planung': '0', Geplant: '1', 'In Arbeit': '1', Blockiert: '1', Erledigt: '2' });
+    expect(rows()).toEqual({ Backlog: '1', Waiting: '1', 'In planning': '0', Planned: '1', 'In progress': '1', Blocked: '1', Done: '2' });
     const bar = dialog().querySelector('.gta-v-stats-rows .gta-v-row .gta-v-statbar') as HTMLElement;
     expect(bar.style.getPropertyValue('--v-c')).toBe('var(--gta-c-backlog)');
   });

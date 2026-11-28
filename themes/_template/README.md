@@ -1,41 +1,37 @@
-# Theme-Vorlage
+# Theme template
 
-Ausgangspunkt für eigene NULLRADIX-Themes: Farben in `theme.css`, optional eigener Code in `src/main.tsx`
-(hier eine Beispiel-Shell für den Slot `Shell`). Vite baut daraus `dist/`, `nullradix theme pack` macht daraus
-eine installierbare `.nullradix`-Datei.
+Starting point for your own NULLRADIX themes: colors in `theme.css`, optionally your own code in `src/main.tsx`
+(here an example shell for the slot `Shell`). Vite builds `dist/` from it, `nullradix theme pack` turns that into an
+installable `.nullradix` file.
 
-## Schritte
+## Steps
 
-1. **Kopieren**: den Ordner nach `themes/<id>` kopieren (oder an einen beliebigen Ort, siehe unten).
-2. **id ändern**: `my-theme` an allen drei Stellen durch die eigene id ersetzen (`^[a-z0-9-]{2,40}$`):
-   - `manifest.json` → `id` (dazu `name`, `author`, `version`, `startColor`)
-   - `src/main.tsx` → `id` der `ThemeDefinition`
-   - `theme.css` → Selektor `[data-theme='my-theme']`
-3. **Abhängigkeiten**: `npm install`
-4. **Bauen**: `npm run build` → `dist/` mit `main.js`, `manifest.json`, `theme.css` und `assets/`
-5. **Packen**: `nullradix theme pack dist` → `<id>-<version>.nullradix` (oder beides auf einmal: `npm run pack`)
-6. **Installieren**: in NULLRADIX unter Einstellungen → Darstellung „Theme hochladen“, die `.nullradix`-Datei wählen,
-   den Hinweis auf Code bestätigen und das Theme auswählen.
+1. **Copy**: copy the folder to `themes/<id>`.
+2. **Change the id**: replace `my-theme` in all three places with your own id (`^[a-z0-9-]{2,40}$`):
+   - `manifest.json`: `id` (and `name`, `author`, `version`, `startColor`)
+   - `src/main.tsx`: `id` of the `ThemeDefinition`
+   - `theme.css`: the selector `[data-theme='my-theme']`
+3. **Install**: `npm install` in the repo root (the theme is an npm workspace through `themes/*`).
+4. **Build**: `npm run build -w <package name>` gives `dist/` with `main.js`, `manifest.json`, `theme.css` and `assets/`.
+5. **Pack**: `nullradix theme pack dist` gives the package (or build and pack everything with `npm run build`).
+6. **Install the package**: `nullradix theme install <file>` or upload it in the web UI under Settings, then confirm
+   the notice about code and choose the theme.
 
-Außerhalb dieses Repos `@nullradix/theme-sdk` in `package.json` von `file:../../sdk` auf einen Pfad
-zu einem NULLRADIX-Checkout ändern und in `tsconfig.json` den Eintrag `paths` entfernen bzw. anpassen. Das SDK wird
-nur für Typen und den Build gebraucht; zur Laufzeit liefert NULLRADIX React und das SDK selbst (Import-Map).
+## What a theme may do
 
-## Was ein Theme darf
+- **Slots**: only what `slots` of the `ThemeDefinition` holds and the manifest lists under `slots` is replaced (such as
+  `Shell`, `Button`, `Card`, `page:dashboard`); everything else stays default. The parts (`SearchButton`,
+  `BoardSwitcher`, `UsageMeter`, `NavLink`, `Outlet`) and hooks come from `@nullradix/theme-sdk`.
+- **sdkVersion**: semver range of the SDK the theme was built against, `^2.0` for this repo. The harness refuses
+  themes that do not match its SDK version.
+- **Errors**: every slot runs in an error boundary; on an error the default component takes over. With `?safe-theme`
+  in the address NULLRADIX starts without theme code.
+- **Network**: foreign resources only through the proxy `/api/v1/themes/<id>/fetch` (SDK: `useThemeAsset`,
+  `themeAssetUrl`); every domain must be listed in `permissions.network` of the manifest, such as
+  `"permissions": { "network": ["fonts.example.com"] }`. No `@import`, no backslash and no `url(http...)` in `theme.css`.
 
-- **Slots**: ersetzt wird nur, was in `slots` der `ThemeDefinition` steht und im Manifest unter `slots` genannt
-  ist (z. B. `Shell`, `Button`, `Card`, `page:dashboard`); alles andere bleibt Standard. Die Bausteine
-  (`SearchButton`, `BoardSwitcher`, `UsageMeter`, `NavLink`, `Outlet`) und Hooks kommen aus `@nullradix/theme-sdk`.
-- **sdkVersion**: semver-Bereich der SDK-Version, gegen die gebaut wurde (z. B. `^1.1`). Passt er nicht zur
-  SDK-Version von NULLRADIX, wird das Theme nicht geladen.
-- **Fehler**: jeder Slot läuft in einer Error Boundary; bei einem Fehler gilt die Standard-Komponente.
-  Mit `?safe-theme` in der Adresse startet NULLRADIX ohne Theme-Code.
-- **Netz**: fremde Ressourcen nur über den Proxy `/api/themes/<id>/fetch` (im SDK: `useThemeAsset`,
-  `themeAssetUrl`); jede Domain muss in `permissions.network` im Manifest stehen, z. B.
-  `"permissions": { "network": ["fonts.example.com"] }`. In `theme.css` keine `@import` oder `url(http…)`.
+## CSS-only theme
 
-## Reines CSS-Theme
-
-Ohne Code: in `manifest.json` `slots` weglassen, `manifest.json`, `theme.css` (und ggf. `assets/`) in einen
-eigenen Ordner legen und diesen packen: `nullradix theme pack <ordner>`. Der Ordner darf nur Paketdateien
-enthalten – `README.md`, `.gitignore` oder `src/` würden beim Packen abgelehnt.
+Without code: leave `slots` out of `manifest.json`, put `manifest.json`, `theme.css` (and optionally `assets/`) in a
+folder of its own and pack that: `nullradix theme pack <folder>`. The folder may hold package files only; a `README.md`,
+`.gitignore` or `src/` is refused when packing.

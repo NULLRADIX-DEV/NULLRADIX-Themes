@@ -1,20 +1,32 @@
 import type { ComponentType, MouseEvent, ReactNode } from 'react';
 import type { ThemeSettingsSchema } from './settings.js';
 
-/** Namen der Navigationssymbole, die ein Theme ersetzen kann */
-export type NavIconName = 'board' | 'dashboard' | 'inbox' | 'sessions' | 'questions' | 'docs' | 'search' | 'guide' | 'settings';
+/** Names of the navigation icons a theme can replace */
+export type NavIconName =
+  | 'board'
+  | 'dashboard'
+  | 'inbox'
+  | 'sessions'
+  | 'questions'
+  | 'docs'
+  | 'search'
+  | 'guide'
+  | 'settings';
 
-/**
- * Namen weiterer Symbole im Kern, die ein Theme über den Slot „Icon“ ersetzen kann.
- * Docs-Baum: `doc` (Spec), `plan`, `glossary`, `adr`, `file` (sonstige Datei), `folder`/`folderOpen` (Ordner, Standard: kein Symbol);
- * `empty`: Leerzustand; `edit` und `comment`: Knöpfe an der Textauswahl in Docs.
- */
-export type IconName = 'doc' | 'plan' | 'glossary' | 'adr' | 'file' | 'folder' | 'folderOpen' | 'empty' | 'edit' | 'comment';
+/** Names of other core icons a theme can replace through the slot Icon (since SDK 1.2.0) */
+export type IconName =
+  | 'doc'
+  | 'plan'
+  | 'glossary'
+  | 'adr'
+  | 'file'
+  | 'folder'
+  | 'folderOpen'
+  | 'empty'
+  | 'edit'
+  | 'comment';
 
-/**
- * Aussehen von Mermaid-Diagrammen (Teil der Mermaid-Konfiguration). `theme` wie bei Mermaid, `themeVariables` z. B.
- * `primaryColor`, `lineColor`, `fontFamily`; `themeCSS` wird in das SVG des Diagramms gelegt.
- */
+/** Look of Mermaid diagrams (part of the Mermaid config); `themeCSS` goes into the diagram SVG */
 export interface MermaidLook {
   theme?: 'base' | 'default' | 'dark' | 'neutral' | 'forest';
   themeVariables?: Record<string, string | boolean>;
@@ -22,49 +34,49 @@ export interface MermaidLook {
   fontFamily?: string;
 }
 
-/** Fertige Bausteine des Rahmens, die eine eigene Shell frei anordnet */
+/** Ready-made parts of the frame that a custom shell arranges freely */
 export interface ShellParts {
-  /** Knopf der globalen Suche (öffnet auch mit Strg+K) */
+  /** Button of the global search (also opens with Ctrl+K) */
   search: ReactNode;
-  /** Board-Auswahl samt Verbindungspunkt */
+  /** Board switcher with the connection dot */
   boardSwitcher: ReactNode;
-  /** Claude-Nutzung (Ring/Balken) */
+  /** Claude usage (ring or bar) */
   usage: ReactNode;
-  /** Einzelne Links der Hauptnavigation im Standard-Aussehen, frei anordenbar */
+  /** Single links of the main navigation in the default look, freely arranged */
   navItems: Partial<Record<NavIconName, ReactNode>>;
-  /** Nur die aktuelle Seite, ohne Standard-Wrapper und Verbindungshinweis */
+  /** Only the current page, without the default wrapper and connection notice */
   outlet: ReactNode;
-  /** Verbindungshinweis (Banner bei getrennter Live-Verbindung) */
+  /** Connection notice (banner while the live connection is down) */
   connection: ReactNode;
-  /** Verbindungspunkt der Live-Verbindung */
+  /** Dot of the live connection */
   status: ReactNode;
 }
 
-/** Eingaben des Slots „Shell“: das ganze Layout um die Seiten */
+/** Props of the slot Shell: the whole layout around the pages */
 export interface ShellProps {
-  /** Projekt-ID aus der Adresse */
+  /** Key of the project of the current board; empty while there is none */
   pid: string;
-  /** Links der Hauptnavigation (NavLinks mit Symbol und Beschriftung) */
+  /** Links of the main navigation (NavLinks with icon and label) */
   nav: ReactNode;
-  /** Inhaltsbereich mit Verbindungshinweis und der aktuellen Seite */
+  /** Content area with the connection notice and the current page */
   content: ReactNode;
-  /** Weitere Bausteine des Rahmens */
+  /** More parts of the frame */
   parts: ShellParts;
 }
 
-/** Eingaben des Slots „Progress“: Fortschritt aus erledigten und allen Schritten */
+/** Props of the slot Progress: progress from done and all steps */
 export interface ProgressProps {
   done: number;
   total: number;
-  /** Zugängliche Bezeichnung, z. B. „Fortschritt der Schritte“ */
+  /** Accessible name, such as "Progress of the steps" */
   label: string;
-  /** Beschriftung neben der Zahl, z. B. „Schritte erledigt“ */
+  /** Caption next to the number, such as "steps done" */
   caption: string;
 }
 
-/** Eingaben des Slots „Button“: ein Knopf; das Theme rendert das `<button>` selbst und reicht die Eingaben weiter */
+/** Props of the slot Button: the theme renders the `<button>` itself and passes the props on */
 export interface ButtonProps {
-  /** Gewicht des Knopfs; Standard „secondary“ */
+  /** Weight of the button; default "secondary" */
   variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
   type?: 'button' | 'submit';
   disabled?: boolean;
@@ -74,37 +86,37 @@ export interface ButtonProps {
   'aria-label'?: string;
   'aria-pressed'?: boolean;
   'aria-expanded'?: boolean;
-  /** Zusätzliche Klassen des Kerns, z. B. „small“ */
+  /** Extra classes of the core, such as "small" */
   className?: string;
   children?: ReactNode;
 }
 
-/** Eingaben des Slots „Card“: das Innere einer Karte; das äußere Element (Klasse, Rolle, Position, Ereignisse) bleibt im Kern und trägt `data-slot="Card"` */
+/** Props of the slot Card: the inside of a card; the outer element stays in the core */
 export interface CardProps {
   title?: ReactNode;
   actions?: ReactNode;
-  /** Klassen des äußeren Elements, z. B. „option-card recommended“ */
+  /** Classes of the outer element, such as "option-card recommended" */
   className?: string;
   children?: ReactNode;
 }
 
-/** Eingaben des Slots „Panel“: das Innere eines Bereichs (z. B. Einstellungen); das äußere Element bleibt im Kern und trägt `data-slot="Panel"` */
+/** Props of the slot Panel: the inside of an area; the outer element stays in the core */
 export interface PanelProps {
   title?: ReactNode;
   className?: string;
   children?: ReactNode;
 }
 
-/** Eingaben des Slots „Dialog“: nur die sichtbare Hülle im Dialog; Rolle, Fokusfalle, Esc und Fokusrückgabe bleiben im Kern (Element mit `data-slot="Dialog"`) */
+/** Props of the slot Dialog: only the visible shell; role, focus trap and Esc stay in the core */
 export interface DialogProps {
-  /** id der Überschrift, die den Dialog benennt */
+  /** Id of the heading that names the dialog */
   labelledBy: string;
   role: 'dialog' | 'alertdialog';
   className?: string;
   children?: ReactNode;
 }
 
-/** Eingaben des Slots „Input“: ein Eingabefeld (`multiline` = mehrzeilig); das Theme rendert `<input>` bzw. `<textarea>` selbst */
+/** Props of the slot Input: the theme renders `<input>`, or `<textarea>` when `multiline` is set */
 export interface InputProps {
   value: string;
   onChange: (value: string) => void;
@@ -116,36 +128,36 @@ export interface InputProps {
   required?: boolean;
   autoFocus?: boolean;
   multiline?: boolean;
-  /** Zeilen eines mehrzeiligen Felds */
+  /** Rows of a multiline field */
   rows?: number;
   'aria-label'?: string;
   'aria-describedby'?: string;
   className?: string;
 }
 
-/** Eingaben des Slots „StartAnimation“: Ladebildschirm beim Start der Oberfläche */
+/** Props of the slot StartAnimation: loading screen while the interface starts */
 export interface StartAnimationProps {
-  /** Startanimation beendet, App wird gezeigt */
-  onDone(): void;
+  /** The start animation is over, the app is shown */
+  onDone: () => void;
 }
 
-/** Seiten, die ein Theme als Ganzes ersetzen kann */
+/** Pages a theme can replace as a whole */
 export type PageName = 'dashboard';
 
-/** Eingaben eines Seiten-Slots „page:<name>“; Daten lädt die Theme-Seite selbst */
+/** Props of a page slot "page:<name>"; the theme page loads its data itself */
 export interface PageProps {
-  /** Projekt-ID aus der Adresse */
+  /** Key of the project of the current board; empty while there is none */
   pid: string;
 }
 
-/** Seiten-Slots: Schlüssel „page:<name>“ ersetzen eine ganze Seite */
+/** Page slots: keys "page:<name>" replace a whole page */
 export type PageSlots = { [N in PageName as `page:${N}`]?: ComponentType<PageProps> };
 
-/** Stellen der Oberfläche, die ein Theme durch eigene Komponenten ersetzen kann; fehlt ein Slot, gilt die Standard-Komponente */
+/** Places a theme can replace with its own components; a missing slot keeps the default */
 export interface ThemeSlots extends PageSlots {
   Shell?: ComponentType<ShellProps>;
   NavIcon?: ComponentType<{ name: NavIconName }>;
-  /** Weitere Symbole im Kern (Docs-Baum, Leerzustand, Textauswahl); seit SDK 1.2.0 */
+  /** Other core icons (docs tree, empty state, text selection); since SDK 1.2.0 */
   Icon?: ComponentType<{ name: IconName }>;
   Progress?: ComponentType<ProgressProps>;
   Button?: ComponentType<ButtonProps>;
@@ -153,16 +165,16 @@ export interface ThemeSlots extends PageSlots {
   Panel?: ComponentType<PanelProps>;
   Dialog?: ComponentType<DialogProps>;
   Input?: ComponentType<InputProps>;
-  /** Liegt beim Start als Vollbild über der App; muss `onDone` rufen und wird spätestens nach 8 s beendet */
+  /** Covers the app at start; must call `onDone` and ends after 8 s at the latest */
   StartAnimation?: ComponentType<StartAnimationProps>;
 }
 
-/** Ein Theme mit ID (Wert von data-theme), seinen Slots und optional eigenen Einstellungen */
+/** A theme with its id (value of data-theme), its slots and optional settings */
 export interface ThemeDefinition {
   id: string;
   slots: ThemeSlots;
-  /** Eigene Einstellungen; erscheinen unter Einstellungen → Darstellung, Werte über `useThemeSettings()` */
+  /** Own settings; shown under Settings, Appearance; values through `useThemeSettings()` */
   settingsSchema?: ThemeSettingsSchema;
-  /** Aussehen der Mermaid-Diagramme; wird bei jedem Zeichnen aufgerufen (CSS-Variablen sind dann gesetzt); seit SDK 1.2.0 */
+  /** Look of Mermaid diagrams, called on every draw (CSS variables are set then); since 1.2.0 */
   mermaid?: () => MermaidLook;
 }

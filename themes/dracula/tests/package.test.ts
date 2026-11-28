@@ -80,7 +80,7 @@ describe.each(THEMES)('Paket „$name“', ({ id, name, scheme, palette, start }
 
   it('hat ein Manifest mit Slot Progress, Vorschaubild und ohne Netz', () => {
     const manifest = JSON.parse(read(`${id}/manifest.json`));
-    expect(manifest).toMatchObject({ id, name, colorScheme: scheme, startColor: start, sdkVersion: '^1.3', preview: 'assets/preview.png' });
+    expect(manifest).toMatchObject({ id, name, colorScheme: scheme, startColor: start, sdkVersion: '^2.0', preview: 'assets/preview.png' });
     // Ohne Slot im Manifest lädt NULLRADIX main.js nicht, und das Mermaid-Aussehen gälte nicht
     expect(manifest.slots).toEqual(['Progress']);
     expect(manifest.permissions.network).toEqual([]);
@@ -114,7 +114,7 @@ describe.each(THEMES)('Paket „$name“', ({ id, name, scheme, palette, start }
   });
 
   it('setzt jede Farbvariable des hellen Schemas und sonst nur die Palette --dracula-*', () => {
-    const light = variables(read('../packages/web/src/styles/variables.css'), ':root {');
+    const light = variables(readFileSync(join(themes, '..', 'host-fixtures', 'variables.css'), 'utf8'), ':root {');
     const colors = [...light].filter(([, value]) => COLOR.test(value)).map(([n]) => n);
     expect(colors.filter((n) => !own().has(n))).toEqual([]);
     expect([...own().keys()].filter((n) => !light.has(n) && !n.startsWith('--dracula-'))).toEqual([]);

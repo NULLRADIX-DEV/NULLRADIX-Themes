@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { useBoards, useOpenSearch } from '@nullradix/theme-sdk';
+import { useBoards, useOpenSearch, useShellParts } from '@nullradix/theme-sdk';
 import { useGame } from '../data/GameContext.js';
 import { Wordmark } from '../shared/Wordmark.js';
 import { VBanner } from './VBanner.js';
@@ -26,19 +26,22 @@ function Zone() {
   );
 }
 
-// Tastenhinweise; „Suchen“ öffnet die Suche auch per Klick
+// Key hints; the search hint shows only when the host has a search
 function Keys() {
   const openSearch = useOpenSearch();
+  const hasSearch = useShellParts().search !== null;
   return (
     <div className="gta-v-keys">
       <span>
         <kbd>Q</kbd>
         <kbd>E</kbd> Reiter
       </span>
-      <button type="button" onClick={openSearch}>
-        <kbd>Strg</kbd>
-        <kbd>K</kbd> Suchen
-      </button>
+      {hasSearch ? (
+        <button type="button" onClick={openSearch}>
+          <kbd>Strg</kbd>
+          <kbd>K</kbd> Suchen
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -3164,7 +3164,7 @@
 }
 
 :root[data-theme='gta']:not([data-gta-style='sa']) .gta-v-board .bp-text .bp-project::after {
-  content: '\00a0·\00a0';
+  content: ' · ';
 }
 
 :root[data-theme='gta']:not([data-gta-style='sa']) .gta-v-board .bp-edit {

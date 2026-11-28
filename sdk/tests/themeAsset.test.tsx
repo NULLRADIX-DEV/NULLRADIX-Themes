@@ -1,134 +1,156 @@
-// @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
-import { ThemeHostProvider, themeAssetUrl, useThemeAsset } from '@nullradix/theme-sdk';
-import type { ThemeAssetError, ThemeAssetState, ThemeHost } from '@nullradix/theme-sdk';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ThemeHostProvider, themeAssetUrl, useThemeAsset } from '../src/index.js';
+import type { ThemeAssetError, ThemeAssetState, ThemeHost } from '../src/index.js';
 
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
 
-// Host, von dem nur die Theme-ID zählt
-function fakeHost(themeId: string): ThemeHost {
+// Host of which only the theme id counts
+function themeHost(themeId: string): ThemeHost {
   return { colorScheme: { scheme: 'dark', themeId, mode: 'dark' } } as ThemeHost;
 }
 
-const wrapper = (themeId: string) => ({ children }: { children?: React.ReactNode }) => (
-  <ThemeHostProvider value={fakeHost(themeId)}>{children}</ThemeHostProvider>
-);
+const wrapper =
+  (themeId: string) =>
+  ({ children }: { children?: ReactNode }) => (
+    <ThemeHostProvider value={themeHost(themeId)}>{children}</ThemeHostProvider>
+  );
 
-// Antwort des Proxys mit JSON-Fehler
+// Proxy reply with a JSON error
 const jsonError = (status: number, code: string, message: string) =>
-  new Response(JSON.stringify({ code, message }), { status, headers: { 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify({ code, message }), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
 
-// Eine noch offene Anfrage, die sich per Signal abbrechen lässt
+// A request that stays open until its signal aborts it
 function pending(signalSink: AbortSignal[]) {
-  return vi.fn((_url: string, init?: RequestInit) => {
-    signalSink.push(init!.signal!);
+  return vi.fn((_url: string | URL | Request, init?: RequestInit) => {
+    const signal = init?.signal;
+    if (!signal) return Promise.reject(new Error('no signal'));
+    signalSink.push(signal);
     return new Promise<Response>((_, reject) => {
-      init!.signal!.addEventListener('abort', () => reject(new DOMException('abgebrochen', 'AbortError')));
+      signal.addEventListener('abort', () => {
+        reject(new DOMException('aborted', 'AbortError'));
+      });
     });
   });
 }
 
+const okResponse = () => Promise.resolve(new Response('bytes', { status: 200 }));
+
 describe('themeAssetUrl', () => {
-  it('baut die Proxy-URL mit kodierter Adresse', () => {
-    expect(themeAssetUrl('minecraft', 'https://a.example.com/x.png')).toBe('/api/themes/minecraft/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png');
-  });
-
-  it('hängt sha256 und entry kodiert an', () => {
-    expect(themeAssetUrl('minecraft', 'https://a.example.com/c.jar', { sha256: 'ab12', entry: 'assets/minecraft/textures/block/dirt.png' })).toBe(
-      '/api/themes/minecraft/fetch?url=https%3A%2F%2Fa.example.com%2Fc.jar&sha256=ab12&entry=assets%2Fminecraft%2Ftextures%2Fblock%2Fdirt.png',
-    );
-  });
-});
-
-describe('themeAssetUrl in der Desktop-App', () => {
-  // Die App legt Adresse und Start-Token des Servers ins Fenster; ihre Oberfläche hat eine andere Herkunft als der Server
-  beforeEach(() => {
-    Object.assign(window, { __NULLRADIX__: { base: 'http://127.0.0.1:4810', token: 'geheim' } });
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('bytes', { status: 200 })));
-  });
-  afterEach(() => {
+  it('never adds a token, even when the window carries one', () => {
+    Object.assign(window, { __NULLRADIX__: { base: 'http://127.0.0.1:4810', token: 'secret' } });
+    const url = themeAssetUrl('minecraft', 'https://a.example.com/x.png');
     delete (window as { __NULLRADIX__?: unknown }).__NULLRADIX__;
+    expect(url).toBe('/api/v1/themes/minecraft/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png');
   });
 
-  it('zeigt auf den lokalen Server und weist sich mit dem Start-Token aus', () => {
-    expect(themeAssetUrl('minecraft', 'https://a.example.com/c.jar', { sha256: 'ab12', entry: 'a/b.png' })).toBe(
-      'http://127.0.0.1:4810/api/themes/minecraft/fetch?url=https%3A%2F%2Fa.example.com%2Fc.jar&sha256=ab12&entry=a%2Fb.png&token=geheim',
+  it('builds the proxy URL with an encoded address', () => {
+    expect(themeAssetUrl('minecraft', 'https://a.example.com/x.png')).toBe(
+      '/api/v1/themes/minecraft/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png',
     );
   });
 
-  it('bleibt ohne Token bei der relativen Adresse', () => {
-    Object.assign(window, { __NULLRADIX__: { base: 'http://127.0.0.1:4810', token: '' } });
-    expect(themeAssetUrl('minecraft', 'https://a.example.com/x.png')).toBe('/api/themes/minecraft/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png');
-  });
-
-  it('useThemeAsset lädt über dieselbe Adresse und liefert sie', async () => {
-    const { result } = renderHook(() => useThemeAsset('https://a.example.com/x.png'), { wrapper: wrapper('demo-theme') });
-    const proxy = 'http://127.0.0.1:4810/api/themes/demo-theme/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png&token=geheim';
-    await waitFor(() => expect(result.current).toEqual({ status: 'ready', url: proxy, error: null }));
-    expect(vi.mocked(fetch).mock.calls[0][0]).toBe(proxy);
+  it('appends sha256 and entry encoded', () => {
+    const url = themeAssetUrl('minecraft', 'https://a.example.com/c.jar', {
+      sha256: 'ab12',
+      entry: 'assets/minecraft/textures/block/dirt.png',
+    });
+    expect(url).toBe(
+      '/api/v1/themes/minecraft/fetch?url=https%3A%2F%2Fa.example.com%2Fc.jar&sha256=ab12&entry=assets%2Fminecraft%2Ftextures%2Fblock%2Fdirt.png',
+    );
   });
 });
 
 describe('useThemeAsset', () => {
-  let fetchMock: ReturnType<typeof vi.fn>;
+  let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
   beforeEach(() => {
-    fetchMock = vi.fn(async () => new Response('bytes', { status: 200 }));
+    fetchMock = vi.fn<typeof fetch>(okResponse);
     vi.stubGlobal('fetch', fetchMock);
   });
 
-  it('meldet loading und danach ready mit der Proxy-URL des aktiven Themes', async () => {
-    const { result } = renderHook(() => useThemeAsset('https://a.example.com/x.png'), { wrapper: wrapper('demo-theme') });
+  it('reports loading and then ready with the proxy URL of the active theme', async () => {
+    const { result } = renderHook(() => useThemeAsset('https://a.example.com/x.png'), {
+      wrapper: wrapper('demo-theme'),
+    });
     expect(result.current).toEqual({ status: 'loading', url: null, error: null });
-    const proxy = '/api/themes/demo-theme/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png';
-    await waitFor(() => expect(result.current).toEqual({ status: 'ready', url: proxy, error: null }));
+    const proxy = '/api/v1/themes/demo-theme/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png';
+    await waitFor(() => {
+      expect(result.current).toEqual({ status: 'ready', url: proxy, error: null });
+    });
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe(proxy);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(proxy);
   });
 
-  it('meldet den Fehlercode des Proxys mit HTTP-Status', async () => {
-    fetchMock.mockResolvedValue(jsonError(403, 'theme_fetch_forbidden', 'Domain nicht freigegeben'));
-    const { result } = renderHook(() => useThemeAsset('https://fremd.example.com/x.png'), { wrapper: wrapper('demo-theme') });
-    await waitFor(() => expect(result.current.status).toBe('error'));
+  it('reports the error code of the proxy with the HTTP status', async () => {
+    fetchMock.mockResolvedValue(jsonError(403, 'theme-fetch-forbidden', 'Domain not allowed'));
+    const { result } = renderHook(() => useThemeAsset('https://other.example.com/x.png'), {
+      wrapper: wrapper('demo-theme'),
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe('error');
+    });
     expect(result.current.url).toBeNull();
-    expect(result.current.error).toEqual<ThemeAssetError>({ status: 403, code: 'theme_fetch_forbidden', message: 'Domain nicht freigegeben' });
+    expect(result.current.error).toEqual<ThemeAssetError>({
+      status: 403,
+      code: 'theme-fetch-forbidden',
+      message: 'Domain not allowed',
+    });
   });
 
-  it('fällt ohne JSON-Body auf http_<status> zurück', async () => {
+  it('falls back to http_<status> without a JSON body', async () => {
     fetchMock.mockResolvedValue(new Response('<html>', { status: 502 }));
-    const { result } = renderHook(() => useThemeAsset('https://a.example.com/x.png'), { wrapper: wrapper('demo-theme') });
-    await waitFor(() => expect(result.current.status).toBe('error'));
+    const { result } = renderHook(() => useThemeAsset('https://a.example.com/x.png'), {
+      wrapper: wrapper('demo-theme'),
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe('error');
+    });
     expect(result.current.error?.status).toBe(502);
     expect(result.current.error?.code).toBe('http_502');
   });
 
-  it('meldet einen Netzwerkfehler als code network', async () => {
+  it('reports a network error as code network', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
-    const { result } = renderHook(() => useThemeAsset('https://a.example.com/x.png'), { wrapper: wrapper('demo-theme') });
-    await waitFor(() => expect(result.current.status).toBe('error'));
+    const { result } = renderHook(() => useThemeAsset('https://a.example.com/x.png'), {
+      wrapper: wrapper('demo-theme'),
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe('error');
+    });
     expect(result.current.error).toMatchObject({ status: null, code: 'network' });
     expect(result.current.url).toBeNull();
   });
 
-  it('nutzt opts.themeId statt der Host-ID und reicht sha256 und entry weiter', async () => {
-    const { result } = renderHook(() => useThemeAsset('https://a.example.com/c.jar', { themeId: 'anderes', sha256: 'ff', entry: 'a/b.png' }), {
+  it('uses opts.themeId instead of the host id and passes sha256 and entry on', async () => {
+    const options = { themeId: 'other', sha256: 'ff', entry: 'a/b.png' };
+    const { result } = renderHook(() => useThemeAsset('https://a.example.com/c.jar', options), {
       wrapper: wrapper('demo-theme'),
     });
-    const proxy = '/api/themes/anderes/fetch?url=https%3A%2F%2Fa.example.com%2Fc.jar&sha256=ff&entry=a%2Fb.png';
-    await waitFor(() => expect(result.current.url).toBe(proxy));
-    expect(fetchMock.mock.calls[0][0]).toBe(proxy);
+    const proxy =
+      '/api/v1/themes/other/fetch?url=https%3A%2F%2Fa.example.com%2Fc.jar&sha256=ff&entry=a%2Fb.png';
+    await waitFor(() => {
+      expect(result.current.url).toBe(proxy);
+    });
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(proxy);
   });
 
-  it.each([[null], [undefined], ['']])('ist bei leerer URL (%s) idle und ruft kein fetch auf', (url) => {
-    const { result } = renderHook(() => useThemeAsset(url), { wrapper: wrapper('demo-theme') });
-    expect(result.current).toEqual({ status: 'idle', url: null, error: null });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
+  it.each([[null], [undefined], ['']])(
+    'is idle for an empty URL (%s) and does not fetch',
+    (url) => {
+      const { result } = renderHook(() => useThemeAsset(url), { wrapper: wrapper('demo-theme') });
+      expect(result.current).toEqual({ status: 'idle', url: null, error: null });
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
 
-  it('lädt bei URL-Wechsel neu und bricht die alte Anfrage ab', async () => {
+  it('reloads on a URL change and aborts the old request', async () => {
     const signals: AbortSignal[] = [];
     fetchMock.mockImplementationOnce(pending(signals));
     const { result, rerender } = renderHook(({ url }) => useThemeAsset(url), {
@@ -137,60 +159,76 @@ describe('useThemeAsset', () => {
     });
     expect(result.current.status).toBe('loading');
     rerender({ url: 'https://a.example.com/2.png' });
-    expect(signals[0].aborted).toBe(true);
+    expect(signals[0]?.aborted).toBe(true);
     expect(result.current.status).toBe('loading');
-    const proxy = '/api/themes/demo-theme/fetch?url=https%3A%2F%2Fa.example.com%2F2.png';
-    await waitFor(() => expect(result.current).toEqual({ status: 'ready', url: proxy, error: null }));
+    const proxy = '/api/v1/themes/demo-theme/fetch?url=https%3A%2F%2Fa.example.com%2F2.png';
+    await waitFor(() => {
+      expect(result.current).toEqual({ status: 'ready', url: proxy, error: null });
+    });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('setzt nach dem Wechsel auf eine leere URL wieder idle und bricht ab', () => {
+  it('is idle again after a change to an empty URL and aborts', () => {
     const signals: AbortSignal[] = [];
     fetchMock.mockImplementationOnce(pending(signals));
-    const { result, rerender } = renderHook(({ url }: { url: string | null }) => useThemeAsset(url), {
-      wrapper: wrapper('demo-theme'),
-      initialProps: { url: 'https://a.example.com/1.png' as string | null },
-    });
+    const { result, rerender } = renderHook<ThemeAssetState, { url: string | null }>(
+      ({ url }) => useThemeAsset(url),
+      {
+        wrapper: wrapper('demo-theme'),
+        initialProps: { url: 'https://a.example.com/1.png' },
+      },
+    );
     rerender({ url: null });
-    expect(signals[0].aborted).toBe(true);
+    expect(signals[0]?.aborted).toBe(true);
     expect(result.current).toEqual({ status: 'idle', url: null, error: null });
   });
 
-  it('bricht beim Unmount die Anfrage ab', () => {
+  it('aborts the request on unmount', () => {
     const signals: AbortSignal[] = [];
     fetchMock.mockImplementationOnce(pending(signals));
-    const { unmount } = renderHook(() => useThemeAsset('https://a.example.com/x.png'), { wrapper: wrapper('demo-theme') });
+    const { unmount } = renderHook(() => useThemeAsset('https://a.example.com/x.png'), {
+      wrapper: wrapper('demo-theme'),
+    });
     unmount();
-    expect(signals[0].aborted).toBe(true);
+    expect(signals[0]?.aborted).toBe(true);
   });
 
-  it('läuft mit opts.themeId auch ohne Host-Provider', async () => {
-    const { result } = renderHook(() => useThemeAsset('https://a.example.com/x.png', { themeId: 'solo' }));
-    await waitFor(() => expect(result.current.status).toBe('ready'));
-    expect(result.current.url).toBe('/api/themes/solo/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png');
+  it('runs with opts.themeId even without a host provider', async () => {
+    const { result } = renderHook(() =>
+      useThemeAsset('https://a.example.com/x.png', { themeId: 'solo' }),
+    );
+    await waitFor(() => {
+      expect(result.current.status).toBe('ready');
+    });
+    expect(result.current.url).toBe(
+      '/api/v1/themes/solo/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png',
+    );
   });
 
-  it('wirft ohne Host-Provider und ohne opts.themeId einen klaren Fehler', () => {
+  it('throws a clear error without a host provider and without opts.themeId', () => {
     function Probe() {
       useThemeAsset('https://a.example.com/x.png');
       return null;
     }
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => render(<Probe />)).toThrow(/useThemeAsset braucht den ThemeHostProvider des NULLRADIX-Hosts oder opts\.themeId/);
-    vi.mocked(console.error).mockRestore();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => render(<Probe />)).toThrow(
+      /useThemeAsset needs the ThemeHostProvider of the NULLRADIX host or opts\.themeId/,
+    );
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('lässt sich in einer Komponente als Bild mit Lade- und Fehleranzeige nutzen', async () => {
-    function Bild() {
+  it('works in a component as an image with loading and error display', async () => {
+    function Picture() {
       const asset: ThemeAssetState = useThemeAsset('https://a.example.com/x.png');
-      if (asset.status === 'loading') return <span>lädt</span>;
-      if (asset.status === 'error') return <span>{asset.error!.code}</span>;
+      if (asset.status === 'loading') return <span>loading</span>;
+      if (asset.status === 'error') return <span>{asset.error?.code}</span>;
       return <img alt="x" src={asset.url ?? undefined} />;
     }
-    render(<Bild />, { wrapper: wrapper('demo-theme') });
-    expect(screen.getByText('lädt')).toBeTruthy();
+    render(<Picture />, { wrapper: wrapper('demo-theme') });
+    expect(screen.getByText('loading')).toBeTruthy();
     const img = await screen.findByRole('img');
-    expect(img.getAttribute('src')).toBe('/api/themes/demo-theme/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png');
+    expect(img.getAttribute('src')).toBe(
+      '/api/v1/themes/demo-theme/fetch?url=https%3A%2F%2Fa.example.com%2Fx.png',
+    );
   });
 });

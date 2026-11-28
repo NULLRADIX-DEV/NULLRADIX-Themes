@@ -1,25 +1,25 @@
 import { useEffect, useState } from 'react';
 import { useOptionalHost } from './hooks.js';
 
-/** Optionen von `useThemeAsset` und `themeAssetUrl` */
+/** Options of `useThemeAsset` and `themeAssetUrl` */
 export interface ThemeAssetOptions {
-  /** Theme, dessen Domain-Freigabe und Cache gelten; Standard ist das aktive Theme des Hosts */
+  /** Theme whose domain grant and cache apply; default is the active theme of the host */
   themeId?: string;
-  /** Erwartete sha256-Prüfsumme (hex) der Ressource; weicht sie ab, antwortet der Proxy mit 502 */
+  /** Expected sha256 (hex) of the resource, of the archive with `entry`; a mismatch is refused */
   sha256?: string;
-  /** Pfad eines Eintrags, wenn die Ressource ein ZIP/JAR ist */
+  /** Path of an entry when the resource is a ZIP or JAR */
   entry?: string;
 }
 
-/** Fehler des Asset-Proxys: `code` aus dessen JSON-Antwort, `network` bei Netzfehler, sonst `http_<status>` */
+/** Error of the asset proxy: `code` from its JSON reply, `network` on a network error */
 export interface ThemeAssetError {
-  /** HTTP-Status der Antwort; null bei Netzfehler */
+  /** HTTP status of the reply; null on a network error */
   status: number | null;
   code: string;
   message: string;
 }
 
-/** Zustand einer Ressource: `url` ist nur bei `ready` gesetzt, `error` nur bei `error` */
+/** State of a resource: `url` is set only when `ready`, `error` only when `error` */
 export interface ThemeAssetState {
   status: 'idle' | 'loading' | 'ready' | 'error';
   url: string | null;
@@ -29,49 +29,51 @@ export interface ThemeAssetState {
 const IDLE: ThemeAssetState = { status: 'idle', url: null, error: null };
 const LOADING: ThemeAssetState = { status: 'loading', url: null, error: null };
 
-// Adresse und Start-Token des Servers, die die Desktop-App ins Fenster legt (`window.__NULLRADIX__`).
-// Ihre Oberfläche kommt aus den Dateien der App, hat also eine andere Herkunft als der Server.
-function appServer(): { base: string; token: string } | undefined {
-  const values = typeof window === 'undefined' ? undefined : (window as { __NULLRADIX__?: { base?: string; token?: string } }).__NULLRADIX__;
-  return values?.base && values.token ? { base: values.base, token: values.token } : undefined;
-}
-
-/**
- * Lokale Proxy-URL einer fremden Ressource, z. B. für `url(...)` in CSS; prüft nichts.
- * In der Desktop-App zeigt sie auf den lokalen Server und trägt dessen Start-Token, damit auch
- * ein eigenes `fetch` des Themes durchkommt.
- */
-export function themeAssetUrl(themeId: string, url: string, opts: Omit<ThemeAssetOptions, 'themeId'> = {}): string {
+/** Local proxy URL of a foreign resource, such as for `url(...)` in CSS; checks nothing */
+export function themeAssetUrl(
+  themeId: string,
+  url: string,
+  opts: Omit<ThemeAssetOptions, 'themeId'> = {},
+): string {
   const query = new URLSearchParams({ url });
   if (opts.sha256) query.set('sha256', opts.sha256);
   if (opts.entry) query.set('entry', opts.entry);
-  const app = appServer();
-  if (app) query.set('token', app.token);
-  return `${app?.base ?? ''}/api/themes/${encodeURIComponent(themeId)}/fetch?${query}`;
+  return `/api/v1/themes/${encodeURIComponent(themeId)}/fetch?${query.toString()}`;
 }
 
-// Fehler aus der Antwort des Proxys lesen (`{ code, message }`), sonst `http_<status>`
+// Reads the error from the proxy reply (`{ code, message }`), else `http_<status>`
 async function readError(res: Response): Promise<ThemeAssetError> {
   try {
     const body = (await res.json()) as { code?: unknown; message?: unknown };
-    if (typeof body.code === 'string') return { status: res.status, code: body.code, message: typeof body.message === 'string' ? body.message : res.statusText };
+    if (typeof body.code === 'string') {
+      const message = typeof body.message === 'string' ? body.message : res.statusText;
+      return { status: res.status, code: body.code, message };
+    }
   } catch {
-    // kein JSON: Rückfall unten
+    // not JSON: fall back below
   }
-  return { status: res.status, code: `http_${res.status}`, message: res.statusText || `HTTP ${res.status}` };
+  return {
+    status: res.status,
+    code: `http_${String(res.status)}`,
+    message: res.statusText || `HTTP ${String(res.status)}`,
+  };
 }
 
-/**
- * Lädt eine fremde Ressource über den Server-Proxy des aktiven Themes (Domain-Freigabe in
- * `permissions.network`) und liefert die lokale URL, sobald sie erreichbar ist
- */
-export function useThemeAsset(url: string | null | undefined, opts: ThemeAssetOptions = {}): ThemeAssetState {
+/** Loads a foreign resource through the server proxy of the active theme and returns its URL */
+export function useThemeAsset(
+  url: string | null | undefined,
+  opts: ThemeAssetOptions = {},
+): ThemeAssetState {
   const hostThemeId = useOptionalHost()?.colorScheme.themeId;
   const themeId = opts.themeId ?? hostThemeId;
-  if (!themeId) throw new Error('useThemeAsset braucht den ThemeHostProvider des NULLRADIX-Hosts oder opts.themeId – die Komponente läuft außerhalb der NULLRADIX-Oberfläche.');
+  if (!themeId) {
+    throw new Error(
+      'useThemeAsset needs the ThemeHostProvider of the NULLRADIX host or opts.themeId - the component runs outside the NULLRADIX interface.',
+    );
+  }
 
   const proxyUrl = url ? themeAssetUrl(themeId, url, opts) : null;
-  // Ergebnis gehört zu genau einer Proxy-URL; nach einem Wechsel gilt wieder `loading`
+  // A result belongs to exactly one proxy URL; after a change the state is `loading` again
   const [settled, setSettled] = useState<{ key: string; state: ThemeAssetState } | null>(null);
 
   useEffect(() => {
@@ -83,16 +85,21 @@ export function useThemeAsset(url: string | null | undefined, opts: ThemeAssetOp
     fetch(proxyUrl, { signal: controller.signal }).then(
       async (res) => {
         if (res.ok) {
-          // Der Browser-Cache hält die Bytes; der Rumpf wird hier nicht gebraucht
-          void res.body?.cancel().catch(() => {});
+          // The browser cache holds the bytes; the body is not needed here
+          void res.body?.cancel().catch(() => undefined);
           settle({ status: 'ready', url: proxyUrl, error: null });
         } else {
           settle({ status: 'error', url: null, error: await readError(res) });
         }
       },
-      (e: unknown) => settle({ status: 'error', url: null, error: { status: null, code: 'network', message: e instanceof Error ? e.message : 'Netzwerkfehler' } }),
+      (e: unknown) => {
+        const message = e instanceof Error ? e.message : 'Network error';
+        settle({ status: 'error', url: null, error: { status: null, code: 'network', message } });
+      },
     );
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+    };
   }, [proxyUrl]);
 
   if (!proxyUrl) return IDLE;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BoardSwitcher, UsageMeter, useNav, type ShellProps } from '@nullradix/theme-sdk';
+import { BoardSwitcher, UsageMeter, useNav, useShellParts, type ShellProps } from '@nullradix/theme-sdk';
 import { rememberBoot } from './BootScreen.js';
 import { TermGlyph } from './glyphs.js';
 import { useRootAttributes, useTerminalSettings } from './settings.js';
@@ -26,10 +26,11 @@ function useClock(): Date {
 // Rahmen im Schema „Terminal“: oben die Prompt-Zeile in Powerline-Segmenten mit Befehlseingabe und der Board-Auswahl,
 // links die Navigation als Ausgabe von „ls --icons ~/“, rechts die Seite und unten eine Statuszeile wie in vim/tmux mit
 // Bereich, Claude-Nutzung, Tasten und Uhr. Die Einstellungen des Themes landen als data-term-* auf <html>.
-export function TerminalFrame({ pid, nav, content }: ShellProps) {
-  const path = useTerminalPath(pid);
+export function TerminalFrame({ nav, content }: ShellProps) {
+  const path = useTerminalPath();
   const active = useNav().find((item) => item.active)?.id;
-  const actions = useTerminalActions(pid);
+  const actions = useTerminalActions();
+  const hasSearch = useShellParts().search !== null;
   const prompt = useRef<TerminalPromptHandle>(null);
   const now = useClock();
   const settings = useTerminalSettings();
@@ -79,7 +80,12 @@ export function TerminalFrame({ pid, nav, content }: ShellProps) {
         </span>
         <span className="term-spacer" />
         <span className="term-keys" aria-hidden="true">
-          <kbd>/</kbd> Befehl · <kbd>Tab</kbd> ergänzen · <kbd>↑↓</kbd> Verlauf · <kbd>Strg K</kbd> Suchen
+          <kbd>/</kbd> Befehl · <kbd>Tab</kbd> ergänzen · <kbd>↑↓</kbd> Verlauf{hasSearch ? (
+            <>
+              {' · '}
+              <kbd>Strg K</kbd> Suchen
+            </>
+          ) : null}
         </span>
         <time className="term-clock" dateTime={now.toISOString()} title={date}>
           <TermGlyph name="clock" />

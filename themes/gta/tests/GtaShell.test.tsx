@@ -43,7 +43,7 @@ function renderShell(values: Record<string, boolean | string> = {}, loading = fa
   const host = fakeHost(values, loading);
   return render(
     <ThemeHostProvider value={host}>
-      <GtaShell pid="p1" nav={<a href="/p/p1/board">nav-board</a>} content={<main>seiten-inhalt</main>} parts={host.parts} />
+      <GtaShell pid="p1" nav={<a href="/board">nav-board</a>} content={<main>seiten-inhalt</main>} parts={host.parts} />
     </ThemeHostProvider>,
   );
 }

@@ -122,7 +122,7 @@ export function GameProvider({ pid, children }: { pid: string; children: ReactNo
   const active = nav.find((item) => item.active);
   const questionsHref = nav.find((item) => item.id === 'questions')?.href ?? null;
 
-  const feed = useBoardFeed(pid, boardId);
+  const feed = useBoardFeed(boardId);
   const state = useMemo(() => deriveGame(feed.view, usage, nav), [feed.view, usage, nav]);
 
   const banners = useBanners(settings.banners);

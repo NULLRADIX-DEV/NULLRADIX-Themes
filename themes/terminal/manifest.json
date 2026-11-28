@@ -1,9 +1,9 @@
 {
   "id": "terminal",
   "name": "Terminal",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "author": "NULLRADIX",
-  "sdkVersion": "^1.3",
+  "sdkVersion": "^2.0",
   "colorScheme": "dark",
   "startColor": "#0d1117",
   "preview": "assets/preview.png",
@@ -21,7 +21,7 @@
   "settingsSchema": {
     "font": {
       "type": "select",
-      "label": "Schriftart",
+      "label": "Font",
       "options": [
         {
           "value": "jetbrains",
@@ -40,13 +40,13 @@
     },
     "ligatures": {
       "type": "boolean",
-      "label": "Ligaturen",
-      "hint": "Zeichenfolgen wie => oder != als ein Zeichen (nur JetBrains Mono und Geist Mono)",
+      "label": "Ligatures",
+      "hint": "Character sequences such as => or != as one glyph (JetBrains Mono and Geist Mono only)",
       "default": false
     },
     "fontSize": {
       "type": "select",
-      "label": "Schriftgröße",
+      "label": "Font size",
       "options": [
         {
           "value": "12",
@@ -65,8 +65,8 @@
     },
     "icons": {
       "type": "select",
-      "label": "Symbole",
-      "hint": "Symbole in Navigation und Docs-Baum",
+      "label": "Icons",
+      "hint": "Icons in the navigation",
       "options": [
         {
           "value": "nerd",
@@ -78,14 +78,14 @@
         },
         {
           "value": "off",
-          "label": "Keine"
+          "label": "None"
         }
       ],
       "default": "nerd"
     },
     "palette": {
       "type": "select",
-      "label": "Farbschema",
+      "label": "Color scheme",
       "options": [
         {
           "value": "github",
@@ -113,36 +113,36 @@
         },
         {
           "value": "green",
-          "label": "Phosphor grün"
+          "label": "Phosphor green"
         },
         {
           "value": "amber",
-          "label": "Phosphor bernstein"
+          "label": "Phosphor amber"
         }
       ],
       "default": "github"
     },
     "crt": {
       "type": "boolean",
-      "label": "Röhrenmonitor",
-      "hint": "Scanlines, leichtes Glühen und dunkle Ränder",
+      "label": "CRT monitor",
+      "hint": "Scanlines, a slight glow and dark edges",
       "default": false
     },
     "cursorBlink": {
       "type": "boolean",
-      "label": "Cursor blinkt",
+      "label": "Cursor blinks",
       "default": true
     },
     "typeOutput": {
       "type": "boolean",
-      "label": "Ausgabe tippen",
-      "hint": "Ausgaben der Prompt-Zeile erscheinen Zeichen für Zeichen",
+      "label": "Type output",
+      "hint": "Output of the prompt line appears character by character",
       "default": false
     },
     "boot": {
       "type": "boolean",
-      "label": "Startanimation",
-      "hint": "Boot-Meldungen beim Laden der Oberfläche",
+      "label": "Start animation",
+      "hint": "Boot messages while the interface loads",
       "default": true
     }
   }

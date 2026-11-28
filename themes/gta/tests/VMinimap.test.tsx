@@ -16,10 +16,10 @@ describe('VMinimap', () => {
     const host = fakeHost();
     renderWithGame(<VMinimap />, fakeGame(), host);
     const link = screen.getByRole('link', { name: 'Minimap: 5 offene Tickets, zum Board' });
-    expect(link.getAttribute('href')).toBe('/p/p1/board');
+    expect(link.getAttribute('href')).toBe('/board');
     expect(radar().contains(link)).toBe(true);
     fireEvent.click(link);
-    expect(host.navigate).toHaveBeenCalledWith('/p/p1/board');
+    expect(host.navigate).toHaveBeenCalledWith('/board');
   });
 
   it('zeigt je offenem Ticket einen Blip in der Farbe seiner Spalte an seiner Position', () => {

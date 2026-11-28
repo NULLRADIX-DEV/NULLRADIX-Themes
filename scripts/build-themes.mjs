@@ -1,11 +1,5 @@
 #!/usr/bin/env node
-// Packt jeden Theme-Ordner `themes/<id>/` mit `nullradix theme pack` nach `dist/themes/<id>.nullradix`.
-// Code-Themes mit package.json und Skript `build` werden vorher gebaut; gepackt wird dann ihr `dist/`.
-// Die Pakete sind für Release und Theme-Store; mitgeliefert werden sie nicht (siehe themes/README.md).
-//
-// Optionen: --src <ordner> (Standard themes), --out <ordner> (Standard dist/themes),
-// --nullradix "<befehl>" (Standard: NULLRADIX_BIN, sonst `cargo run -q -p nullradix-cli --bin nullradix --`).
-// Ein ungültiges Theme beendet das Skript mit Exit-Code 1.
+// Builds and packs every theme into dist/themes; --src, --out, --nullradix or NULLRADIX_BIN
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -14,27 +8,23 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Wert eines Schalters mit Wert (`--src themes`) */
+/** Value of an option with a value (`--src themes`) */
 function option(args, name) {
   const at = args.indexOf(name);
   return at >= 0 ? args[at + 1] : undefined;
 }
 
-/** Befehl und Argumente des CLI */
+/** Command and arguments of the CLI */
 function nullradixCommand(args) {
   const given = option(args, '--nullradix');
   if (given) {
     const [command, ...rest] = given.split(/\s+/).filter(Boolean);
     return { command, args: rest };
   }
-  if (process.env.NULLRADIX_BIN) return { command: process.env.NULLRADIX_BIN, args: [] };
-  return { command: 'cargo', args: ['run', '-q', '-p', 'nullradix-cli', '--bin', 'nullradix', '--'] };
+  return { command: process.env.NULLRADIX_BIN || 'nullradix', args: [] };
 }
 
-/**
- * Code-Themes (package.json mit Skript `build`, z. B. themes/win95) erst bauen; gepackt wird dann `dist/`.
- * Liefert den zu packenden Ordner oder null, wenn der Build fehlschlägt.
- */
+// Builds a code theme and returns the folder to pack (its dist/), or null when the build fails
 function buildCodeTheme(dir) {
   const pkgPath = join(dir, 'package.json');
   if (!existsSync(pkgPath)) return dir;
@@ -45,8 +35,8 @@ function buildCodeTheme(dir) {
     return null;
   }
   if (!scripts?.build) return dir;
-  // npm findet vite & Co. über die node_modules/.bin der übergeordneten Ordner (Repo-Wurzel)
-  // Fester Befehl ohne Argumente; die Shell braucht es unter Windows für npm.cmd
+  // npm finds vite and friends through the node_modules/.bin of the parent folders (repo root).
+  // A fixed command without arguments; on Windows the shell is needed for npm.cmd.
   const result = spawnSync('npm run build', { cwd: dir, encoding: 'utf8', shell: true });
   if (result.status !== 0) {
     console.error(result.error?.message ?? `${result.stdout ?? ''}${result.stderr ?? ''}`.trim());
@@ -60,20 +50,20 @@ function main(args) {
   const out = resolve(root, option(args, '--out') ?? 'dist/themes');
   const nullradix = nullradixCommand(args);
 
-  // Der Ausgabeordner existiert immer, damit die Ressource der Desktop-App da ist
+  // The output folder always exists, even when there is nothing to pack
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
   const dirs = existsSync(src)
     ? readdirSync(src, { withFileTypes: true })
-        // Punkt-Ordner sind versteckt, Unterstrich-Ordner Vorlagen (themes/_template)
+        // Dot folders are hidden, underscore folders are templates and shared kits
         .filter((entry) => entry.isDirectory() && !/^[._]/.test(entry.name))
         .map((entry) => entry.name)
         .filter((name) => existsSync(join(src, name, 'manifest.json')))
         .sort()
     : [];
   if (dirs.length === 0) {
-    console.log(`Keine Themes in ${src} – ${out} bleibt leer.`);
+    console.log(`No themes in ${src} - ${out} stays empty.`);
     return 0;
   }
 
@@ -83,17 +73,17 @@ function main(args) {
     try {
       manifestId = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')).id;
     } catch (error) {
-      console.error(`Theme ${id}: manifest.json ist kein gültiges JSON (${error.message}).`);
+      console.error(`Theme ${id}: manifest.json is no valid JSON (${error.message}).`);
       return 1;
     }
     if (manifestId !== id) {
-      console.error(`Theme ${id}: Ordnername und Manifest-ID (${manifestId}) weichen ab.`);
+      console.error(`Theme ${id}: folder name and manifest id (${manifestId}) differ.`);
       return 1;
     }
     const target = join(out, `${id}.nullradix`);
     const packDir = buildCodeTheme(dir);
     if (packDir === null) {
-      console.error(`Theme ${id} konnte nicht gebaut werden (npm run build in ${dir}).`);
+      console.error(`Theme ${id} could not be built (npm run build in ${dir}).`);
       return 1;
     }
     const result = spawnSync(nullradix.command, [...nullradix.args, 'theme', 'pack', packDir, '--out', target], {
@@ -101,12 +91,12 @@ function main(args) {
       encoding: 'utf8',
     });
     if (result.status !== 0) {
-      console.error(`Theme ${id} konnte nicht gepackt werden:`);
+      console.error(`Theme ${id} could not be packed:`);
       console.error(result.error?.message ?? `${result.stdout ?? ''}${result.stderr ?? ''}`.trim());
       rmSync(target, { force: true });
       return 1;
     }
-    console.log(`Theme ${id} → ${target}`);
+    console.log(`Theme ${id} -> ${target}`);
   }
   return 0;
 }

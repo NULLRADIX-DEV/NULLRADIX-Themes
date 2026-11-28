@@ -18,17 +18,17 @@ describe('VTabs', () => {
   });
 
   it('zeigt Zähler nur, wo der Host einen hat', () => {
-    renderWithGame(<VTabs />);
+    renderWithGame(<VTabs />, fakeGame(), fakeHost({ nav: fakeNav('board', { inbox: 2, questions: 1 }) }));
     const badges = [...document.querySelectorAll('.gta-v-tab')].map((tab) => tab.querySelector('.gta-v-badge')?.textContent ?? null);
-    expect(badges).toEqual([null, null, '2', null, '1', null, null, null]);
+    expect(badges).toEqual([null, '2', null, '1', null, null]);
   });
 
   it('markiert den aktiven Reiter als aktuelle Seite', () => {
-    const host = fakeHost({ nav: fakeNav('docs') });
+    const host = fakeHost({ nav: fakeNav('sessions') });
     renderWithGame(<VTabs />, fakeGame(), host);
     const current = screen.getAllByRole('link').filter((link) => link.getAttribute('aria-current') === 'page');
     expect(current).toHaveLength(1);
-    expect(current[0]!.getAttribute('href')).toBe('/p/p1/docs');
+    expect(current[0]!.getAttribute('href')).toBe('/sessions');
   });
 
   it('holt den aktiven Reiter in den sichtbaren Bereich', () => {
@@ -39,10 +39,10 @@ describe('VTabs', () => {
     };
     try {
       const view = renderWithGame(<VTabs />, fakeGame(), fakeHost({ nav: fakeNav('board') }));
-      expect(scrolled).toEqual(['/p/p1/board']);
+      expect(scrolled).toEqual(['/board']);
       view.unmount();
       renderWithGame(<VTabs />, fakeGame(), fakeHost({ nav: fakeNav('settings') }));
-      expect(scrolled).toEqual(['/p/p1/board', '/p/p1/settings']);
+      expect(scrolled).toEqual(['/board', '/settings']);
     } finally {
       HTMLElement.prototype.scrollIntoView = original;
     }
@@ -52,6 +52,6 @@ describe('VTabs', () => {
     const host = fakeHost();
     renderWithGame(<VTabs />, fakeGame(), host);
     fireEvent.click(screen.getByRole('link', { name: /Sessions/ }));
-    expect(host.navigate).toHaveBeenCalledWith('/p/p1/sessions');
+    expect(host.navigate).toHaveBeenCalledWith('/sessions');
   });
 });

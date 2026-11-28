@@ -103,7 +103,7 @@ describe('Slot Progress', () => {
     );
     const ids = [...container.querySelectorAll('linearGradient')].map((g) => g.id);
     expect(new Set(ids).size).toBe(2);
-    expect(value(container).style.stroke).toBe(`url(#${ids[0]})`);
+    expect(value(container).style.stroke.replaceAll('"', '')).toBe(`url(#${ids[0]})`);
     const stops = [...container.querySelectorAll(`#${ids[0]} stop`)].map((s) => (s as SVGStopElement).style.stopColor);
     expect(stops).toEqual(['var(--dracula-purple)', 'var(--dracula-pink)']);
   });
