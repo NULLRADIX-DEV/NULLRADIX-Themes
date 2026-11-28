@@ -1,5 +1,4 @@
-// Keilförmiger Sportwagen der 80er von der Seite: Karosserie im Neonverlauf, Rücklichtleiste, zwei Räder mit Speichenstern.
-// Fährt im Overdrive einmal von links nach rechts über die Deck-Leiste und zieht Lichtstreifen hinter sich her.
+// Wedge-shaped 80s sports car in side view; drives across the deck bar once during overdrive
 export function OverdriveCar() {
   return (
     <span className="synth-car" aria-hidden="true">

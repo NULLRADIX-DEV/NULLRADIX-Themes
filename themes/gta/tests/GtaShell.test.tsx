@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-// Rahmen „GTA“ mit einem Host aus erkennbaren Bausteinen: Rahmen des Stils, Umschalten ohne Neuladen, Attribute auf
-// <html>, gemerkter Stil beim Laden
+// GTA shell with recognizable host parts: style frame, switching without reload, <html> attributes
 import { createElement, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, renderHook, within } from '@testing-library/react';
@@ -15,16 +14,16 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-// Host mit Bausteinen und gespeicherten Einstellungen des Themes; loading = Einstellungen laden noch
+// Host with parts and stored theme settings; loading = settings still loading
 function fakeHost(values: Record<string, boolean | string> = {}, loading = false): ThemeHost {
   const parts = {
-    search: <button type="button">teil-suche</button>,
-    boardSwitcher: <span>teil-board</span>,
-    usage: <span>teil-verbrauch</span>,
+    search: <button type="button">part-search</button>,
+    boardSwitcher: <span>part-board</span>,
+    usage: <span>part-usage</span>,
     navItems: {},
-    outlet: <span>teil-seite</span>,
-    connection: <span>teil-banner</span>,
-    status: <span>teil-status</span>,
+    outlet: <span>part-page</span>,
+    connection: <span>part-banner</span>,
+    status: <span>part-status</span>,
   };
   return {
     nav: [],
@@ -43,7 +42,7 @@ function renderShell(values: Record<string, boolean | string> = {}, loading = fa
   const host = fakeHost(values, loading);
   return render(
     <ThemeHostProvider value={host}>
-      <GtaShell pid="p1" nav={<a href="/board">nav-board</a>} content={<main>seiten-inhalt</main>} parts={host.parts} />
+      <GtaShell pid="p1" nav={<a href="/board">nav-board</a>} content={<main>page-content</main>} parts={host.parts} />
     </ThemeHostProvider>,
   );
 }
@@ -51,33 +50,33 @@ function renderShell(values: Record<string, boolean | string> = {}, loading = fa
 const attr = (name: string) => document.documentElement.getAttribute(name);
 const shellEl = () => document.querySelector('[data-gta-part="shell"]') as HTMLElement;
 
-describe('Rahmen „GTA“', () => {
-  it('ist als Slot Shell angemeldet', () => {
+describe('GTA shell', () => {
+  it('is registered as the Shell slot', () => {
     expect(theme.id).toBe('gta');
     expect(theme.slots.Shell).toBe(GtaShell);
   });
 
-  it('rendert je Stil dessen Rahmen mit Wortmarke, Board-Auswahl, eigener Navigation und Inhalt', () => {
+  it('renders each style frame with wordmark, board switcher, own navigation and content', () => {
     for (const style of ['v', 'sa'] as const) {
       renderShell({ style });
       const shell = shellEl();
       expect(shell.classList.contains(`gta-${style}`), style).toBe(true);
       expect(shell.classList.contains(style === 'v' ? 'gta-sa' : 'gta-v'), style).toBe(false);
       expect(within(shell).getByRole('img', { name: 'NULLRADIX' }).getAttribute('data-wordmark')).toBe('nullradix');
-      expect(within(shell).getByText('teil-board')).toBeTruthy();
-      // Das Fragment nav des Kerns bleibt draußen: genau eine Navigation, die des Rahmens
-      expect(within(shell).getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))).toEqual(['Hauptnavigation']);
+      expect(within(shell).getByText('part-board')).toBeTruthy();
+      // The core nav fragment stays out: exactly one navigation, the frame's own
+      expect(within(shell).getAllByRole('navigation').map((nav) => nav.getAttribute('aria-label'))).toEqual(['Main navigation']);
       expect(within(shell).queryByText('nav-board')).toBeNull();
-      expect(within(shell).getByRole('main').textContent).toBe('seiten-inhalt');
+      expect(within(shell).getByRole('main').textContent).toBe('page-content');
       cleanup();
     }
   });
 
-  it('Umschalten des Stils in den Einstellungen wechselt den Rahmen ohne Neuladen', () => {
+  it('switching the style in the settings swaps the frame without a reload', () => {
     const host = fakeHost({ style: 'v' });
     const shell = (value: ThemeHost) => (
       <ThemeHostProvider value={value}>
-        <GtaShell pid="p1" nav={null} content={<main>seiten-inhalt</main>} parts={value.parts} />
+        <GtaShell pid="p1" nav={null} content={<main>page-content</main>} parts={value.parts} />
       </ThemeHostProvider>
     );
     const view = render(shell(host));
@@ -86,22 +85,22 @@ describe('Rahmen „GTA“', () => {
     expect(shellEl().classList.contains('gta-sa')).toBe(true);
     expect(attr('data-gta-style')).toBe('sa');
     expect(window.localStorage.getItem(STYLE_KEY)).toBe('sa');
-    expect(within(shellEl()).getByRole('main').textContent).toBe('seiten-inhalt');
+    expect(within(shellEl()).getByRole('main').textContent).toBe('page-content');
     view.rerender(shell(host));
     expect(shellEl().classList.contains('gta-v')).toBe(true);
     expect(attr('data-gta-style')).toBe('v');
   });
 
-  it('während die Einstellungen laden, steht schon der Rahmen des gemerkten Stils', () => {
+  it('shows the frame of the remembered style while the settings load', () => {
     window.localStorage.setItem(STYLE_KEY, 'sa');
     renderShell({}, true);
     expect(shellEl().classList.contains('gta-sa')).toBe(true);
   });
 
-  it('stellt dem Inhalt den GameProvider bereit', () => {
+  it('provides the GameProvider to the content', () => {
     function Probe() {
       const game = useGame();
-      return <span>spiel-{game.pid}-{game.loaded ? 'geladen' : 'leer'}</span>;
+      return <span>game-{game.pid}-{game.loaded ? 'loaded' : 'empty'}</span>;
     }
     const host = fakeHost();
     render(
@@ -109,10 +108,10 @@ describe('Rahmen „GTA“', () => {
         <GtaShell pid="p1" nav={null} content={<Probe />} parts={host.parts} />
       </ThemeHostProvider>,
     );
-    expect(document.querySelector('.gta-v-main')?.textContent).toBe('spiel-p1-leer');
+    expect(document.querySelector('.gta-v-main')?.textContent).toBe('game-p1-empty');
   });
 
-  it('legt Stil, Akzent und Radar als data-gta-* auf <html> und räumt sie beim Abbau weg', () => {
+  it('puts style, accent and radar as data-gta-* on <html> and removes them on unmount', () => {
     const { unmount } = renderShell({ style: 'sa', accent: 'orange', radar: false });
     expect(attr('data-gta-style')).toBe('sa');
     expect(attr('data-gta-accent')).toBe('orange');
@@ -121,7 +120,7 @@ describe('Rahmen „GTA“', () => {
     for (const name of ['style', 'accent', 'radar']) expect(attr(`data-gta-${name}`), name).toBeNull();
   });
 
-  it('während die Einstellungen laden, gilt der gemerkte Stil und nichts wird überschrieben', () => {
+  it('uses the remembered style while settings load and overwrites nothing', () => {
     window.localStorage.setItem(STYLE_KEY, 'sa');
     window.localStorage.setItem(BOOT_KEY, 'off');
     renderShell({}, true);
@@ -130,7 +129,7 @@ describe('Rahmen „GTA“', () => {
     expect(window.localStorage.getItem(BOOT_KEY)).toBe('off');
   });
 
-  it('merkt Stil und Ladebildschirm-Schalter nach dem Laden', () => {
+  it('remembers style and loading screen switch after loading', () => {
     renderShell({ style: 'sa', boot: false });
     expect(window.localStorage.getItem(STYLE_KEY)).toBe('sa');
     expect(window.localStorage.getItem(BOOT_KEY)).toBe('off');
@@ -146,7 +145,7 @@ describe('useActiveStyle', () => {
   const wrapper = (host: ThemeHost) => ({ children }: { children: ReactNode }) =>
     createElement(ThemeHostProvider, { value: host }, children);
 
-  it('liefert beim Laden den gemerkten Stil, danach die Einstellung', () => {
+  it('returns the remembered style while loading, then the setting', () => {
     window.localStorage.setItem(STYLE_KEY, 'sa');
     expect(renderHook(() => useActiveStyle(), { wrapper: wrapper(fakeHost({}, true)) }).result.current).toBe('sa');
     expect(renderHook(() => useActiveStyle(), { wrapper: wrapper(fakeHost({ style: 'v' })) }).result.current).toBe('v');

@@ -4,12 +4,12 @@ import { useGame } from '../data/GameContext.js';
 import type { Blip } from '../data/derive.js';
 import { openTickets } from '../shared/format.js';
 
-/** Seitenlänge des Quadrats im Kreis, auf das die Blip-Positionen (0..1) fallen; passt ganz in den Kreis (r 71) */
+/** Side of the square that blip positions (0..1) map onto; fits inside the circle (r 71) */
 export const RADAR_INNER = 100;
 const C = 80;
 const BLIP = 9;
 
-// Karte der Preview: Wasser oben, drei Viertel, Straßen im Raster und eine Diagonale
+// Map from the preview: water at the top, three districts, a street grid and one diagonal
 function Streets() {
   return (
     <g className="gta-sa-radar-map">
@@ -44,8 +44,7 @@ function Blips({ blips }: { blips: Blip[] }) {
   );
 }
 
-// Rundes Radar unten in der Menüspalte: Karte im Kreis, je offenem Ticket ein Blip in der Spaltenfarbe (blockierte
-// blinken), Spieler-Pfeil in der Mitte, schwarzer Ring mit „N“. Als Ganzes ein Link zum Board.
+// Round radar with one blip per open ticket (blocked ones blink); the whole thing links to the board
 export function SaRadar() {
   const { blips, open, loaded } = useGame();
   const clip = `${useId()}-clip`;
@@ -74,7 +73,7 @@ export function SaRadar() {
                 </text>
               </g>
             </svg>
-            <span className="gta-sr">{loaded ? `Radar: ${openTickets(open)}, zum Board` : 'Radar, zum Board'}</span>
+            <span className="gta-sr">{loaded ? `Radar: ${openTickets(open)}, to the board` : 'Radar, to the board'}</span>
           </>
         )}
       </NavLink>

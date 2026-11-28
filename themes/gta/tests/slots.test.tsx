@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Slots des Themes: gleich in Manifest und main.tsx; NavIcon, Icon und Progress wählen nach Stil, StartAnimation nach gemerktem Stil
+// Theme slots: same in manifest and main.tsx; chosen by style, StartAnimation by the remembered style
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ReactElement } from 'react';
@@ -32,7 +32,7 @@ const inStyle = (style: 'v' | 'sa', ui: ReactElement) =>
   render(<ThemeHostProvider value={fakeHost({ themeSettings: { values: { style }, loading: false, set: vi.fn(async () => {}) } })}>{ui}</ThemeHostProvider>);
 
 describe('Slots', () => {
-  it('Manifest und main.tsx nennen dieselben Slots', () => {
+  it('manifest and main.tsx list the same slots', () => {
     expect(manifest.slots).toEqual(SLOTS);
     expect(Object.keys(theme.slots)).toEqual(SLOTS);
     expect(theme.slots).toEqual({
@@ -44,18 +44,18 @@ describe('Slots', () => {
     });
   });
 
-  it('jeder Stil hat eigene Bausteine', () => {
+  it('each style has its own components', () => {
     expect(STYLE_SLOTS.v).toEqual({ NavIcon: VNavIcon, Icon: VIcon, Progress: VProgress, StartAnimation: VBoot });
     expect(STYLE_SLOTS.sa).toEqual({ NavIcon: SaNavIcon, Icon: SaIcon, Progress: SaProgress, StartAnimation: SaBoot });
   });
 
-  it.each(['v', 'sa'] as const)('NavIcon, Icon und Progress rendern im Stil %s dessen Variante', (style) => {
+  it.each(['v', 'sa'] as const)('NavIcon, Icon and Progress render the %s variant in that style', (style) => {
     const { container } = inStyle(
       style,
       <>
         <GtaNavIcon name="board" />
         <GtaIcon name="doc" />
-        <GtaProgress done={1} total={2} label="Schritte" caption="Schritte" />
+        <GtaProgress done={1} total={2} label="Steps" caption="Steps" />
       </>,
     );
     expect([...container.querySelectorAll(`svg.gta-${style}-icon`)].map((svg) => svg.getAttribute('data-icon'))).toEqual(['board', 'doc']);
@@ -64,15 +64,15 @@ describe('Slots', () => {
     expect(container.querySelector(`.gta-${other}-icon, .gta-${other}-progress`)).toBeNull();
   });
 
-  it.each(['v', 'sa'])('StartAnimation läuft ohne Host im gemerkten Stil (%s)', (style) => {
+  it.each(['v', 'sa'])('StartAnimation runs without a host in the remembered style (%s)', (style) => {
     window.localStorage.setItem(STYLE_KEY, style);
     render(<GtaStartAnimation onDone={vi.fn()} />);
     expect(document.querySelector(`[data-gta-part="boot"].gta-${style}-boot`)).not.toBeNull();
   });
 });
 
-describe('Wahl nach Stil', () => {
-  // San Andreas bekommt für die Dauer eines Tests erkennbare Attrappen; so zeigt sich, welcher Stil gewählt wurde
+describe('Choice by style', () => {
+  // San Andreas gets recognizable stubs per test, revealing which style was chosen
   const real = STYLE_SLOTS.sa;
   beforeEach(() => {
     STYLE_SLOTS.sa = {
@@ -90,25 +90,25 @@ describe('Wahl nach Stil', () => {
     <>
       <GtaNavIcon name="board" />
       <GtaIcon name="doc" />
-      <GtaProgress done={1} total={2} label="Schritte" caption="Schritte" />
+      <GtaProgress done={1} total={2} label="Steps" caption="Steps" />
     </>
   );
 
-  it('NavIcon, Icon und Progress folgen der Einstellung Stil', () => {
+  it('NavIcon, Icon and Progress follow the style setting', () => {
     expect(inStyle('sa', slots).container.textContent).toBe('sa-naviconsa-iconsa-progress');
     cleanup();
     expect(inStyle('v', slots).container.textContent).not.toContain('sa-');
   });
 
-  it('während die Einstellungen laden, gilt der gemerkte Stil', () => {
+  it('uses the remembered style while settings load', () => {
     window.localStorage.setItem(STYLE_KEY, 'sa');
     const host = fakeHost({ themeSettings: { values: {}, loading: true, set: vi.fn(async () => {}) } });
     const { container } = render(<ThemeHostProvider value={host}>{slots}</ThemeHostProvider>);
     expect(container.textContent).toBe('sa-naviconsa-iconsa-progress');
   });
 
-  // Seiten ohne Projekt (Start, Link öffnen) rendern Symbole ohne Theme-Host
-  it('ohne Host scheitern NavIcon, Icon und Progress nicht, sondern nehmen den gemerkten Stil', () => {
+  // Pages without a project (start, open link) render icons without a theme host
+  it('NavIcon, Icon and Progress do not fail without a host but use the remembered style', () => {
     window.localStorage.setItem(STYLE_KEY, 'sa');
     expect(render(slots).container.textContent).toBe('sa-naviconsa-iconsa-progress');
     cleanup();
@@ -118,7 +118,7 @@ describe('Wahl nach Stil', () => {
     expect(container.querySelector('svg')).not.toBeNull();
   });
 
-  it('StartAnimation nimmt den gemerkten Stil', () => {
+  it('StartAnimation uses the remembered style', () => {
     window.localStorage.setItem(STYLE_KEY, 'sa');
     expect(render(<GtaStartAnimation onDone={vi.fn()} />).container.textContent).toBe('sa-boot');
     cleanup();

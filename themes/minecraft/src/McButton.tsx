@@ -1,4 +1,4 @@
-// Menü-Knopf mit der Button-Textur (9-Slice in theme.css), Beschriftung in der Minecraft-Schrift und Klick-Ton
+// Button with the Minecraft button texture (9-slice in theme.css), bitmap-font label and click sound
 import type { ComponentProps } from 'react';
 import { McText } from './BitmapText.js';
 import { useSound } from './useSound.js';

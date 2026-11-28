@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNav } from '@nullradix/theme-sdk';
 import { flipSide, useCassetteSide, type CassetteSide } from './cassette.js';
 
-// Titelnummer wie auf einer Kassettenhülle: Seite und Stelle, also A1, A2 … bzw. B1, B2 …
+// Track number as on a cassette case: side plus position (A1, A2 … or B1, B2 …)
 export const trackNo = (side: CassetteSide, index: number) => `${side}${index + 1}`;
 
-/** Dauer der Drehung beim Umdrehen (ms); passt zu synth-flip in theme.css */
+/** Duration of the flip rotation (ms); matches synth-flip in theme.css */
 export const FLIP_MS = 500;
 
-// Nur ein echter Seitenwechsel dreht die Liste, nicht das erste Zeichnen mit gemerkter Seite B
+// Only a real side change rotates the list, not the first render with a remembered side B
 function useFlipping(side: CassetteSide): boolean {
   const last = useRef(side);
   const [flipping, setFlipping] = useState(false);
@@ -22,20 +22,18 @@ function useFlipping(side: CassetteSide): boolean {
   return flipping;
 }
 
-// Navigation als Titelliste der eingelegten Kassette: je Eintrag ein Link des Hosts mit Titelnummer, Beschriftung und
-// Zähler; der laufende Titel (aktiver Eintrag) trägt den Equalizer. Nummer und Equalizer sind Schmuck und für
-// Screenreader verborgen. „SIDE A“ oben dreht die Kassette um (Seite B: Nachtfahrt).
+// Navigation as the cassette's track list; numbers and EQ are decorative, SIDE A/B flips the cassette
 export function TrackList() {
   const items = useNav();
   const side = useCassetteSide();
   const flipping = useFlipping(side);
   return (
-    <nav className="nav synth-tracks" aria-label="Hauptnavigation" data-side={side} data-flipping={flipping ? '' : undefined}>
+    <nav className="nav synth-tracks" aria-label="Main navigation" data-side={side} data-flipping={flipping ? '' : undefined}>
       <button
         type="button"
         className="synth-side"
-        aria-label={`Kassette umdrehen, jetzt Seite ${side}`}
-        title="Kassette umdrehen"
+        aria-label={`Flip the cassette, now side ${side}`}
+        title="Flip the cassette"
         onClick={flipSide}
       >
         SIDE {side}

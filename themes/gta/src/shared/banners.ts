@@ -1,19 +1,16 @@
-// Warteschlange der Banner (Mission Passed, Busted, Wasted): eins nach dem anderen, jedes BANNER_MS lang.
+// Banner queue (Mission Passed, Busted, Wasted): one after another, each for BANNER_MS
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { GameEvent } from '../data/events.js';
 
 export const BANNER_MS = 6000;
 const MAX_WAITING = 5;
 
-// Eigene Hülle je Eintrag: dasselbe Ereignis zweimal hintereinander ist trotzdem ein neues Banner mit eigener Zeit
+// Wrapper per entry: the same event twice in a row is still a new banner with its own timer
 interface Entry {
   event: GameEvent;
 }
 
-/**
- * Esc schließt das stehende Banner, ohne die Taste abzufangen; ein Esc, das schon ein Dialog des Kerns verarbeitet hat
- * (defaultPrevented), lässt es stehen.
- */
+/** Esc closes the banner without swallowing the key; an Esc already handled by a core dialog leaves it */
 export function useBannerEscape(banner: GameEvent | null, dismiss: () => void): void {
   useEffect(() => {
     if (!banner) return;
@@ -29,7 +26,7 @@ export function useBanners(enabled: boolean): { current: GameEvent | null; push(
   const [queue, setQueue] = useState<Entry[]>([]);
   const head = enabled ? queue[0] : undefined;
 
-  // Abgeschaltet: Wartendes verwerfen, damit nach dem Einschalten nichts Altes kommt
+  // Disabled: drop the queue so nothing stale shows up after re-enabling
   useEffect(() => {
     if (!enabled) setQueue([]);
   }, [enabled]);

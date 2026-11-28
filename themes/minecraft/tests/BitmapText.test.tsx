@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Bitmap-Schrift aus ascii.png: Glyphen-Zellen, Breiten aus dem Atlas, zugänglicher Text und Rückfallschrift
+// Bitmap font from ascii.png: glyph cells, widths from the atlas, accessible text and fallback font
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DEFAULT_GLYPH_WIDTH, McText, glyphRect, measureGlyphWidths } from '../src/BitmapText.js';
@@ -8,7 +8,7 @@ import { FONT_ATLAS } from '../src/resources.js';
 
 afterEach(cleanup);
 
-// Atlas 128×128 (16×16 Zellen à 8×8), nur das Alpha ist gesetzt
+// 128×128 atlas (16×16 cells of 8×8), only alpha is set
 function atlas(fill: (cell: number, x: number, y: number) => boolean) {
   const width = 128;
   const data = new Uint8ClampedArray(width * width * 4);
@@ -22,21 +22,21 @@ function atlas(fill: (cell: number, x: number, y: number) => boolean) {
 }
 
 describe('glyphRect', () => {
-  it('liefert die Zelle per Zeichencode im 16×16-Raster', () => {
+  it('returns the cell by char code in the 16×16 grid', () => {
     expect(glyphRect('A')).toEqual({ x: 8, y: 32, width: 8, height: 8 });
     expect(glyphRect('a')).toEqual({ x: 8, y: 48, width: 8, height: 8 });
     expect(glyphRect('0')).toEqual({ x: 0, y: 24, width: 8, height: 8 });
   });
 
-  it('kennt nur ASCII', () => {
+  it('knows only ASCII', () => {
     expect(glyphRect('ä')).toBeNull();
     expect(glyphRect('…')).toBeNull();
   });
 });
 
 describe('measureGlyphWidths', () => {
-  it('Breite = letzte nicht transparente Spalte + 1', () => {
-    // 'A' bis Spalte 4, 'i' nur Spalte 0, 'W' bis Spalte 5
+  it('width = last non-transparent column + 1', () => {
+    // 'A' up to column 4, 'i' only column 0, 'W' up to column 5
     const columns: Record<number, number> = { 65: 4, 105: 0, 87: 5 };
     const widths = measureGlyphWidths(atlas((cell, x) => columns[cell] !== undefined && x <= columns[cell]));
     expect(widths[65]).toBe(5);
@@ -44,7 +44,7 @@ describe('measureGlyphWidths', () => {
     expect(widths[87]).toBe(6);
   });
 
-  it('leere Zellen haben Breite 0, das Leerzeichen 3', () => {
+  it('empty cells have width 0, the space 3', () => {
     const widths = measureGlyphWidths(atlas(() => false));
     expect(widths[66]).toBe(0);
     expect(widths[32]).toBe(3);
@@ -53,7 +53,7 @@ describe('measureGlyphWidths', () => {
 });
 
 describe('McText', () => {
-  it('ohne Atlas: Rückfallschrift, Text lesbar', () => {
+  it('without atlas: fallback font, text readable', () => {
     render(<McText>Board</McText>);
     const text = screen.getByLabelText('Board');
     expect(text.textContent).toBe('Board');
@@ -61,7 +61,7 @@ describe('McText', () => {
     expect(text.querySelector('.mc-glyph')).toBeNull();
   });
 
-  it('mit Atlas: je Zeichen eine Glyphe, Text bleibt für Screenreader und Tests lesbar', () => {
+  it('with atlas: one glyph per char, text stays readable for screen readers and tests', () => {
     render(
       <ResourcesProvider urls={{ [FONT_ATLAS]: '/atlas.png' }}>
         <button type="button">
@@ -75,13 +75,13 @@ describe('McText', () => {
     expect(screen.getByRole('button', { name: 'Board' })).toBeTruthy();
     const glyphs = text.querySelectorAll<HTMLElement>('.mc-glyph');
     expect(glyphs).toHaveLength(5);
-    // 'B' = 66 → Spalte 2, Zeile 4; Skalierung 2×; ohne Canvas die feste Breite
+    // 'B' = 66 → column 2, row 4; scale 2×; fixed width without canvas
     expect(glyphs[0].style.backgroundPosition).toBe('-32px -64px');
     expect(glyphs[0].style.width).toBe(`${DEFAULT_GLYPH_WIDTH * 2}px`);
     expect(glyphs[0].closest('[aria-hidden="true"]')).toBeTruthy();
   });
 
-  it('Zeichen außerhalb von ASCII nutzen die Rückfallschrift nur für dieses Zeichen', () => {
+  it('non-ASCII characters use the fallback font for that character only', () => {
     render(
       <ResourcesProvider urls={{ [FONT_ATLAS]: '/atlas.png' }}>
         <McText>Bü</McText>

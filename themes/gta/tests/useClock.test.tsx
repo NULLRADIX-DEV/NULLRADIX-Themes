@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Uhr: aktualisiert zur vollen Minute
+// Clock: updates on the full minute
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useClock } from '../src/shared/useClock.js';
@@ -12,7 +12,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('useClock', () => {
-  it('liefert die Zeit und springt zur vollen Minute weiter', () => {
+  it('returns the time and advances on the full minute', () => {
     const { result } = renderHook(() => useClock());
     expect(result.current.getMinutes()).toBe(41);
     act(() => vi.advanceTimersByTime(29_000));
@@ -23,7 +23,7 @@ describe('useClock', () => {
     expect(result.current.getMinutes()).toBe(43);
   });
 
-  it('räumt den Timer beim Abbauen weg', () => {
+  it('clears the timer on unmount', () => {
     const { unmount } = renderHook(() => useClock());
     unmount();
     expect(vi.getTimerCount()).toBe(0);

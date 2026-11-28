@@ -98,8 +98,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('GameProvider: Werte', () => {
-  it('liest Board-Stand, Verbrauch, Navigation und Einstellungen', async () => {
+describe('GameProvider: values', () => {
+  it('reads board state, usage, navigation and settings', async () => {
     await mount(host({ usage: fakeUsage(25, 50) }, { style: 'sa', cheats: false }));
     expect(fetch).toHaveBeenCalledWith(`/api/v1/tickets?boardId=${NOVA_BOARD}`, expect.anything());
     expect(game).toMatchObject({
@@ -131,13 +131,13 @@ describe('GameProvider: Werte', () => {
     expect(game.now).toBeInstanceOf(Date);
   });
 
-  it('ohne Board: nichts geladen, kein Board-Name', async () => {
+  it('without a board: nothing loaded, no board name', async () => {
     await mount(fakeHost());
     expect(fetch).not.toHaveBeenCalled();
     expect(game).toMatchObject({ loaded: false, boardName: null, money: 0 });
   });
 
-  it('der Wert bleibt stabil, solange sich nichts ändert', async () => {
+  it('the value stays stable while nothing changes', async () => {
     const value = host();
     const { update } = await mount(value);
     const before = game;
@@ -145,31 +145,31 @@ describe('GameProvider: Werte', () => {
     expect(game).toBe(before);
   });
 
-  it('Statistik öffnen und schließen', async () => {
+  it('opens and closes the statistics', async () => {
     await mount();
     act(() => game.setStatsOpen(true));
     expect(game.statsOpen).toBe(true);
   });
 });
 
-describe('GameProvider: Banner', () => {
-  it('Ticket blockiert bzw. erledigt → Banner nacheinander in Reihenfolge des Boards', async () => {
+describe('GameProvider: banners', () => {
+  it('ticket blocked or done → banners one after another in board order', async () => {
     await mount();
-    await serverChanges({ 'NOVA-0003': { column: 'done' }, 'NOVA-0005': { column: 'blocked', blockedReason: 'Wartet auf Freigabe' } });
-    expect(game.banner).toEqual({ kind: 'busted', ticketId: 'NOVA-0005', title: 'Gutscheine', reason: 'Wartet auf Freigabe' });
+    await serverChanges({ 'NOVA-0003': { column: 'done' }, 'NOVA-0005': { column: 'blocked', blockedReason: 'Waiting for approval' } });
+    expect(game.banner).toEqual({ kind: 'busted', ticketId: 'NOVA-0005', title: 'Coupons', reason: 'Waiting for approval' });
     act(() => game.dismissBanner());
-    expect(game.banner).toEqual({ kind: 'passed', ticketId: 'NOVA-0003', title: 'Kasse', reward: TICKET_REWARD });
+    expect(game.banner).toEqual({ kind: 'passed', ticketId: 'NOVA-0003', title: 'Checkout', reward: TICKET_REWARD });
     tick(BANNER_MS);
     expect(game.banner).toBeNull();
   });
 
-  it('5-Stunden-Kontingent erreicht 100 % → wasted', async () => {
+  it('5-hour quota reaches 100 % → wasted', async () => {
     const { update } = await mount(host({ usage: fakeUsage(90) }));
     await update(host({ usage: fakeUsage(100) }));
     expect(game.banner).toEqual({ kind: 'wasted' });
   });
 
-  it('Schalter „Banner“ aus: keine Banner, kein Anruf', async () => {
+  it('banners switch off: no banners, no call', async () => {
     await mount(host({}, { banners: false }));
     await serverChanges({ 'NOVA-0003': { column: 'done' } });
     await serverChanges({}, 3);
@@ -178,8 +178,8 @@ describe('GameProvider: Banner', () => {
   });
 });
 
-describe('GameProvider: Anruf', () => {
-  it('neue Fragen klingeln 15 s', async () => {
+describe('GameProvider: phone call', () => {
+  it('new questions ring for 15 s', async () => {
     await mount();
     tick(SETTLE_MS);
     await serverChanges({}, 3);
@@ -188,7 +188,7 @@ describe('GameProvider: Anruf', () => {
     expect(game.phone).toBeNull();
   });
 
-  it('wie im echten Host: erst 0, dann die vorhandenen Fragen – kein Anruf; danach klingelt nur eine neue', async () => {
+  it('like the real host: first 0, then the existing questions, no call; then only a new one rings', async () => {
     await mount(host(), 0);
     await serverChanges({}, 3);
     expect(game.phone).toBeNull();
@@ -198,7 +198,7 @@ describe('GameProvider: Anruf', () => {
     expect(game.phone).toEqual({ count: 1 });
   });
 
-  it('Neuladen der Fragen (Zähler kurz weg) klingelt nicht', async () => {
+  it('reloading the questions (counter briefly gone) does not ring', async () => {
     await mount(host(), 3);
     tick(SETTLE_MS);
     await serverChanges({}, 0);
@@ -209,7 +209,7 @@ describe('GameProvider: Anruf', () => {
     expect(game.phone).toEqual({ count: 1 });
   });
 
-  it('nach der Haltezeit klingelt die erste Frage wieder', async () => {
+  it('after the hold time the first question rings again', async () => {
     await mount(host(), 3);
     tick(SETTLE_MS);
     await serverChanges({}, 0);
@@ -218,7 +218,7 @@ describe('GameProvider: Anruf', () => {
     expect(game.phone).toEqual({ count: 1 });
   });
 
-  it('annehmen führt zu den Fragen, ablehnen schließt nur', async () => {
+  it('answering goes to the questions, declining only closes', async () => {
     const value = host();
     await mount(value);
     tick(SETTLE_MS);
@@ -232,7 +232,7 @@ describe('GameProvider: Anruf', () => {
     expect(value.navigate).toHaveBeenCalledTimes(1);
   });
 
-  it('nach dem Ablehnen meldet declined kurz den abgelehnten Anruf, nach dem Annehmen nicht', async () => {
+  it('declined briefly reports a declined call, but not after answering', async () => {
     const value = host();
     await mount(value);
     tick(SETTLE_MS);
@@ -249,7 +249,7 @@ describe('GameProvider: Anruf', () => {
 });
 
 describe('GameProvider: Cheats', () => {
-  it('HESOYAM gibt Geld, AEZAKMI löscht und FUGITIVE setzt die Sterne – bis sich blocked ändert', async () => {
+  it('HESOYAM gives money, AEZAKMI clears and FUGITIVE sets the stars until blocked changes', async () => {
     await mount();
     const money = game.money;
     press('HESOYAM');
@@ -269,7 +269,7 @@ describe('GameProvider: Cheats', () => {
     expect(game.moneyShown).toBe(game.money + 2 * CHEAT_MONEY);
   });
 
-  it('Schalter „Cheats“ aus: nichts passiert', async () => {
+  it('cheats switch off: nothing happens', async () => {
     await mount(host({}, { cheats: false }));
     press('HESOYAM');
     press('BRINGITON');
@@ -279,8 +279,8 @@ describe('GameProvider: Cheats', () => {
   });
 });
 
-describe('GameProvider: Tasten', () => {
-  it('Stil v: Q und E wechseln die Seite, am Rand umlaufend', async () => {
+describe('GameProvider: keys', () => {
+  it('style v: Q and E switch the page, wrapping at the edges', async () => {
     const value = host({ nav: fakeNav('board') });
     const { update } = await mount(value);
     tick(SETTLE_MS);
@@ -291,14 +291,14 @@ describe('GameProvider: Tasten', () => {
     await update(host({ navigate: value.navigate, nav: fakeNav('settings') }));
     press('e');
     expect(value.navigate).toHaveBeenLastCalledWith('/board');
-    // Y/N gelten im Stil v nicht, auch wenn das Handy klingelt
+    // Y/N do not apply in style v, even while the phone rings
     await serverChanges({}, 4);
     expect(game.phone).not.toBeNull();
     press('y');
     expect(value.navigate).toHaveBeenCalledTimes(3);
   });
 
-  it('Stil sa: kein Q/E; Y/N nur bei klingelndem Handy', async () => {
+  it('style sa: no Q/E; Y/N only while the phone rings', async () => {
     const value = host({}, { style: 'sa' });
     const { update } = await mount(value);
     tick(SETTLE_MS);
@@ -315,8 +315,8 @@ describe('GameProvider: Tasten', () => {
   });
 });
 
-describe('GameProvider: Einblendungen', () => {
-  it('zone nach einem Seitenwechsel (2,5 s), station nach einem Board-Wechsel (3 s)', async () => {
+describe('GameProvider: overlays', () => {
+  it('zone after a page change (2.5 s), station after a board switch (3 s)', async () => {
     const value = host();
     const { update } = await mount(value);
     expect(game.zone).toBeNull();
@@ -334,9 +334,9 @@ describe('GameProvider: Einblendungen', () => {
 });
 
 describe('useGame', () => {
-  it('außerhalb des Providers eine klare Fehlermeldung', () => {
+  it('gives a clear error outside the provider', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    expect(() => renderHook(() => useGame())).toThrow(/useGame braucht den GameProvider/);
+    expect(() => renderHook(() => useGame())).toThrow(/useGame needs the GTA theme GameProvider/);
     vi.restoreAllMocks();
   });
 });

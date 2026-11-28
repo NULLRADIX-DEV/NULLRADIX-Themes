@@ -3,14 +3,13 @@ import { reducedMotion } from './cassette.js';
 
 const WORD = 'NULLRADIX';
 
-/** Dauer eines Aussetzers (ms); passt zu synth-tube in theme.css */
+/** Duration of one dropout (ms); matches synth-tube in theme.css */
 export const FLICKER_MS = 900;
 
-/** Pause bis zum nächsten Aussetzer: zufällig zwischen 25 und 60 s */
+/** Pause until the next dropout: random between 25 and 60 s */
 export const nextFlickerDelay = (random: number = Math.random()) => 25_000 + random * 35_000;
 
-// Schriftzug als alte Neonröhre: Buchstaben einzeln, damit ab und zu einer kurz aussetzt und wieder anspringt – wie ein
-// Schild, dessen Röhre schon ein paar Jahre hinter sich hat. Bei reduzierter Bewegung brennt die Röhre einfach durch.
+// Logo as an aging neon tube: letters split so one occasionally drops out; steady with reduced motion
 export function NeonLogo() {
   const [flicker, setFlicker] = useState<number | null>(null);
 

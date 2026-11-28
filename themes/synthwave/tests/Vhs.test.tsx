@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// VHS-Effekte: Bandzähler im Display und kurze Bildstörung beim Wechsel des Bereichs
+// VHS effects: tape counter in the display and a brief glitch on section change
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
 import { formatCounter, TapeCounter } from '../src/TapeCounter.js';
@@ -17,19 +17,19 @@ afterEach(() => {
 });
 
 describe('formatCounter', () => {
-  it('zeigt HH:MM:SS', () => {
+  it('shows HH:MM:SS', () => {
     expect(formatCounter(0)).toBe('00:00:00');
     expect(formatCounter(872_000)).toBe('00:14:32');
     expect(formatCounter(3_600_000)).toBe('01:00:00');
   });
 
-  it('hält über 99 Stunden bei 99:59:59 an', () => {
+  it('stops at 99:59:59 beyond 99 hours', () => {
     expect(formatCounter(100 * 3_600_000)).toBe('99:59:59');
   });
 });
 
 describe('TapeCounter', () => {
-  it('zählt im Sekundentakt und zeigt PLAY ▶ als <time> mit Uhrzeit im title', () => {
+  it('counts every second and shows PLAY ▶ as <time> with the clock time in the title', () => {
     const { container } = render(<TapeCounter vhs />);
     const time = container.querySelector('time.synth-osd');
     expect(time?.textContent).toContain('PLAY ▶');
@@ -40,7 +40,7 @@ describe('TapeCounter', () => {
     expect(container.querySelector('time.synth-osd')?.textContent).toContain('00:00:03');
   });
 
-  it('ohne VHS nur die Uhrzeit, kein PLAY', () => {
+  it('without VHS only the clock, no PLAY', () => {
     const { container } = render(<TapeCounter vhs={false} />);
     expect(container.textContent).not.toContain('PLAY');
     expect(container.querySelector('.synth-clock')?.textContent).toMatch(/^\d\d:\d\d$/);
@@ -50,7 +50,7 @@ describe('TapeCounter', () => {
 describe('useTracking', () => {
   const root = () => document.documentElement.hasAttribute('data-synth-tracking');
 
-  it('setzt beim ersten Rendern nichts, beim Wechsel für 160 ms das Attribut', () => {
+  it('sets nothing on first render, the attribute for 160 ms on a change', () => {
     const { rerender } = renderHook(({ active }) => useTracking(active, true), { initialProps: { active: 'board' } });
     expect(root()).toBe(false);
     rerender({ active: 'questions' });
@@ -60,20 +60,20 @@ describe('useTracking', () => {
     expect(TRACKING_MS).toBe(160);
   });
 
-  it('setzt bei VHS aus nichts', () => {
+  it('sets nothing with VHS off', () => {
     const { rerender } = renderHook(({ active }) => useTracking(active, false), { initialProps: { active: 'board' } });
     rerender({ active: 'questions' });
     expect(root()).toBe(false);
   });
 
-  it('setzt bei reduzierter Bewegung nichts', () => {
+  it('sets nothing with reduced motion', () => {
     window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
     const { rerender } = renderHook(({ active }) => useTracking(active, true), { initialProps: { active: 'board' } });
     rerender({ active: 'questions' });
     expect(root()).toBe(false);
   });
 
-  it('der Abbau räumt das Attribut auf', () => {
+  it('unmount cleans up the attribute', () => {
     const { rerender, unmount } = renderHook(({ active }) => useTracking(active, true), { initialProps: { active: 'board' } });
     rerender({ active: 'questions' });
     unmount();

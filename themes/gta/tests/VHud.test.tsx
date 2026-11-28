@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// HUD oben rechts im Stil GTA V: Board-Auswahl, Uhr, fünf Sterne und Geld, das bei Änderung hochzählt
+// GTA V HUD top right: board switcher, clock, five stars and money that counts up on change
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
@@ -35,32 +35,32 @@ const wrap = (game: Game, ui: ReactElement) => (
 );
 
 describe('VHud', () => {
-  it('zeigt Board-Auswahl, Uhr im Format von GTA V und das Geld', () => {
+  it('shows the board switcher, the GTA V clock and the money', () => {
     renderWithGame(<VHud />, fakeGame({ moneyShown: 184_000 }));
-    expect(within(hud()).getByText('teil-board')).toBeTruthy();
-    expect(within(hud()).getByText('Mittwoch 09:41')).toBeTruthy();
-    expect(hud().querySelector('.gta-v-cash')?.textContent).toBe('$184.000');
+    expect(within(hud()).getByText('part-board')).toBeTruthy();
+    expect(within(hud()).getByText('Wednesday 09:41')).toBeTruthy();
+    expect(hud().querySelector('.gta-v-cash')?.textContent).toBe('$184,000');
   });
 
-  it('füllt die Sterne von rechts nach wanted und nennt das Fahndungslevel', () => {
+  it('fills the stars from the right by wanted and names the wanted level', () => {
     renderWithGame(<VHud />, fakeGame({ wanted: 2 }));
     expect(filled()).toEqual([false, false, false, true, true]);
-    expect(screen.getByRole('img', { name: 'Fahndungslevel 2 von 5' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Wanted level 2 of 5' })).toBeTruthy();
     expect(hud().querySelector('.gta-v-stars')?.hasAttribute('data-blink')).toBe(false);
   });
 
-  it('zeigt höchstens fünf Sterne; bei fünf und mehr blinken sie', () => {
+  it('shows at most five stars; at five or more they blink', () => {
     renderWithGame(<VHud />, fakeGame({ wanted: 6 }));
     expect(filled()).toEqual([true, true, true, true, true]);
     expect(hud().querySelector('.gta-v-stars')?.hasAttribute('data-blink')).toBe(true);
   });
 
-  it('ohne Fahndung sind alle Sterne leer', () => {
+  it('without a wanted level all stars are empty', () => {
     renderWithGame(<VHud />, fakeGame({ wanted: 0 }));
     expect(filled()).toEqual([false, false, false, false, false]);
   });
 
-  it('zählt das Geld bei Änderung hoch und landet genau auf dem neuen Betrag', () => {
+  it('counts the money up on change and lands exactly on the new amount', () => {
     vi.useFakeTimers();
     const game = fakeGame({ moneyShown: 100_000 });
     const view = render(wrap(game, <VHud />));
@@ -72,26 +72,26 @@ describe('VHud', () => {
     expect(middle).toBeLessThan(140_000);
     expect(cash().hasAttribute('data-up')).toBe(true);
     act(() => vi.advanceTimersByTime(COUNT_MS));
-    expect(cash().textContent).toBe('$140.000');
+    expect(cash().textContent).toBe('$140,000');
     expect(cash().hasAttribute('data-up')).toBe(false);
   });
 
-  it('ohne Board-Stand ein Platzhalter statt $0; der erste Stand springt, statt hochzuzählen', () => {
+  it('shows a placeholder instead of $0 until loaded; the first value jumps instead of counting', () => {
     vi.useFakeTimers();
     const game = fakeGame({ loaded: false, moneyShown: 0 });
     const view = render(wrap(game, <VHud />));
     const cash = () => hud().querySelector('.gta-v-cash') as HTMLElement;
     expect(cash().textContent).toBe('$–');
     view.rerender(wrap({ ...game, loaded: true, moneyShown: 140_000 }, <VHud />));
-    expect(cash().textContent).toBe('$140.000');
+    expect(cash().textContent).toBe('$140,000');
     expect(cash().hasAttribute('data-up')).toBe(false);
   });
 
-  it('bei reduzierter Bewegung springt das Geld sofort', () => {
+  it('with reduced motion the money jumps at once', () => {
     mockMotion(true);
     const game = fakeGame({ moneyShown: 100_000 });
     const view = render(wrap(game, <VHud />));
     view.rerender(wrap({ ...game, moneyShown: 140_000 }, <VHud />));
-    expect(hud().querySelector('.gta-v-cash')?.textContent).toBe('$140.000');
+    expect(hud().querySelector('.gta-v-cash')?.textContent).toBe('$140,000');
   });
 });

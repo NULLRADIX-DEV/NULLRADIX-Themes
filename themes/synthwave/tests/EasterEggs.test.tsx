@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Versteckte Details des Kassettendecks: Seite A/B, Auto-Reverse, Neonröhre, Sternschnuppe, Overdrive, OFF AIR, STAGE CLEAR
+// Easter eggs: side A/B, auto-reverse, neon tube, shooting star, overdrive, OFF AIR, STAGE CLEAR
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { ThemeHostProvider, type NavItem, type ThemeHost } from '@nullradix/theme-sdk';
@@ -49,14 +49,14 @@ function host(): ThemeHost {
       usage: <span />,
       navItems: {},
       outlet: <span />,
-      connection: <span className="live off">getrennt</span>,
+      connection: <span className="live off">disconnected</span>,
       status: <span />,
     },
   };
 }
 
-describe('Kassette', () => {
-  it('liegt ohne gemerkte Seite auf A, umdrehen ergibt B und wird gemerkt', () => {
+describe('Cassette', () => {
+  it('starts on A without a remembered side, flipping gives B and is remembered', () => {
     const { result } = renderHook(() => useCassetteSide());
     expect(result.current).toBe('A');
     act(() => flipSide());
@@ -66,24 +66,24 @@ describe('Kassette', () => {
     expect(result.current).toBe('A');
   });
 
-  it('liest die gemerkte Seite beim Laden', () => {
+  it('reads the remembered side on load', () => {
     window.localStorage.setItem(SIDE_KEY, 'B');
     const { result } = renderHook(() => useCassetteSide());
     expect(result.current).toBe('B');
   });
 
-  it('Titelnummern folgen der Seite', () => {
+  it('track numbers follow the side', () => {
     expect(trackNo('A', 0)).toBe('A1');
     expect(trackNo('B', 3)).toBe('B4');
   });
 
-  it('der Knopf „SIDE A“ dreht die Kassette, die Titel heißen dann B1, B2 …', () => {
+  it('the "SIDE A" button flips the cassette, the tracks are then B1, B2 …', () => {
     const { container } = render(
       <ThemeHostProvider value={host()}>
         <TrackList />
       </ThemeHostProvider>,
     );
-    const button = screen.getByRole('button', { name: /Kassette umdrehen, jetzt Seite A/ });
+    const button = screen.getByRole('button', { name: /Flip the cassette, now side A/ });
     expect(button.textContent).toBe('SIDE A');
     fireEvent.click(button);
     expect(button.textContent).toBe('SIDE B');
@@ -92,7 +92,7 @@ describe('Kassette', () => {
     expect(container.textContent).not.toContain('A1');
   });
 
-  it('dreht sich nur beim Umdrehen, nicht beim Laden mit gemerkter Seite B', () => {
+  it('rotates only on a flip, not when loading with a remembered side B', () => {
     vi.useFakeTimers();
     window.localStorage.setItem(SIDE_KEY, 'B');
     const { container } = render(
@@ -109,15 +109,15 @@ describe('Kassette', () => {
   });
 });
 
-describe('Auto-Reverse', () => {
-  it('zählt volle Seiten einer C90', () => {
+describe('Auto-reverse', () => {
+  it('counts full sides of a C90', () => {
     expect(sidesPlayed(0)).toBe(0);
     expect(sidesPlayed(SIDE_MS - 1)).toBe(0);
     expect(sidesPlayed(SIDE_MS)).toBe(1);
     expect(sidesPlayed(-5)).toBe(0);
   });
 
-  it('dreht nach 45 Minuten mit VHS die Kassette und zeigt kurz AUTO REVERSE, danach ◀ PLAY', () => {
+  it('with VHS flips the cassette after 45 minutes, briefly shows AUTO REVERSE, then ◀ PLAY', () => {
     vi.useFakeTimers();
     const { container } = render(<TapeCounter vhs />);
     expect(container.textContent).toContain('PLAY ▶');
@@ -131,29 +131,29 @@ describe('Auto-Reverse', () => {
     expect(container.querySelector('.synth-osd')?.hasAttribute('data-reversing')).toBe(false);
   });
 
-  it('ohne VHS dreht sich nichts', () => {
+  it('without VHS nothing flips', () => {
     vi.useFakeTimers();
     render(<TapeCounter vhs={false} />);
     act(() => vi.advanceTimersByTime(SIDE_MS + 30_000));
     expect(window.localStorage.getItem(SIDE_KEY)).toBeNull();
   });
 
-  it('Seite B zeigt ◀ PLAY', () => {
+  it('side B shows ◀ PLAY', () => {
     act(() => setSide('B'));
     const { container } = render(<TapeCounter vhs />);
     expect(container.textContent).toContain('◀ PLAY');
   });
 });
 
-describe('Neonröhre', () => {
-  it('Schriftzug besteht aus einzelnen Buchstaben, keiner setzt am Anfang aus', () => {
+describe('Neon tube', () => {
+  it('the logo consists of single letters, none drops out at the start', () => {
     const { container } = render(<NeonLogo />);
     const letters = container.querySelectorAll('.synth-logo-letter');
     expect([...letters].map((letter) => letter.textContent).join('')).toBe('NULLRADIX');
     expect(container.querySelector('[data-flicker]')).toBeNull();
   });
 
-  it('nach der Pause setzt ein Buchstabe kurz aus und brennt dann wieder', () => {
+  it('after the pause one letter briefly drops out and then lights up again', () => {
     vi.useFakeTimers();
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
     const { container } = render(<NeonLogo />);
@@ -163,7 +163,7 @@ describe('Neonröhre', () => {
     expect(container.querySelector('[data-flicker]')).toBeNull();
   });
 
-  it('bei reduzierter Bewegung flackert nichts', () => {
+  it('nothing flickers with reduced motion', () => {
     reduce = true;
     vi.useFakeTimers();
     const { container } = render(<NeonLogo />);
@@ -171,35 +171,35 @@ describe('Neonröhre', () => {
     expect(container.querySelector('[data-flicker]')).toBeNull();
   });
 
-  it('Pausen liegen zwischen 25 und 60 s', () => {
+  it('pauses are between 25 and 60 s', () => {
     expect(nextFlickerDelay(0)).toBe(25_000);
     expect(nextFlickerDelay(1)).toBe(60_000);
   });
 });
 
-describe('Sternschnuppe', () => {
-  it('die Pause bis zur nächsten liegt zwischen 20 und 50 s, sie selbst ist kurz', () => {
+describe('Shooting star', () => {
+  it('the pause until the next is between 20 and 50 s, the star itself is brief', () => {
     expect(nextShootingStar(0)).toBe(20_000);
     expect(nextShootingStar(1)).toBe(50_000);
     expect(SHOOTING_MS).toBeLessThan(2000);
   });
 });
 
-describe('Overdrive (Konami-Code)', () => {
+describe('Overdrive (Konami code)', () => {
   const type = (keys: string[]) => keys.reduce(advance, 0);
 
-  it('erkennt die ganze Folge, auch mit großem B und A', () => {
+  it('recognizes the full sequence, also with uppercase B and A', () => {
     expect(type(KONAMI)).toBe(KONAMI.length);
     expect(type([...KONAMI.slice(0, 8), 'B', 'A'])).toBe(KONAMI.length);
   });
 
-  it('ein ↑ zu viel am Anfang schadet nicht, ein falscher Schritt beginnt von vorn', () => {
+  it('an extra ↑ at the start does no harm, a wrong step starts over', () => {
     expect(type(['ArrowUp', ...KONAMI])).toBe(KONAMI.length);
     expect(type(['ArrowUp', 'ArrowUp', 'ArrowLeft'])).toBe(0);
     expect(type(['ArrowUp', 'ArrowDown', 'ArrowUp'])).toBe(1);
   });
 
-  it('setzt nach dem Code data-synth-overdrive auf <html> und nimmt es nach dem Turbo wieder weg', () => {
+  it('sets data-synth-overdrive on <html> after the code and removes it after the turbo', () => {
     vi.useFakeTimers();
     const { result } = renderHook(() => useOverdrive());
     act(() => {
@@ -212,7 +212,7 @@ describe('Overdrive (Konami-Code)', () => {
     expect(document.documentElement.hasAttribute('data-synth-overdrive')).toBe(false);
   });
 
-  it('Tippen in einem Feld zählt nicht', () => {
+  it('typing in a field does not count', () => {
     const { result } = renderHook(() => useOverdrive());
     const input = document.createElement('input');
     document.body.append(input);
@@ -223,7 +223,7 @@ describe('Overdrive (Konami-Code)', () => {
     input.remove();
   });
 
-  it('bei reduzierter Bewegung bleibt alles ruhig', () => {
+  it('stays calm with reduced motion', () => {
     reduce = true;
     const { result } = renderHook(() => useOverdrive());
     act(() => {
@@ -233,8 +233,8 @@ describe('Overdrive (Konami-Code)', () => {
   });
 });
 
-describe('Schilder', () => {
-  it('ON AIR trägt auch die Aufschrift OFF AIR für die getrennte Verbindung', () => {
+describe('Signs', () => {
+  it('ON AIR also carries OFF AIR for a lost connection', () => {
     const { container } = render(
       <ThemeHostProvider value={host()}>
         <OnAir />
@@ -245,12 +245,12 @@ describe('Schilder', () => {
     expect(container.querySelector('.synth-offair-text')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('STAGE CLEAR erscheint nur, wenn alle Schritte erledigt sind', () => {
-    const { container, rerender } = render(<LaserProgress done={4} total={5} label="Schritte" caption="Schritte" />);
+  it('STAGE CLEAR appears only when all steps are done', () => {
+    const { container, rerender } = render(<LaserProgress done={4} total={5} label="Steps" caption="Steps" />);
     expect(container.querySelector('.synth-clear')).toBeNull();
-    rerender(<LaserProgress done={5} total={5} label="Schritte" caption="Schritte" />);
+    rerender(<LaserProgress done={5} total={5} label="Steps" caption="Steps" />);
     expect(container.querySelector('.synth-clear')?.textContent).toBe('STAGE CLEAR');
-    rerender(<LaserProgress done={0} total={0} label="Schritte" caption="Schritte" />);
+    rerender(<LaserProgress done={0} total={0} label="Steps" caption="Steps" />);
     expect(container.querySelector('.synth-clear')).toBeNull();
   });
 });

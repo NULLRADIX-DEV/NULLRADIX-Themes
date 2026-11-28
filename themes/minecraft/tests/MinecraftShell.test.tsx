@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Menü-Layout: Hotbar als Hauptnavigation (Klick, Tasten 1–9, Mausrad), Titelmenü mit Fokusführung, Seite im Panel, NavIcon
+// Menu layout: hotbar as main nav (click, keys 1–9, wheel), title menu focus, page panel, NavIcon
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -47,13 +47,13 @@ function fakeHost(active: NavItem['id'] | null = 'board', search = false): Theme
     navigate: vi.fn(),
     openSearch: vi.fn(),
     parts: {
-      search: search ? <button type="button">teil-suche</button> : null,
-      boardSwitcher: <span>teil-board</span>,
-      usage: <span>teil-verbrauch</span>,
+      search: search ? <button type="button">part-search</button> : null,
+      boardSwitcher: <span>part-board</span>,
+      usage: <span>part-usage</span>,
       navItems: {},
-      outlet: <p>teil-seite</p>,
-      connection: <span>teil-banner</span>,
-      status: <span>teil-status</span>,
+      outlet: <p>part-page</p>,
+      connection: <span>part-banner</span>,
+      status: <span>part-status</span>,
     },
   };
 }
@@ -67,7 +67,7 @@ function renderShell(host: ThemeHost) {
   );
 }
 
-// Abgespielte Töne als Liste der URLs; Audio gemockt, nie echter Ton
+// Played sounds as a list of URLs; Audio is mocked, never real sound
 let played: string[];
 
 beforeEach(() => {
@@ -90,12 +90,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Theme-Definition', () => {
-  it('ersetzt die Slots Shell und NavIcon', () => {
+describe('Theme definition', () => {
+  it('replaces the Shell and NavIcon slots', () => {
     expect(Object.keys(theme.slots).sort()).toEqual(['NavIcon', 'Shell']);
   });
 
-  it('manifest.json nennt die Slots Shell und NavIcon', () => {
+  it('manifest.json names the Shell and NavIcon slots', () => {
     const manifest = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'manifest.json'), 'utf8')) as { slots: string[] };
     expect(manifest.slots).toEqual(['Shell', 'NavIcon']);
   });
@@ -104,31 +104,31 @@ describe('Theme-Definition', () => {
 describe('Hotbar', () => {
   it('is the main navigation with one slot per page in the order of the host', () => {
     renderShell(fakeHost());
-    const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const hotbar = screen.getByRole('navigation', { name: 'Main navigation' });
     const links = within(hotbar).getAllByRole('link');
     expect(links).toHaveLength(6);
     expect(links.map((l) => l.getAttribute('href'))).toEqual(NAV.map(([id]) => `/${id}`));
     expect(links[1].textContent).toContain('Inbox');
   });
 
-  it('das aktive Feld trägt aria-current=page und den Auswahl-Rahmen', () => {
+  it('the active slot has aria-current=page and the selection frame', () => {
     renderShell(fakeHost('sessions'));
-    const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const hotbar = screen.getByRole('navigation', { name: 'Main navigation' });
     const active = within(hotbar).getByRole('link', { current: 'page' });
     expect(active.getAttribute('href')).toBe('/sessions');
     expect(active.classList.contains('mc-hotbar-slot--selected')).toBe(true);
     expect(hotbar.querySelectorAll('.mc-hotbar-slot--selected')).toHaveLength(1);
   });
 
-  it('Klick auf ein Feld wechselt die Seite', () => {
+  it('clicking a slot switches the page', () => {
     const host = fakeHost();
     renderShell(host);
-    const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const hotbar = screen.getByRole('navigation', { name: 'Main navigation' });
     fireEvent.click(within(hotbar).getByRole('link', { name: /Sessions/ }));
     expect(host.navigate).toHaveBeenCalledWith('/sessions');
   });
 
-  it('Tasten 1–9 wählen das Feld, nicht in Eingabefeldern und nicht mit Strg/Alt', () => {
+  it('keys 1–9 pick the slot, not in inputs and not with Ctrl/Alt', () => {
     const host = fakeHost();
     const { container } = renderShell(host);
     fireEvent.keyDown(document.body, { key: '3' });
@@ -147,41 +147,41 @@ describe('Hotbar', () => {
     expect(host.navigate).toHaveBeenCalledTimes(2);
   });
 
-  it('Mausrad über der Hotbar wechselt zum Nachbarn, am Rand rundherum', () => {
+  it('mouse wheel over the hotbar moves to the neighbour, wrapping at the edges', () => {
     const host = fakeHost('board');
     renderShell(host);
-    const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const hotbar = screen.getByRole('navigation', { name: 'Main navigation' });
     fireEvent.wheel(hotbar, { deltaY: 100 });
     expect(host.navigate).toHaveBeenLastCalledWith('/inbox');
     cleanup();
 
     const host2 = fakeHost('board');
     renderShell(host2);
-    fireEvent.wheel(screen.getByRole('navigation', { name: 'Hauptnavigation' }), { deltaY: -100 });
+    fireEvent.wheel(screen.getByRole('navigation', { name: 'Main navigation' }), { deltaY: -100 });
     expect(host2.navigate).toHaveBeenLastCalledWith('/settings');
   });
 
-  it('zeigt die Item-Symbole über den Asset-Proxy', () => {
+  it('shows the item icons via the asset proxy', () => {
     renderShell(fakeHost());
-    const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const hotbar = screen.getByRole('navigation', { name: 'Main navigation' });
     const icons = hotbar.querySelectorAll('img');
     expect(icons).toHaveLength(6);
     expect(icons[0].getAttribute('src')).toBe(urls[NAV_ITEM_TEXTURE.board]);
   });
 });
 
-describe('Titelmenü', () => {
-  it('Knopf „Menü“ öffnet das Hauptmenü mit allen Zielen und „Suchen …“, Fokus auf dem ersten Eintrag', async () => {
+describe('Title menu', () => {
+  it('"Menu" button opens the main menu with all targets and "Search…", focus on the first item', async () => {
     const user = userEvent.setup();
     renderShell(fakeHost('board', true));
-    expect(screen.queryByRole('menu', { name: 'Hauptmenü' })).toBeNull();
-    const button = screen.getByRole('button', { name: 'Menü' });
+    expect(screen.queryByRole('menu', { name: 'Main menu' })).toBeNull();
+    const button = screen.getByRole('button', { name: 'Menu' });
     expect(button.getAttribute('aria-haspopup')).toBe('menu');
     await user.click(button);
-    const menu = screen.getByRole('menu', { name: 'Hauptmenü' });
+    const menu = screen.getByRole('menu', { name: 'Main menu' });
     const items = within(menu).getAllByRole('menuitem');
     expect(items).toHaveLength(7);
-    expect(items[6].textContent).toContain('Suchen …');
+    expect(items[6].textContent).toContain('Search…');
     expect(document.activeElement).toBe(items[0]);
     expect(button.getAttribute('aria-expanded')).toBe('true');
   });
@@ -189,74 +189,74 @@ describe('Titelmenü', () => {
   it('without a host search the main menu holds only the targets', async () => {
     const user = userEvent.setup();
     renderShell(fakeHost());
-    await user.click(screen.getByRole('button', { name: 'Menü' }));
-    const items = within(screen.getByRole('menu', { name: 'Hauptmenü' })).getAllByRole('menuitem');
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    const items = within(screen.getByRole('menu', { name: 'Main menu' })).getAllByRole('menuitem');
     expect(items.map((item) => item.textContent)).toEqual(NAV.map(([, label]) => label));
-    expect(screen.queryByRole('menuitem', { name: 'Suchen …' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Search…' })).toBeNull();
   });
 
-  it('Pfeiltasten wandern rundherum, Enter öffnet das Ziel', async () => {
+  it('arrow keys wrap around, Enter opens the target', async () => {
     const user = userEvent.setup();
     const host = fakeHost('board', true);
     renderShell(host);
-    await user.click(screen.getByRole('button', { name: 'Menü' }));
-    const items = within(screen.getByRole('menu', { name: 'Hauptmenü' })).getAllByRole('menuitem');
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    const items = within(screen.getByRole('menu', { name: 'Main menu' })).getAllByRole('menuitem');
     await user.keyboard('{ArrowDown}');
     expect(document.activeElement).toBe(items[1]);
     await user.keyboard('{ArrowUp}{ArrowUp}');
     expect(document.activeElement).toBe(items[6]);
     await user.keyboard('{ArrowUp}{Enter}');
     expect(host.navigate).toHaveBeenCalledWith('/settings');
-    expect(screen.queryByRole('menu', { name: 'Hauptmenü' })).toBeNull();
+    expect(screen.queryByRole('menu', { name: 'Main menu' })).toBeNull();
   });
 
-  it('Esc schließt und gibt den Fokus an den Menü-Knopf zurück', async () => {
+  it('Esc closes and returns focus to the menu button', async () => {
     const user = userEvent.setup();
     renderShell(fakeHost());
-    const button = screen.getByRole('button', { name: 'Menü' });
+    const button = screen.getByRole('button', { name: 'Menu' });
     await user.click(button);
     await user.keyboard('{Escape}');
-    expect(screen.queryByRole('menu', { name: 'Hauptmenü' })).toBeNull();
+    expect(screen.queryByRole('menu', { name: 'Main menu' })).toBeNull();
     expect(document.activeElement).toBe(button);
   });
 
-  it('Esc außerhalb von Eingabefeldern öffnet das Menü', () => {
+  it('Esc outside inputs opens the menu', () => {
     renderShell(fakeHost());
     act(() => {
       fireEvent.keyDown(document.body, { key: 'Escape' });
     });
-    expect(screen.getByRole('menu', { name: 'Hauptmenü' })).toBeTruthy();
+    expect(screen.getByRole('menu', { name: 'Main menu' })).toBeTruthy();
   });
 
-  it('„Suchen …“ öffnet die globale Suche', async () => {
+  it('"Search…" opens the global search', async () => {
     const user = userEvent.setup();
     const host = fakeHost('board', true);
     renderShell(host);
-    await user.click(screen.getByRole('button', { name: 'Menü' }));
-    await user.click(screen.getByRole('menuitem', { name: 'Suchen …' }));
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Search…' }));
     expect(host.openSearch).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('menu', { name: 'Hauptmenü' })).toBeNull();
+    expect(screen.queryByRole('menu', { name: 'Main menu' })).toBeNull();
   });
 
-  it('ohne offene Seite zeigt die Shell den Titelbildschirm', () => {
+  it('without an open page the shell shows the title screen', () => {
     renderShell(fakeHost(null));
-    expect(screen.getByRole('menu', { name: 'Hauptmenü' })).toBeTruthy();
+    expect(screen.getByRole('menu', { name: 'Main menu' })).toBeTruthy();
   });
 });
 
-describe('Seite und Kopfzeile', () => {
-  it('die Seite steht im Panel mit dem Seitentitel, die Bausteine des Hosts in der Kopfzeile', () => {
+describe('Page and header', () => {
+  it('the page sits in the panel with its title, the host parts in the header', () => {
     renderShell(fakeHost('inbox', true));
     const panel = screen.getByRole('region', { name: 'Inbox' });
-    expect(within(panel).getByText('teil-seite')).toBeTruthy();
+    expect(within(panel).getByText('part-page')).toBeTruthy();
     const header = screen.getByRole('banner');
-    for (const part of ['teil-suche', 'teil-board', 'teil-verbrauch', 'teil-status']) {
+    for (const part of ['part-search', 'part-board', 'part-usage', 'part-status']) {
       expect(within(header).getByText(part)).toBeTruthy();
     }
-    expect(screen.getByText('teil-banner')).toBeTruthy();
+    expect(screen.getByText('part-banner')).toBeTruthy();
   });
 
-  it('Panorama mit 6 Würfelseiten, ohne Drehung bei reduzierter Bewegung', () => {
+  it('panorama with 6 cube faces, no rotation with reduced motion', () => {
     const { container } = renderShell(fakeHost());
     const panorama = container.querySelector('.mc-panorama')!;
     expect(panorama.getAttribute('aria-hidden')).toBe('true');
@@ -265,7 +265,7 @@ describe('Seite und Kopfzeile', () => {
     expect(css).toMatch(/prefers-reduced-motion:\s*reduce[\s\S]*\.mc-panorama-cube[\s\S]*animation:\s*none/);
   });
 
-  it('ohne Ressourcen (offline) bleibt die Hotbar bedienbar, der Hinweis erscheint', () => {
+  it('without resources (offline) the hotbar stays usable and the notice shows', () => {
     resources.current = {
       phase: 'error',
       done: 0,
@@ -278,7 +278,7 @@ describe('Seite und Kopfzeile', () => {
     const host = fakeHost();
     renderShell(host);
     expect(screen.getByTestId('mc-error')).toBeTruthy();
-    const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const hotbar = screen.getByRole('navigation', { name: 'Main navigation' });
     expect(hotbar.querySelectorAll('img')).toHaveLength(0);
     fireEvent.click(within(hotbar).getByRole('link', { name: /Dashboard/ }));
     expect(host.navigate).toHaveBeenCalledWith('/dashboard');
@@ -288,11 +288,11 @@ describe('Seite und Kopfzeile', () => {
 });
 
 describe('Sounds', () => {
-  it('Knopf „Menü“ klickt und öffnet das Menü mit Ton, Esc öffnet mit Ton', async () => {
+  it('"Menu" button clicks and opens the menu with sound, Esc opens with sound', async () => {
     const user = userEvent.setup();
     renderShell(fakeHost());
     expect(played).toEqual([]);
-    await user.click(screen.getByRole('button', { name: 'Menü' }));
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
     expect(played).toEqual(['/snd/click', '/snd/menu']);
     await user.keyboard('{Escape}');
     played = [];
@@ -302,14 +302,14 @@ describe('Sounds', () => {
     expect(played).toEqual(['/snd/menu']);
   });
 
-  it('Titelbildschirm ohne Seite bleibt beim ersten Rendern still', () => {
+  it('title screen without a page stays silent on first render', () => {
     renderShell(fakeHost(null));
     expect(played).toEqual([]);
   });
 
-  it('Feldwechsel der Hotbar per Klick, Taste und Mausrad spielt den Ton, das aktive Feld nicht', () => {
+  it('hotbar switches via click, key and wheel play the sound, the active slot does not', () => {
     renderShell(fakeHost('board'));
-    const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const hotbar = screen.getByRole('navigation', { name: 'Main navigation' });
     fireEvent.click(within(hotbar).getByRole('link', { name: /Sessions/ }));
     fireEvent.keyDown(document.body, { key: '3' });
     fireEvent.wheel(hotbar, { deltaY: 100 });
@@ -319,23 +319,23 @@ describe('Sounds', () => {
     expect(played).toHaveLength(3);
   });
 
-  it('mit sounds: false bleibt alles still', async () => {
+  it('with sounds: false everything stays silent', async () => {
     const user = userEvent.setup();
     const host = fakeHost('board');
     host.themeSettings = { values: { sounds: false }, loading: false, set: vi.fn(async () => {}) };
     renderShell(host);
-    const hotbar = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    const hotbar = screen.getByRole('navigation', { name: 'Main navigation' });
     fireEvent.click(within(hotbar).getByRole('link', { name: /Sessions/ }));
     fireEvent.keyDown(document.body, { key: '3' });
     fireEvent.wheel(hotbar, { deltaY: 100 });
-    await user.click(screen.getByRole('button', { name: 'Menü' }));
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
     expect(played).toEqual([]);
     expect(host.navigate).toHaveBeenCalled();
   });
 });
 
 describe('NavIcon', () => {
-  it('rendert das Item-Symbol über den Asset-Proxy mit leerem alt', () => {
+  it('renders the item icon via the asset proxy with empty alt', () => {
     const { container } = render(
       <ResourcesProvider urls={urls}>
         <NavIcon name="guide" />
@@ -346,7 +346,7 @@ describe('NavIcon', () => {
     expect(img.getAttribute('alt')).toBe('');
   });
 
-  it('ohne Ressourcen ein Pixel-Feld mit dem Anfangsbuchstaben', () => {
+  it('without resources a pixel box with the initial letter', () => {
     const { container } = render(<NavIcon name="settings" />);
     expect(container.querySelector('img')).toBeNull();
     const fallback = container.querySelector('.mc-nav-icon--fallback')!;

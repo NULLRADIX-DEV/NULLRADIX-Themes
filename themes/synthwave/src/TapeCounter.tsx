@@ -3,23 +3,21 @@ import { SIDE_MS, flipSide, useCassetteSide } from './cassette.js';
 
 const MAX_MS = (99 * 3600 + 59 * 60 + 59) * 1000;
 
-/** So lange zeigt das Display „AUTO REVERSE“, nachdem die Kassette sich gedreht hat (ms) */
+/** How long the display shows "AUTO REVERSE" after the cassette flipped (ms) */
 export const REVERSE_MS = 5000;
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-// Bandzähler als HH:MM:SS; über 99 Stunden bleibt er bei 99:59:59 stehen
+// Tape counter as HH:MM:SS; stops at 99:59:59 beyond 99 hours
 export function formatCounter(ms: number): string {
   const total = Math.floor(Math.min(Math.max(ms, 0), MAX_MS) / 1000);
   return `${pad(Math.floor(total / 3600))}:${pad(Math.floor(total / 60) % 60)}:${pad(total % 60)}`;
 }
 
-/** Wie oft die Kassette seit dem Laden schon ans Bandende gekommen ist */
+/** How often the tape has reached its end since loading */
 export const sidesPlayed = (elapsed: number) => Math.floor(Math.max(elapsed, 0) / SIDE_MS);
 
-// Einblendung im Display: mit VHS „PLAY ▶“ und die Zeit seit dem Laden, sonst nur die Uhrzeit. Auf Seite B läuft das
-// Band rückwärts durchs Deck („◀ PLAY“, wie bei Auto-Reverse-Decks). Nach je 45 Minuten Spielzeit ist die Seite zu Ende:
-// die Kassette dreht sich von selbst und das Display zeigt kurz „AUTO REVERSE“.
+// VHS: PLAY ▶ and elapsed time (◀ PLAY on side B), auto-reverse every 45 min; else just the clock
 export function TapeCounter({ vhs }: { vhs: boolean }) {
   const start = useRef(Date.now());
   const [now, setNow] = useState(() => Date.now());

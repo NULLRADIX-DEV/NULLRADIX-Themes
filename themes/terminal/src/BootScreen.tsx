@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StartAnimationProps } from '@nullradix/theme-sdk';
 
-// Startanimation läuft vor dem Rahmen und außerhalb des ThemeHostProviders: Den Schalter „Startanimation“ spiegelt die
-// Shell deshalb nach localStorage, den letzten Login merkt sich die Animation selbst. Beides darf fehlen.
+// Runs before the frame, outside ThemeHostProvider, so boot switch and last login use localStorage
 export const BOOT_KEY = 'nullradix-terminal-boot';
 export const LAST_LOGIN_KEY = 'nullradix-terminal-last-login';
 
-/** Abstand zwischen zwei Boot-Zeilen und Pause am Ende (ms) */
+/** Delay between two boot lines and the pause at the end (ms) */
 export const BOOT_STEP_MS = 110;
 export const BOOT_HOLD_MS = 350;
 
@@ -17,7 +16,7 @@ const BANNER = [
   String.raw`|_| |_|\___/_/\_\\__,_|___/`,
 ];
 
-const UNITS = ['Board-Datenbank', 'Live-Verbindung', 'Dispatcher', 'Claude-Nutzung', 'Docs-Index', 'Prompt-Zeile'];
+const UNITS = ['Board database', 'Live connection', 'Dispatcher', 'Claude usage', 'Docs index', 'Prompt line'];
 
 function read(key: string): string | null {
   try {
@@ -31,11 +30,11 @@ function write(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // privates Fenster oder gesperrter Speicher: dann eben ohne
+    // private window or blocked storage: go without
   }
 }
 
-/** Merkt sich, ob die Startanimation laufen soll (die Shell ruft das mit der Einstellung „boot“) */
+/** Remembers whether the boot animation runs (the shell calls this with the "boot" setting) */
 export function rememberBoot(enabled: boolean): void {
   write(BOOT_KEY, enabled ? 'on' : 'off');
 }
@@ -44,11 +43,10 @@ function lastLogin(): string | null {
   const stored = read(LAST_LOGIN_KEY);
   const date = stored ? new Date(stored) : null;
   if (!date || Number.isNaN(date.getTime())) return null;
-  return date.toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return date.toLocaleString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
-// Startanimation „Terminal“: Schriftzug, Boot-Meldungen wie bei systemd und eine MOTD mit dem letzten Login.
-// Jede Taste oder ein Klick beendet sie sofort; mit ausgeschalteter Einstellung endet sie, bevor etwas zu sehen ist.
+// systemd-style boot lines, banner and last-login MOTD; any key or click ends it at once
 export function BootScreen({ onDone }: StartAnimationProps) {
   const enabled = read(BOOT_KEY) !== 'off';
   const [previous] = useState(lastLogin);
@@ -90,11 +88,11 @@ export function BootScreen({ onDone }: StartAnimationProps) {
       </div>
       {shown === UNITS.length && (
         <div className="term-boot-motd">
-          {previous ? `Last login: ${previous} on tty1` : 'Willkommen bei NULLRADIX.'}
+          {previous ? `Last login: ${previous} on tty1` : 'Welcome to NULLRADIX.'}
           <span className="term-boot-cursor" />
         </div>
       )}
-      <div className="term-boot-skip">Taste drücken zum Überspringen</div>
+      <div className="term-boot-skip">Press any key to skip</div>
     </div>
   );
 }

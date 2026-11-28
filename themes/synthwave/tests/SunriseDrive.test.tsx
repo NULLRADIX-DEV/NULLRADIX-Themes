@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Startanimation „Sunrise Drive“: Sonnenaufgang über dem Gitter, abbrechbar und abschaltbar
+// Start animation "Sunrise Drive": sunrise over the grid, skippable and can be turned off
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { BOOT_KEY, PALETTE_KEY, SUNRISE_MS, SunriseDrive, rememberBoot, rememberPalette } from '../src/SunriseDrive.js';
@@ -26,12 +26,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('Startanimation „Sunrise Drive“', () => {
-  it('ist als Slot StartAnimation angemeldet', () => {
+describe('Start animation "Sunrise Drive"', () => {
+  it('is registered as the StartAnimation slot', () => {
     expect(theme.slots.StartAnimation).toBe(SunriseDrive);
   });
 
-  it('zeigt die Szene und endet nach SUNRISE_MS genau einmal', () => {
+  it('shows the scene and ends exactly once after SUNRISE_MS', () => {
     const onDone = vi.fn();
     render(<SunriseDrive onDone={onDone} />);
     const scene = screen.getByTestId('synth-sunrise');
@@ -45,7 +45,7 @@ describe('Startanimation „Sunrise Drive“', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('endet sofort bei Tastendruck, der Timer löst danach nicht erneut aus', () => {
+  it('ends at once on a key press, the timer does not fire again afterwards', () => {
     const onDone = vi.fn();
     render(<SunriseDrive onDone={onDone} />);
     fireEvent.keyDown(window, { key: 'Enter' });
@@ -54,7 +54,7 @@ describe('Startanimation „Sunrise Drive“', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('endet sofort bei Klick', () => {
+  it('ends at once on a click', () => {
     const onDone = vi.fn();
     render(<SunriseDrive onDone={onDone} />);
     fireEvent.pointerDown(window);
@@ -63,7 +63,7 @@ describe('Startanimation „Sunrise Drive“', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('endet ohne Markup sofort, wenn die Einstellung aus ist', () => {
+  it('ends at once without markup when the setting is off', () => {
     rememberBoot(false);
     expect(window.localStorage.getItem(BOOT_KEY)).toBe('off');
     const onDone = vi.fn();
@@ -72,7 +72,7 @@ describe('Startanimation „Sunrise Drive“', () => {
     expect(screen.queryByTestId('synth-sunrise')).toBeNull();
   });
 
-  it('endet ohne Markup sofort bei reduzierter Bewegung', () => {
+  it('ends at once without markup with reduced motion', () => {
     mockMotion(true);
     const onDone = vi.fn();
     render(<SunriseDrive onDone={onDone} />);
@@ -80,19 +80,19 @@ describe('Startanimation „Sunrise Drive“', () => {
     expect(screen.queryByTestId('synth-sunrise')).toBeNull();
   });
 
-  it('übernimmt das gemerkte Farbschema auf das eigene Wurzelelement', () => {
+  it('applies the remembered palette to its own root element', () => {
     rememberPalette('miami');
     expect(window.localStorage.getItem(PALETTE_KEY)).toBe('miami');
     render(<SunriseDrive onDone={() => undefined} />);
     expect(screen.getByTestId('synth-sunrise').getAttribute('data-synth-palette')).toBe('miami');
   });
 
-  it('läuft auch mit gesperrtem localStorage ohne Fehler', () => {
+  it('runs without errors even with blocked localStorage', () => {
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('gesperrt');
+      throw new Error('blocked');
     });
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('gesperrt');
+      throw new Error('blocked');
     });
     expect(() => rememberBoot(true)).not.toThrow();
     const onDone = vi.fn();
@@ -102,7 +102,7 @@ describe('Startanimation „Sunrise Drive“', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('entfernt beim Abbau Timer und Listener', () => {
+  it('removes timer and listeners on unmount', () => {
     const onDone = vi.fn();
     const remove = vi.spyOn(window, 'removeEventListener');
     const { unmount } = render(<SunriseDrive onDone={onDone} />);

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Symbole im Stil GTA V für die Slots NavIcon und Icon: gefüllte Zeichen in currentColor, für Screenreader ausgeblendet
+// GTA V icons for the NavIcon and Icon slots: filled currentColor glyphs, hidden from screen readers
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import type { IconName, NavIconName } from '@nullradix/theme-sdk';
@@ -25,12 +25,12 @@ function expectGlyph(container: HTMLElement) {
 }
 
 describe('VNavIcon', () => {
-  it.each(NAV)('liefert für „%s“ ein eigenes Zeichen', (name) => {
+  it.each(NAV)('renders its own glyph for "%s"', (name) => {
     const { container } = render(<VNavIcon name={name} />);
     expectGlyph(container);
   });
 
-  it('jedes Navigationssymbol sieht anders aus', () => {
+  it('every navigation icon looks different', () => {
     const shapes = NAV.map((name) => {
       const { container } = render(<VNavIcon name={name} />);
       const shape = markup(container);
@@ -40,28 +40,28 @@ describe('VNavIcon', () => {
     expect(new Set(shapes).size).toBe(NAV.length);
   });
 
-  it('unbekannte Namen ergeben ein neutrales Zeichen statt eines Fehlers', () => {
-    const { container } = render(<VNavIcon name={'gibtsnicht' as NavIconName} />);
+  it('unknown names give a neutral glyph instead of an error', () => {
+    const { container } = render(<VNavIcon name={'doesnotexist' as NavIconName} />);
     expectGlyph(container);
     expect(svgOf(container).getAttribute('data-icon')).toBe('neutral');
   });
 });
 
 describe('VIcon', () => {
-  it.each(ICONS)('liefert für „%s“ ein eigenes Zeichen', (name) => {
+  it.each(ICONS)('renders its own glyph for "%s"', (name) => {
     const { container } = render(<VIcon name={name} />);
     expectGlyph(container);
     expect(svgOf(container).getAttribute('data-icon')).toBe(name);
   });
 
-  it('der Leerzustand ist eine leere Minimap mit „Kein Signal“', () => {
+  it('the empty state is an empty minimap with "No signal"', () => {
     const { container } = render(<VIcon name="empty" />);
     expect(svgOf(container).classList.contains('gta-v-empty')).toBe(true);
-    expect(svgOf(container).textContent).toContain('KEIN SIGNAL');
+    expect(svgOf(container).textContent).toContain('NO SIGNAL');
   });
 
-  it('unbekannte Namen ergeben ein neutrales Zeichen statt eines Fehlers', () => {
-    const { container } = render(<VIcon name={'gibtsnicht' as IconName} />);
+  it('unknown names give a neutral glyph instead of an error', () => {
+    const { container } = render(<VIcon name={'doesnotexist' as IconName} />);
     expectGlyph(container);
     expect(svgOf(container).getAttribute('data-icon')).toBe('neutral');
   });

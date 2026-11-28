@@ -1,12 +1,10 @@
-// Verhalten des Stats-Menüs, gleich in beiden Stilen: Fokus beim Öffnen hinein und danach zurück, Esc schließt, Tab
-// bleibt im Dialog, und ein Seitenwechsel (etwa mit Q oder E) schließt das Menü, damit der Inhalt nicht unsichtbar
-// weiterläuft.
+// Stats menu for both styles: focus in and back, Esc closes, Tab trapped, a page change closes it
 import { useEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
 import { useGame } from '../data/GameContext.js';
 
 const FOCUSABLE = 'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])';
 
-// Tab bleibt im Dialog: am Ende wieder vorne, am Anfang wieder hinten
+// Tab stays in the dialog: wraps from last to first and back
 function trapTab(event: KeyboardEvent<HTMLElement>): void {
   const items = [...event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
   const first = items[0];
@@ -21,10 +19,7 @@ function trapTab(event: KeyboardEvent<HTMLElement>): void {
   }
 }
 
-/**
- * Für den Dialog des Stats-Menüs: `ref` an den Dialog, `onKeyDown` daran, `close` für Knöpfe. Beim Öffnen bekommt das
- * Element unter `initialFocus` den Fokus, beim Schließen `returnFocus`.
- */
+/** Stats dialog wiring: focuses `initialFocus` on open and `returnFocus` on close */
 export function useStatsDialog(initialFocus: string, returnFocus?: RefObject<HTMLElement | null>) {
   const { setStatsOpen, active } = useGame();
   const ref = useRef<HTMLDivElement>(null);

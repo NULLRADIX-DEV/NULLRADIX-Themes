@@ -1,4 +1,4 @@
-// Eigene Einstellungen: dasselbe Schema in manifest.json und im Code, fehlende oder ungültige Werte ergeben den Default
+// Theme settings: same schema in manifest.json and code; missing or invalid values give the default
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -7,19 +7,19 @@ import { TERMINAL_SETTINGS, resolveSettings, rootAttributes } from '../src/setti
 
 const manifest = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'manifest.json'), 'utf8'));
 
-describe('Einstellungen „Terminal“', () => {
-  it('stehen gleich im Manifest und in der ThemeDefinition', () => {
+describe('Terminal settings', () => {
+  it('match in the manifest and the ThemeDefinition', () => {
     expect(manifest.settingsSchema).toEqual(TERMINAL_SETTINGS);
     expect(theme.settingsSchema).toEqual(TERMINAL_SETTINGS);
   });
 
-  it('jeder Default einer Auswahl ist eine ihrer Optionen', () => {
+  it('every select default is one of its options', () => {
     for (const setting of Object.values(TERMINAL_SETTINGS)) {
       if (setting.type === 'select') expect(setting.options.map((o) => o.value)).toContain(setting.default);
     }
   });
 
-  it('ergänzt fehlende Werte mit dem Default', () => {
+  it('fills missing values with the default', () => {
     expect(resolveSettings({})).toEqual({
       font: 'jetbrains',
       ligatures: false,
@@ -33,14 +33,14 @@ describe('Einstellungen „Terminal“', () => {
     });
   });
 
-  it('verwirft ungültige Werte', () => {
-    const resolved = resolveSettings({ palette: 'rosa', crt: 'ja', font: 'plex' });
+  it('discards invalid values', () => {
+    const resolved = resolveSettings({ palette: 'pink', crt: 'yes', font: 'plex' });
     expect(resolved.palette).toBe('github');
     expect(resolved.crt).toBe(false);
     expect(resolved.font).toBe('plex');
   });
 
-  it('übersetzt die Werte in data-term-*-Attribute', () => {
+  it('maps the values to data-term-* attributes', () => {
     expect(rootAttributes(resolveSettings({ crt: true, ligatures: true, palette: 'nord', cursorBlink: false }))).toEqual({
       'data-term-font': 'jetbrains',
       'data-term-ligatures': 'on',

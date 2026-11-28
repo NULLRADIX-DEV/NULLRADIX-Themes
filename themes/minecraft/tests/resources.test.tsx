@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Ressourcen-Lader: Versionsliste → Versions-JSON → Client-JAR → Einträge, alles über den Asset-Proxy (fetch gemockt, kein Netz)
+// Resource loader: version list → version JSON → client JAR → entries, all via proxy (fetch mocked)
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { themeAssetUrl } from '@nullradix/theme-sdk';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'X-NULLRADIX-Cache': 'miss' } });
 }
 
-// Proxy-Attrappe: antwortet je nach angefragter Mojang-URL; Einträge mit Platzhalter-Bytes
+// Fake proxy: answers per requested Mojang URL; entries get placeholder bytes
 function proxy(overrides: (url: string) => Response | Promise<Response | undefined> | undefined = () => undefined) {
   return vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 describe('resolveClientJar', () => {
-  it('liest Versionsliste und Versions-JSON über den Proxy und liefert die JAR-URL', async () => {
+  it('reads version list and version JSON via the proxy and returns the JAR URL', async () => {
     const fetchMock = proxy();
     vi.stubGlobal('fetch', fetchMock);
     vi.spyOn(console, 'info').mockImplementation(() => {});
@@ -51,7 +51,7 @@ describe('resolveClientJar', () => {
     ]);
   });
 
-  it('fehlende Version ergibt version_not_found', async () => {
+  it('a missing version yields version_not_found', async () => {
     vi.stubGlobal('fetch', proxy());
     vi.spyOn(console, 'info').mockImplementation(() => {});
     await expect(resolveClientJar(THEME_ID, '0.0.0')).rejects.toMatchObject({ code: 'version_not_found' });
@@ -59,7 +59,7 @@ describe('resolveClientJar', () => {
 });
 
 describe('MINECRAFT_ENTRIES', () => {
-  it('enthält Schrift-Atlas, Button-Texturen, Panorama 0–5, Hotbar, Logo und die Item-Symbole der Navigation', () => {
+  it('holds font atlas, button textures, panorama 0–5, hotbar, logo and the nav item icons', () => {
     expect([...MINECRAFT_ENTRIES]).toEqual([
       'assets/minecraft/textures/font/ascii.png',
       'assets/minecraft/textures/gui/sprites/widget/button.png',
@@ -75,7 +75,7 @@ describe('MINECRAFT_ENTRIES', () => {
     expect(MINECRAFT_ENTRIES.length).toBe(21);
   });
 
-  it('jedes Navigationsziel hat ein Item-Symbol aus MINECRAFT_ENTRIES', () => {
+  it('every nav target has an item icon from MINECRAFT_ENTRIES', () => {
     expect(Object.keys(NAV_ITEM_TEXTURE).sort()).toEqual(
       ['board', 'dashboard', 'docs', 'guide', 'inbox', 'questions', 'search', 'sessions', 'settings'],
     );
@@ -84,7 +84,7 @@ describe('MINECRAFT_ENTRIES', () => {
 });
 
 describe('useMinecraftResources', () => {
-  it('lädt alle Einträge nacheinander per entry, Fortschritt steigt bis ready', async () => {
+  it('loads all entries one by one via entry, progress rises until ready', async () => {
     const fetchMock = proxy();
     vi.stubGlobal('fetch', fetchMock);
     const log = vi.spyOn(console, 'info').mockImplementation(() => {});
@@ -109,7 +109,7 @@ describe('useMinecraftResources', () => {
     expect(log).toHaveBeenCalledWith(expect.stringContaining('[minecraft]'), expect.objectContaining({ cache: 'hit' }));
   });
 
-  it('fragt höchstens einen Eintrag gleichzeitig an', async () => {
+  it('requests at most one entry at a time', async () => {
     let open = 0;
     let max = 0;
     vi.stubGlobal(
@@ -129,7 +129,7 @@ describe('useMinecraftResources', () => {
     expect(max).toBe(1);
   });
 
-  it('Netzfehler: error mit offline, retry lädt neu', async () => {
+  it('network error: error with offline, retry reloads', async () => {
     let fail = true;
     vi.stubGlobal(
       'fetch',
@@ -145,7 +145,7 @@ describe('useMinecraftResources', () => {
     await waitFor(() => expect(result.current.phase).toBe('ready'));
   });
 
-  it('502 theme_fetch_upstream gilt als offline', async () => {
+  it('502 theme_fetch_upstream counts as offline', async () => {
     vi.stubGlobal('fetch', proxy(() => json({ code: 'theme_fetch_upstream', message: 'upstream' }, 502)));
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const { result } = renderHook(() => useMinecraftResources());
@@ -153,12 +153,12 @@ describe('useMinecraftResources', () => {
     expect(result.current.error).toMatchObject({ offline: true, status: 502 });
   });
 
-  it('403 nennt die fehlende Domain-Freigabe', async () => {
+  it('403 names the missing domain permission', async () => {
     vi.stubGlobal('fetch', proxy(() => json({ code: 'theme_fetch_forbidden', message: 'piston-meta.mojang.com' }, 403)));
     vi.spyOn(console, 'info').mockImplementation(() => {});
     const { result } = renderHook(() => useMinecraftResources());
     await waitFor(() => expect(result.current.phase).toBe('error'));
     expect(result.current.error).toMatchObject({ offline: false, status: 403, code: 'theme_fetch_forbidden' });
-    expect(result.current.error?.message).toContain('Domain-Freigabe');
+    expect(result.current.error?.message).toContain('domain permission');
   });
 });

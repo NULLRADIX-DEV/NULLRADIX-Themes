@@ -3,7 +3,7 @@ import { useBoards } from '@nullradix/theme-sdk';
 import { boardKey, commonPrefix, completions, runCommand, slug, type CompletionData, type OutputBlock, type OutputCell, type TerminalActions } from './terminalCommands.js';
 import type { HostActions } from './useTerminalActions.js';
 
-/** Steuerung der Prompt-Zeile von außen (Taste „/“ im Rahmen) */
+/** Control of the prompt line from outside (the "/" key in the frame) */
 export interface TerminalPromptHandle {
   focus(): void;
 }
@@ -13,24 +13,23 @@ interface Output {
   blocks: OutputBlock[];
 }
 
-/** Ergebnis des letzten Befehls für das Status-Segment */
+/** Result of the last command for the status segment */
 export type CommandStatus = 'ok' | 'fail';
 
-// Ein Befehl gilt als gescheitert, sobald seine Ausgabe einen Teil im Ton „error“ hat
+// A command failed as soon as its output has a cell with tone "error"
 export function statusOf(blocks: OutputBlock[] | null): CommandStatus {
   const cells = (blocks ?? []).flatMap((b) => (b.kind === 'line' ? b.cells : b.rows.flat()));
   return cells.some((c) => c.tone === 'error') ? 'fail' : 'ok';
 }
 
-// Zeichen einer Zeile bzw. Tabellenzeile; daraus rechnet theme.css die getippte Ausgabe (--term-chars)
+// Characters of a line or table row; theme.css uses it for typed output (--term-chars)
 const length = (cells: OutputCell[]) => cells.reduce((sum, c) => sum + c.text.length, 0);
 
-// Variablen für die getippte Ausgabe: Länge und Platz der Zeile
 const typing = (chars: number, index: number) => ({ '--term-chars': Math.max(1, chars), '--term-row': index }) as CSSProperties;
 
 const HISTORY_LIMIT = 100;
 
-// „nullradix@board“ mit dem gewählten Board (sonst dem Projekt); den Namen des Nutzers kennt das Theme-SDK nicht
+// "nullradix@board" with the chosen board (else the project); the SDK does not know the user name
 function useIdentity(): string {
   const { current, boards, projects } = useBoards();
   const board = current?.board == null ? undefined : boards.find((b) => b.id === current.board);
@@ -38,13 +37,13 @@ function useIdentity(): string {
   return `nullradix@${slug(board?.name ?? project?.name ?? '') || 'nullradix'}`;
 }
 
-// Boards für die Ergänzung, aus der Board-Wahl des Hosts
+// Boards for completion, from the host's board choice
 function useCompletionData(actions: TerminalActions): CompletionData {
   const { boards } = useBoards();
   return useMemo(() => {
     const all = actions.boards();
     return { boards: all.map((b) => boardKey(b, all)) };
-    // actions liest den neuesten Stand; neu rechnen, sobald sich die Boards des Hosts ändern
+    // actions reads the latest state; recompute when the host's boards change
   }, [actions, boards]);
 }
 
@@ -73,8 +72,7 @@ function Block({ block, index }: { block: OutputBlock; index: number }) {
   );
 }
 
-// Prompt-Zeile des Schemas „Terminal“: „nullradix@board:~/pfad$“ und eine Eingabe für Befehle (help zeigt sie).
-// Tab oder → übernimmt den grauen Vorschlag, ↑/↓ blättert im Verlauf, Esc und Strg+L leeren Zeile und Ausgabe.
+// Prompt "nullradix@board:~/path$": Tab/→ accept the hint, ↑/↓ browse history, Esc/Ctrl+L clear
 export const TerminalPrompt = forwardRef<TerminalPromptHandle, { actions: HostActions; path: string; typeOutput?: boolean }>(function TerminalPrompt(
   { actions: host, path, typeOutput = false },
   ref,
@@ -84,7 +82,7 @@ export const TerminalPrompt = forwardRef<TerminalPromptHandle, { actions: HostAc
   const area = useRef<HTMLDivElement>(null);
   const history = useRef<string[]>([]);
   const historyIndex = useRef(-1);
-  // Befehle sehen den Verlauf der Prompt-Zeile (history) zusätzlich zu den Aktionen des Hosts
+  // Commands see the prompt history in addition to the host actions
   const actions = useMemo<TerminalActions>(() => ({ ...host, history: () => [...history.current] }), [host]);
   const identity = useIdentity();
   const completionData = useCompletionData(actions);
@@ -96,7 +94,7 @@ export const TerminalPrompt = forwardRef<TerminalPromptHandle, { actions: HostAc
 
   useImperativeHandle(ref, () => ({ focus: () => input.current?.focus() }), []);
 
-  // Klick außerhalb der Zeile schließt die Ausgabe
+  // A click outside the prompt closes the output
   useEffect(() => {
     if (!output) return;
     const onDown = (event: PointerEvent) => {
@@ -183,7 +181,7 @@ export const TerminalPrompt = forwardRef<TerminalPromptHandle, { actions: HostAc
           <span className="term-path">~/{path}</span>
         </span>
         {status && (
-          <span className="term-seg term-seg-status" data-status={status} title={status === 'ok' ? 'Letzter Befehl erfolgreich' : 'Letzter Befehl fehlgeschlagen'}>
+          <span className="term-seg term-seg-status" data-status={status} title={status === 'ok' ? 'Last command succeeded' : 'Last command failed'}>
             {status === 'ok' ? '✓' : '✗'}
           </span>
         )}
@@ -195,7 +193,7 @@ export const TerminalPrompt = forwardRef<TerminalPromptHandle, { actions: HostAc
           id={id}
           className={`term-input${caretAtEnd ? ' caret-at-end' : ''}`}
           value={value}
-          aria-label="Befehl (help zeigt alle Befehle)"
+          aria-label="Command (help lists all commands)"
           aria-busy={busy}
           autoComplete="off"
           spellCheck={false}
@@ -216,13 +214,13 @@ export const TerminalPrompt = forwardRef<TerminalPromptHandle, { actions: HostAc
         </span>
       </span>
       {output && (
-        <div className={`term-output${typeOutput ? ' term-typing' : ''}`} role="log" aria-live="polite" aria-label="Ausgabe">
+        <div className={`term-output${typeOutput ? ' term-typing' : ''}`} role="log" aria-live="polite" aria-label="Output">
           <div className="term-out-line term-echo">
             <span className="term-tone-muted">$ </span>
             <span>{output.command}</span>
           </div>
           {output.blocks.map((block, i) => <Block key={i} block={block} index={i + 1} />)}
-          <div className="term-out-line term-tone-hint">Esc schließt</div>
+          <div className="term-out-line term-tone-hint">Esc closes</div>
         </div>
       )}
     </div>

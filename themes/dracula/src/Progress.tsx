@@ -1,13 +1,11 @@
-// Gleiche Datei in themes/dracula und themes/alucard (ein Test vergleicht beide)
+// Same file in themes/dracula and themes/alucard (a test compares both)
 import { useId } from 'react';
 import type { ProgressProps } from '@nullradix/theme-sdk';
 
 const RADIUS = 34;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-// Fortschritt wie der Standard-Ring im Ticket-Panel (gleiche Klassen, also gleiche Maße und Schrift), der Bogen läuft aber
-// von Purple nach Pink der Palette. Der Slot ist zugleich der Grund, warum NULLRADIX main.js lädt: ohne Slot im Manifest gälte
-// das Mermaid-Aussehen nicht.
+// Default ring with a purple-to-pink arc; this slot also makes the host load main.js for Mermaid
 export function DraculaProgress({ done, total, label, caption }: ProgressProps) {
   const gradient = 'dracula-ring-' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const percent = total > 0 ? Math.min(100, Math.max(0, Math.round((done / total) * 100))) : 0;

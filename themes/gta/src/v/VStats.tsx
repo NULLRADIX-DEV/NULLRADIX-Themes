@@ -7,15 +7,15 @@ import { useStatsDialog } from '../shared/useStatsDialog.js';
 type Category = 'general' | 'columns' | 'usage';
 
 const CATEGORIES: [Category, string][] = [
-  ['general', 'Allgemein'],
-  ['columns', 'Spalten'],
-  ['usage', 'Claude-Verbrauch'],
+  ['general', 'General'],
+  ['columns', 'Columns'],
+  ['usage', 'Claude usage'],
 ];
 
 const NEXT_ORDER: Blip['column'][] = ['blocked', 'in_progress', 'planned'];
 const MAX_SEGMENTS = 12;
 
-/** Segmentbalken wie in der Preview; `segments` Teile, gefüllt bis `value` (0..1) */
+/** Segmented bar like the preview; `segments` parts, filled up to `value` (0..1) */
 function StatBar({ value, segments = 5, color }: { value: number; segments?: number; color?: string }) {
   const style = { '--v-p': `${Math.round(Math.min(1, Math.max(0, value)) * 1000) / 10}%`, '--v-n': segments, '--v-c': color } as CSSProperties;
   return <span className="gta-v-statbar" style={style} aria-hidden="true" />;
@@ -31,32 +31,32 @@ function Row({ label, value, bar }: { label: string; value: ReactNode; bar?: Rea
   );
 }
 
-// Sterne als Zeichen; Screenreader hören die Stufe statt „schwarzer Stern“
+// Stars as characters; screen readers hear the level instead of "black star"
 function Wanted({ game }: { game: Game }) {
   const level = Math.max(0, Math.min(game.wanted, 5));
   return (
     <>
       <span aria-hidden="true">{'★'.repeat(level) || '–'}</span>
-      <span className="gta-sr">Stufe {level} von 5</span>
-      {game.loaded ? ` (${game.blocked} blockiert)` : null}
+      <span className="gta-sr">Level {level} of 5</span>
+      {game.loaded ? ` (${game.blocked} blocked)` : null}
     </>
   );
 }
 
-// Ohne Board-Stand stehen Striche statt 0 – sonst sähe es aus wie ein leeres Board
+// Dashes instead of 0 until the board loads, otherwise it would look like an empty board
 function General({ game }: { game: Game }) {
   const board = (value: ReactNode) => (game.loaded ? value : UNKNOWN);
   return (
     <>
-      <Row label="Tickets gesamt" value={board(game.total)} />
-      <Row label="Abgeschlossen" value={board(game.done)} />
-      <Row label="Offen" value={board(game.open)} />
-      <Row label="Blockiert" value={board(game.blocked)} />
-      <Row label="Fortschritt des Boards" value={board(formatPercent(game.boardProgress ?? 0))} bar={<StatBar value={game.boardProgress ?? 0} />} />
-      <Row label="Schritte erledigt" value={board(`${game.stepsDone} / ${game.stepsTotal}`)} />
-      <Row label="Offene Fragen" value={game.questions} />
-      <Row label="Fahndungslevel" value={<Wanted game={game} />} />
-      <Row label="Verdient insgesamt" value={game.loaded ? formatMoneyV(game.moneyShown) : MONEY_UNKNOWN_V} />
+      <Row label="Total tickets" value={board(game.total)} />
+      <Row label="Done" value={board(game.done)} />
+      <Row label="Open" value={board(game.open)} />
+      <Row label="Blocked" value={board(game.blocked)} />
+      <Row label="Board progress" value={board(formatPercent(game.boardProgress ?? 0))} bar={<StatBar value={game.boardProgress ?? 0} />} />
+      <Row label="Steps done" value={board(`${game.stepsDone} / ${game.stepsTotal}`)} />
+      <Row label="Open questions" value={game.questions} />
+      <Row label="Wanted level" value={<Wanted game={game} />} />
+      <Row label="Total earned" value={game.loaded ? formatMoneyV(game.moneyShown) : MONEY_UNKNOWN_V} />
     </>
   );
 }
@@ -78,20 +78,20 @@ function Columns({ game }: { game: Game }) {
 
 function Usage({ game }: { game: Game }) {
   if (game.quota5h === null && game.quota7d === null) {
-    return <p className="gta-v-stats-hint">Claude-Verbrauch ist gerade nicht verfügbar.</p>;
+    return <p className="gta-v-stats-hint">Claude usage is not available right now.</p>;
   }
   const rest = (label: string, value: number | null) => (
     <Row label={label} value={value === null ? '–' : formatPercent(value)} bar={<StatBar value={value ?? 0} />} />
   );
   return (
     <>
-      {rest('Rest 5 Stunden', game.quota5h)}
-      {rest('Rest 7 Tage', game.quota7d)}
+      {rest('5 hours left', game.quota5h)}
+      {rest('7 days left', game.quota7d)}
     </>
   );
 }
 
-// Bis zu drei offene Tickets: blockierte zuerst, dann in Arbeit, dann geplant
+// Up to three open tickets: blocked first, then in progress, then planned
 function nextTickets(blips: Blip[]): Blip[] {
   return NEXT_ORDER.flatMap((column) => blips.filter((blip) => blip.column === column)).slice(0, 3);
 }
@@ -102,10 +102,10 @@ function Checklist({ game }: { game: Game }) {
     <div className="gta-v-pane gta-v-checklist">
       <div className="gta-v-pct">
         {game.loaded ? formatPercent(game.boardProgress ?? 0) : UNKNOWN}
-        <small>{game.loaded ? `${game.done} von ${game.total} Tickets` : 'kein Board-Stand'}</small>
+        <small>{game.loaded ? `${game.done} of ${game.total} tickets` : 'board not loaded'}</small>
       </div>
       <StatBar value={game.boardProgress ?? 0} segments={Math.max(1, Math.min(game.total, MAX_SEGMENTS))} />
-      <h3>Als Nächstes</h3>
+      <h3>Up next</h3>
       {next.length ? (
         <ul>
           {next.map((blip) => (
@@ -115,15 +115,13 @@ function Checklist({ game }: { game: Game }) {
           ))}
         </ul>
       ) : (
-        <p>Nichts dringend – alles im Plan.</p>
+        <p>Nothing urgent – all on track.</p>
       )}
     </div>
   );
 }
 
-// Stats-Menü im Aufbau der Statistik-Seite des Pausenmenüs: links Kategorien, Mitte Zeilen, rechts die
-// 100-%-Checkliste. Fokus beim Öffnen hinein, Esc, Schließen oder ein Klick daneben schließen, danach Fokus zurück auf
-// `returnFocus`. Der Rahmen setzt den Dialog an die Stelle des Inhalts.
+// Stats dialog like the pause-menu statistics page; Esc, Close or an outside click closes it
 export function VStats({ returnFocus }: { returnFocus?: RefObject<HTMLElement | null> }) {
   const game = useGame();
   const [category, setCategory] = useState<Category>('general');
@@ -141,8 +139,8 @@ export function VStats({ returnFocus }: { returnFocus?: RefObject<HTMLElement | 
               {label}
             </button>
           ))}
-          <button type="button" className="gta-v-stats-close" aria-label="Stats schließen" onClick={close}>
-            Schließen <kbd>Esc</kbd>
+          <button type="button" className="gta-v-stats-close" aria-label="Close stats" onClick={close}>
+            Close <kbd>Esc</kbd>
           </button>
         </div>
         <div className="gta-v-stats-col">
@@ -155,7 +153,7 @@ export function VStats({ returnFocus }: { returnFocus?: RefObject<HTMLElement | 
           </div>
         </div>
         <div className="gta-v-stats-col">
-          <div className="gta-v-h">100-%-Checkliste</div>
+          <div className="gta-v-h">100% checklist</div>
           <Checklist game={game} />
         </div>
       </div>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Himmel nach Tageszeit: Phasengrenzen, feste Einstellung, Wechsel bei laufender Uhr und die Horizont-Ebene im Rahmen
+// Sky by time of day: phase bounds, fixed setting, change with a running clock, horizon in the shell
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
@@ -16,13 +16,13 @@ const at = (hours: number, minutes: number) => new Date(2026, 10, 10, hours, min
 
 function fakeHost(values: Record<string, boolean | string> = {}): ThemeHost {
   const parts = {
-    search: createElement('button', { type: 'button' }, 'teil-suche'),
-    boardSwitcher: createElement('span', null, 'teil-board'),
-    usage: createElement('span', null, 'teil-verbrauch'),
+    search: createElement('button', { type: 'button' }, 'part-search'),
+    boardSwitcher: createElement('span', null, 'part-board'),
+    usage: createElement('span', null, 'part-usage'),
     navItems: {},
-    outlet: createElement('span', null, 'teil-seite'),
-    connection: createElement('span', null, 'teil-banner'),
-    status: createElement('span', null, 'teil-status'),
+    outlet: createElement('span', null, 'part-page'),
+    connection: createElement('span', null, 'part-banner'),
+    status: createElement('span', null, 'part-status'),
   };
   return {
     nav: [],
@@ -43,7 +43,7 @@ function renderShell(values: Record<string, boolean | string> = {}) {
     createElement(
       ThemeHostProvider,
       { value: host },
-      createElement(SynthShell, { pid: 'p1', nav: null, content: createElement('main', null, 'seite'), parts: host.parts }),
+      createElement(SynthShell, { pid: 'p1', nav: null, content: createElement('main', null, 'page'), parts: host.parts }),
     ),
   );
 }
@@ -58,13 +58,13 @@ describe('skyPhase', () => {
     [17, 0, 'dusk'],
     [20, 59, 'dusk'],
     [21, 0, 'night'],
-  ] as const)('%i:%i Uhr ist %s', (hours, minutes, phase) => {
+  ] as const)('%i:%i is %s', (hours, minutes, phase) => {
     expect(skyPhase(at(hours, minutes))).toBe(phase);
   });
 });
 
 describe('useSkyPhase', () => {
-  it('folgt bei „auto“ der laufenden Uhr', () => {
+  it('follows the running clock with "auto"', () => {
     vi.useFakeTimers();
     vi.setSystemTime(at(20, 59));
     const { result } = renderHook(() => useSkyPhase('auto'));
@@ -75,7 +75,7 @@ describe('useSkyPhase', () => {
     expect(result.current).toBe('night');
   });
 
-  it('eine feste Einstellung gewinnt gegen die Uhrzeit', () => {
+  it('a fixed setting wins over the clock', () => {
     vi.useFakeTimers();
     vi.setSystemTime(at(23, 0));
     const { result } = renderHook(() => useSkyPhase('day'));
@@ -87,8 +87,8 @@ describe('useSkyPhase', () => {
   });
 });
 
-describe('Horizont im Rahmen', () => {
-  it('rendert die Ebene hinter dem Inhalt und setzt data-synth-sky', () => {
+describe('Horizon in the shell', () => {
+  it('renders the layer behind the content and sets data-synth-sky', () => {
     const { unmount } = renderShell({ sky: 'night' });
     const horizon = document.querySelector('.synth-body > .synth-horizon') as HTMLElement;
     expect(horizon).toBeTruthy();
@@ -100,7 +100,7 @@ describe('Horizont im Rahmen', () => {
     expect(document.documentElement.getAttribute('data-synth-sky')).toBeNull();
   });
 
-  it('lässt die Ebene bei Horizont „Aus“ weg', () => {
+  it('omits the layer when Horizon is "Off"', () => {
     renderShell({ horizon: 'off' });
     expect(document.querySelector('.synth-horizon')).toBeNull();
   });

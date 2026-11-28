@@ -1,5 +1,4 @@
-// Hintergrund wie im Titelbildschirm: die 6 Panorama-Bilder als Würfel um den Betrachter, langsam drehend (theme.css).
-// Ohne Ressourcen bleiben die Seiten leer und der Erdbraun-Verlauf darunter ist zu sehen.
+// Title-screen backdrop: 6 panorama images as a slowly spinning cube; no assets = gradient shows
 const FACES = ['front', 'right', 'back', 'left', 'top', 'bottom'] as const;
 
 export function Panorama() {

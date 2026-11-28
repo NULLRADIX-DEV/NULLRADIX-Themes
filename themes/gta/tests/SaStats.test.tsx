@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Stats-Menü im Stil San Andreas: Dialog mit Statistik, Revierkarte und Zahlen aus echten Daten
+// San Andreas stats menu: dialog with statistics, turf map and numbers from real data
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -15,69 +15,69 @@ const dialog = () => screen.getByRole('dialog', { name: 'Stats' });
 const open = (over: Partial<Game> = {}) => renderWithGame(<SaStats />, fakeGame({ statsOpen: true, ...over }));
 const panel = (title: string) => within(dialog()).getByRole('heading', { name: title }).closest('section') as HTMLElement;
 const stats = () =>
-  [...panel('Statistik').querySelectorAll('.gta-sa-stat')].map((stat) => [
+  [...panel('Statistics').querySelectorAll('.gta-sa-stat')].map((stat) => [
     stat.querySelector('.gta-sa-stat-name')?.textContent,
     stat.querySelector('.gta-sa-stat-value')?.textContent,
     (stat.querySelector('.gta-sa-sbar') as HTMLElement).style.getPropertyValue('--sa-p'),
   ]);
 const numbers = () =>
-  Object.fromEntries([...panel('Zahlen').querySelectorAll('.gta-sa-st')].map((row) => [row.querySelector('span')?.textContent, row.querySelector('b')?.textContent]));
+  Object.fromEntries([...panel('Numbers').querySelectorAll('.gta-sa-st')].map((row) => [row.querySelector('span')?.textContent, row.querySelector('b')?.textContent]));
 
 describe('SaStats', () => {
-  it('ist ein modaler Dialog „Stats“ mit Prüfmarke und holt den Fokus hinein', () => {
+  it('is a modal "Stats" dialog with a marker and pulls focus inside', () => {
     open();
     expect(dialog().getAttribute('aria-modal')).toBe('true');
     expect(dialog().getAttribute('data-gta-part')).toBe('stats');
     expect(dialog().contains(document.activeElement)).toBe(true);
   });
 
-  it('„Statistik“: Respekt, Gesundheit, Panzerung und Schritte als Balken mit Zahl', () => {
+  it('"Statistics": respect, health, armor and steps as bars with a number', () => {
     open({ quota5h: 0.62, quota7d: 0.81 });
     expect(stats()).toEqual([
-      ['Respekt', '29 %', '29%'],
-      ['Gesundheit', '62 % frei', '62%'],
-      ['Panzerung', '81 % frei', '81%'],
-      ['Schritte', '3/12', '25%'],
+      ['Respect', '29 %', '29%'],
+      ['Health', '62 % free', '62%'],
+      ['Armor', '81 % free', '81%'],
+      ['Steps', '3/12', '25%'],
     ]);
   });
 
-  it('ohne Board-Stand Striche statt 0 in Statistik und Zahlen, Bekanntes bleibt', () => {
+  it('without board data dashes instead of 0 in Statistics and Numbers, known values stay', () => {
     open({ loaded: false, total: 0, done: 0, open: 0, blocked: 0, boardProgress: null, stepsDone: 0, stepsTotal: 0, wanted: 0, moneyShown: 0, quota5h: 0.5 });
     expect(stats()).toEqual([
-      ['Respekt', '–', '0%'],
-      ['Gesundheit', '50 % frei', '50%'],
-      ['Panzerung', '82 % frei', '82%'],
-      ['Schritte', '–', '0%'],
+      ['Respect', '–', '0%'],
+      ['Health', '50 % free', '50%'],
+      ['Armor', '82 % free', '82%'],
+      ['Steps', '–', '0%'],
     ]);
     expect(numbers()).toEqual({
-      'Tickets gesamt': '–',
-      Abgeschlossen: '–',
-      Offen: '–',
-      Blockiert: '–',
-      'Offene Fragen': '1',
-      Fahndungslevel: '0',
-      'Verdient insgesamt': '$--------',
+      'Total tickets': '–',
+      Done: '–',
+      Open: '–',
+      Blocked: '–',
+      'Open questions': '1',
+      'Wanted level': '0',
+      'Total earned': '$--------',
     });
   });
 
-  it('„Statistik“ ohne Werte: Striche und leere Balken', () => {
+  it('"Statistics" without values: dashes and empty bars', () => {
     open({ boardProgress: null, quota5h: null, quota7d: null, stepsDone: 0, stepsTotal: 0 });
     expect(stats()).toEqual([
-      ['Respekt', '–', '0%'],
-      ['Gesundheit', '–', '0%'],
-      ['Panzerung', '–', '0%'],
-      ['Schritte', '0/0', '0%'],
+      ['Respect', '–', '0%'],
+      ['Health', '–', '0%'],
+      ['Armor', '–', '0%'],
+      ['Steps', '0/0', '0%'],
     ]);
   });
 
-  it('„Reviere“: je Spalte ein Gebiet in der Spaltenfarbe, leere gedimmt, Legende mit Titel und Anzahl', () => {
+  it('"Turfs": one area per column in its color, empty ones dimmed, legend with title and count', () => {
     const game = fakeGame({ statsOpen: true });
     renderWithGame(<SaStats />, game);
-    const turfs = [...panel('Reviere').querySelectorAll<SVGElement>('[data-turf]')];
+    const turfs = [...panel('Turfs').querySelectorAll<SVGElement>('[data-turf]')];
     expect(turfs.map((turf) => turf.getAttribute('data-turf'))).toEqual(game.columns.map((column) => column.id));
     for (const turf of turfs) expect(turf.getAttribute('fill')).toBe(`var(--gta-c-${turf.getAttribute('data-turf')})`);
     expect(turfs.filter((turf) => turf.hasAttribute('data-empty')).map((turf) => turf.getAttribute('data-turf'))).toEqual(['in_planning']);
-    expect([...panel('Reviere').querySelectorAll('.gta-sa-legend li')].map((li) => li.textContent)).toEqual([
+    expect([...panel('Turfs').querySelectorAll('.gta-sa-legend li')].map((li) => li.textContent)).toEqual([
       'Backlog 1',
       'Waiting 1',
       'In planning 0',
@@ -88,29 +88,29 @@ describe('SaStats', () => {
     ]);
   });
 
-  it('„Zahlen“: Kennzahlen des Boards, Fahndungslevel und Verdienst', () => {
+  it('"Numbers": board figures, wanted level and earnings', () => {
     open({ wanted: 1 });
     expect(numbers()).toEqual({
-      'Tickets gesamt': '7',
-      Abgeschlossen: '2',
-      Offen: '5',
-      Blockiert: '1',
-      'Offene Fragen': '1',
-      Fahndungslevel: '1',
-      'Verdient insgesamt': '$00087500',
+      'Total tickets': '7',
+      Done: '2',
+      Open: '5',
+      Blocked: '1',
+      'Open questions': '1',
+      'Wanted level': '1',
+      'Total earned': '$00087500',
     });
   });
 
-  it('Esc und der Schließen-Knopf schließen das Menü', () => {
+  it('Esc and the Close button close the menu', () => {
     const game = fakeGame({ statsOpen: true });
     renderWithGame(<SaStats />, game);
     fireEvent.keyDown(dialog(), { key: 'Escape' });
     expect(game.setStatsOpen).toHaveBeenLastCalledWith(false);
-    fireEvent.click(within(dialog()).getByRole('button', { name: 'Stats schließen' }));
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Close stats' }));
     expect(game.setStatsOpen).toHaveBeenCalledTimes(2);
   });
 
-  it('ein Seitenwechsel schließt das Menü', () => {
+  it('navigating to another page closes the menu', () => {
     const game = fakeGame({ statsOpen: true });
     const host = fakeHost();
     const wrap = (g: Game): ReactElement => (
@@ -127,7 +127,7 @@ describe('SaStats', () => {
     expect(game.setStatsOpen).toHaveBeenCalledWith(false);
   });
 
-  it('im Rahmen: öffnet über den Stats-Eintrag und gibt den Fokus danach dorthin zurück', () => {
+  it('in the frame: opens from the Stats entry and returns focus there afterwards', () => {
     const host = fakeHost();
     const wrap = (game: Game): ReactElement => (
       <ThemeHostProvider value={host}>

@@ -15,7 +15,7 @@ interface Bar {
   empty: string;
 }
 
-// Straßenkarte der Preview: Wasser oben rechts, Häuserblöcke, Straßen, eine markierte Route, Norden oben links
+// Preview street map: water top right, blocks, streets, a marked route, north mark top left
 function Streets() {
   return (
     <>
@@ -54,7 +54,6 @@ function Blips({ blips }: { blips: Blip[] }) {
   );
 }
 
-// Spieler-Pfeil und Nordmarke
 function Marks() {
   return (
     <>
@@ -85,15 +84,14 @@ function Meter({ bar }: { bar: Bar }) {
   );
 }
 
-// Minimap unten links: eckige Karte mit den offenen Tickets als Blips (blockierte blinken), als Ganzes ein Link zum
-// Board. Darunter Fortschritt des Boards und die beiden Claude-Kontingente als Balken.
+// Minimap: open tickets as blips (blocked ones blink), links to the board; progress and quota bars
 export function VMinimap() {
   const { blips, open, loaded, boardProgress, quota5h, quota7d } = useGame();
-  const noBoard = loaded ? 'Fortschritt des Boards: noch keine Tickets' : 'Fortschritt des Boards: kein Board-Stand';
+  const noBoard = loaded ? 'Board progress: no tickets yet' : 'Board progress: board not loaded';
   const bars: Bar[] = [
-    { label: 'BOARD', name: 'Fortschritt des Boards', value: loaded ? boardProgress : null, color: 'var(--gta-ok)', empty: noBoard },
-    { label: '5 STD', name: 'Claude: Rest des 5-Stunden-Kontingents', value: quota5h, color: 'var(--gta-c-planned)', empty: 'Claude-Verbrauch nicht verfügbar' },
-    { label: '7 T', name: 'Claude: Rest des 7-Tage-Kontingents', value: quota7d, color: 'var(--gta-warn)', empty: 'Claude-Verbrauch nicht verfügbar' },
+    { label: 'BOARD', name: 'Board progress', value: loaded ? boardProgress : null, color: 'var(--gta-ok)', empty: noBoard },
+    { label: '5 HRS', name: 'Claude: 5-hour quota left', value: quota5h, color: 'var(--gta-c-planned)', empty: 'Claude usage not available' },
+    { label: '7 D', name: 'Claude: 7-day quota left', value: quota7d, color: 'var(--gta-warn)', empty: 'Claude usage not available' },
   ];
   return (
     <div className="gta-v-radar" data-gta-part="radar">
@@ -105,7 +103,7 @@ export function VMinimap() {
               <Blips blips={blips} />
               <Marks />
             </svg>
-            <span className="gta-sr">{loaded ? `Minimap: ${openTickets(open)}, zum Board` : 'Minimap, zum Board'}</span>
+            <span className="gta-sr">{loaded ? `Minimap: ${openTickets(open)}, to the board` : 'Minimap, to the board'}</span>
           </>
         )}
       </NavLink>

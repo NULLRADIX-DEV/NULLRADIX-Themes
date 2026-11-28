@@ -3,14 +3,14 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { synthMermaid } from '../src/mermaid.js';
 import synthwaveTheme from '../src/main.js';
 
-const VARIABLEN = ['--synth-bg', '--synth-bg-deep', '--synth-surface', '--synth-fg', '--synth-magenta', '--synth-cyan', '--synth-violet'];
+const VARIABLES = ['--synth-bg', '--synth-bg-deep', '--synth-surface', '--synth-fg', '--synth-magenta', '--synth-cyan', '--synth-violet'];
 
 afterEach(() => {
-  for (const name of VARIABLEN) document.documentElement.style.removeProperty(name);
+  for (const name of VARIABLES) document.documentElement.style.removeProperty(name);
 });
 
 describe('synthMermaid', () => {
-  it('nutzt theme base und Exo 2 als Schrift', () => {
+  it('uses theme base and Exo 2 as the font', () => {
     const look = synthMermaid();
     expect(look.theme).toBe('base');
     expect(look.fontFamily).toContain('Exo 2');
@@ -18,7 +18,7 @@ describe('synthMermaid', () => {
     expect(look.themeVariables?.darkMode).toBe(true);
   });
 
-  it('fällt ohne gesetzte Variablen auf die Outrun-Werte zurück', () => {
+  it('falls back to the Outrun values without set variables', () => {
     const look = synthMermaid();
     expect(look.themeVariables?.lineColor).toBe('#22e6ff');
     expect(look.themeVariables?.primaryBorderColor).toBe('#22e6ff');
@@ -31,11 +31,11 @@ describe('synthMermaid', () => {
     expect(look.themeCSS).toContain('#22e6ff');
   });
 
-  it('übernimmt die gesetzten --synth-* Farben in Variablen und themeCSS', () => {
-    const stil = document.documentElement.style;
-    stil.setProperty('--synth-cyan', '#123456');
-    stil.setProperty('--synth-magenta', '#654321');
-    stil.setProperty('--synth-bg', '#010203');
+  it('applies the set --synth-* colors to variables and themeCSS', () => {
+    const style = document.documentElement.style;
+    style.setProperty('--synth-cyan', '#123456');
+    style.setProperty('--synth-magenta', '#654321');
+    style.setProperty('--synth-bg', '#010203');
     const look = synthMermaid();
     expect(look.themeVariables?.lineColor).toBe('#123456');
     expect(look.themeVariables?.nodeBorder).toBe('#123456');
@@ -47,7 +47,7 @@ describe('synthMermaid', () => {
     expect(look.themeCSS).not.toContain('#22e6ff');
   });
 
-  it('liefert themeCSS mit Regeln für Knoten, Kanten und Pfeilspitzen', () => {
+  it('returns themeCSS with rules for nodes, edges and arrowheads', () => {
     const css = synthMermaid().themeCSS ?? '';
     expect(css).toContain('.node rect');
     expect(css).toContain('.node polygon');
@@ -59,7 +59,7 @@ describe('synthMermaid', () => {
     expect(css).toContain('Orbitron');
   });
 
-  it('ist im Theme als mermaid eingetragen', () => {
+  it('is registered in the theme as mermaid', () => {
     expect(synthwaveTheme.mermaid).toBe(synthMermaid);
   });
 });

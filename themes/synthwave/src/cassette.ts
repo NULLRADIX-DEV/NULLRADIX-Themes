@@ -1,13 +1,11 @@
-// Die Kassette im Deck: Seite A oder B. Umdrehen geht über „SIDE A“ in der Titelliste oder von selbst per Auto-Reverse
-// (Bandzähler mit VHS, nach 45 Minuten wie bei einer C90). Seite B ist die Nachtfahrt: der Himmel wird Nacht, die Titel
-// heißen B1, B2 … Die Seite bleibt über das Neuladen hinaus liegen (localStorage), wie eine Kassette im Deck.
+// Cassette side A/B, flipped via SIDE A or auto-reverse; kept in localStorage, side B = night drive
 import { useEffect, useState } from 'react';
 
 export type CassetteSide = 'A' | 'B';
 
 export const SIDE_KEY = 'nullradix-synthwave-side';
 
-/** Spielzeit einer Seite bei einer C90 (ms); danach dreht Auto-Reverse die Kassette */
+/** Play time of one C90 side (ms); then auto-reverse flips the cassette */
 export const SIDE_MS = 45 * 60 * 1000;
 
 const listeners = new Set<() => void>();
@@ -27,23 +25,22 @@ function snapshot(): CassetteSide {
   return current;
 }
 
-/** Legt die Seite fest und merkt sie sich */
+/** Sets the side and persists it */
 export function setSide(side: CassetteSide): void {
   current = side;
   try {
     window.localStorage.setItem(SIDE_KEY, side);
   } catch {
-    // privates Fenster: dann nur für diese Sitzung
+    // private window: keep it for this session only
   }
   for (const listener of listeners) listener();
 }
 
-/** Dreht die Kassette um */
 export function flipSide(): void {
   setSide(snapshot() === 'A' ? 'B' : 'A');
 }
 
-/** Nur für Tests: vergisst die gemerkte Seite */
+/** Tests only: forgets the remembered side */
 export function resetSide(): void {
   current = null;
 }
@@ -53,7 +50,7 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-/** Aktuelle Seite der Kassette (folgt jedem Umdrehen) */
+/** Current cassette side (follows every flip) */
 export function useCassetteSide(): CassetteSide {
   const [side, setState] = useState<CassetteSide>(snapshot);
   useEffect(() => {
@@ -64,7 +61,7 @@ export function useCassetteSide(): CassetteSide {
   return side;
 }
 
-/** Bevorzugt der Nutzer reduzierte Bewegung? (ohne matchMedia: nein) */
+/** Does the user prefer reduced motion? (no matchMedia: no) */
 export function reducedMotion(): boolean {
   try {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;

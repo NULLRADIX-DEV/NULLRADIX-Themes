@@ -1,65 +1,65 @@
 import type { NavIconName } from '@nullradix/theme-sdk';
 
-/** Farbe eines Ausgabeteils; die Farben selbst stehen in theme.css */
+/** Color of an output cell; the colors themselves live in theme.css */
 export type OutputTone = 'plain' | 'muted' | 'error' | 'ok' | 'id' | 'dir' | 'highlight';
 
-/** Teil einer Ausgabezeile */
+/** Part of an output line */
 export interface OutputCell {
   text: string;
   tone?: OutputTone;
 }
 
-/** Ausgabe: eine Zeile aus Teilen hintereinander oder eine Tabelle mit ausgerichteten Spalten */
+/** Output: a line of cells in a row, or a table with aligned columns */
 export type OutputBlock = { kind: 'line'; cells: OutputCell[] } | { kind: 'table'; rows: OutputCell[][] };
 
-/** Board, wie es die Befehle kennen */
+/** Board as the commands see it */
 export interface TerminalBoard {
   id: string;
   name: string;
-  /** Anzeigename des Projekts */
+  /** Display name of the project */
   project: string;
-  /** Schlüssel des Projekts für die Board-Wahl */
+  /** Project key for choosing the board */
   projectKey: string;
   active: boolean;
 }
 
-/** Bereich der Hauptnavigation, wie ihn der Host gerade zeigt */
+/** Section of the main navigation as the host currently shows it */
 export interface TerminalSection {
   id: NavIconName;
   label: string;
   badge?: number;
 }
 
-/** Was die Befehle in der Oberfläche auslösen und lesen können (umgesetzt mit den Hooks des Theme-SDK) */
+/** What commands can trigger and read in the UI (implemented with the theme SDK hooks) */
 export interface TerminalActions {
   /** Path without a leading slash, such as `board/t/ARC-0001` (route /board?ticket=ARC-0001) */
   path(): string;
-  /** Bereiche der Hauptnavigation samt Zählern */
+  /** Sections of the main navigation with their counters */
   sections(): TerminalSection[];
   go(path: string): void;
   openTicket(id: string): void;
-  /** Öffnet die globale Suche des Hosts (ohne Suchtext, den reicht das SDK nicht weiter) */
+  /** Opens the host's global search (without a query: the SDK does not pass one on) */
   search(): void;
   /** Whether the host has a global search (the 2.0 host has none) */
   searchAvailable(): boolean;
   boards(): TerminalBoard[];
   switchBoard(board: TerminalBoard): void;
-  /** Eingestelltes Farbschema (data-theme-mode), z. B. „system“ oder „terminal“ */
+  /** Selected color scheme (data-theme-mode), e.g. "system" or "terminal" */
   theme(): string | null;
   setTheme(mode: string): Promise<void>;
-  /** Claude-Nutzung in Prozent (5 h und 7 Tage); null, wenn ausgeschaltet oder nicht verfügbar */
+  /** Claude usage in percent (5 h and 7 days); null when turned off or unavailable */
   usage(): TerminalUsage | null;
-  /** Bisher abgeschickte Befehle, ältester zuerst */
+  /** Commands submitted so far, oldest first */
   history(): string[];
 }
 
-/** Claude-Nutzung, wie sie fetch zeigt */
+/** Claude usage as fetch shows it */
 export interface TerminalUsage {
   fiveHour: number | null;
   sevenDay: number | null;
 }
 
-/** Vorschläge für die Ergänzung, die nicht fest im Code stehen */
+/** Completion candidates that are not hard-coded */
 export interface CompletionData {
   boards: string[];
 }
@@ -78,20 +78,20 @@ interface ThemeName extends Named {
 
 interface Command {
   name: string;
-  /** Weitere Namen, z. B. neofetch für fetch */
+  /** Other names, e.g. neofetch for fetch */
   aliases?: string[];
   usage: string;
   summary: string;
-  /** Längere Beschreibung und Beispiele für man */
+  /** Longer description and examples for man */
   details?: string[];
   examples?: string[];
-  /** Nicht in help und in der Ergänzung (Easter Eggs) */
+  /** Hidden from help and completion (easter eggs) */
   hidden?: boolean;
   run(args: string[], actions: TerminalActions): Promise<OutputBlock[] | null> | OutputBlock[] | null;
   pool?(data: CompletionData): string[];
 }
 
-// Pages of the main navigation; the first name is shown, the others are German aliases
+// Pages of the main navigation; the first name is shown, the rest are older aliases that still work
 export const TERMINAL_SECTIONS: Section[] = [
   { route: 'board', names: ['board'] },
   { route: 'inbox', names: ['inbox', 'aufgaben'] },
@@ -119,29 +119,29 @@ const table = (rows: OutputCell[][]): OutputBlock => ({ kind: 'table', rows });
 
 const fail = (message: string, hint?: string): OutputBlock[] => [line(text(message, 'error')), ...(hint ? [line(text(hint, 'muted'))] : [])];
 
-// Kleinbuchstaben, Leerraum als Bindestrich: so lassen sich Namen tippen und ergänzen
+// Lowercase with dashes for whitespace, so names can be typed and completed
 export function slug(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, '-');
 }
 
-// Zerlegt eine Eingabe in Wörter; Text in Anführungszeichen bleibt ein Wort
+// Splits input into words; quoted text stays one word
 export function parseLine(input: string): string[] {
   return [...input.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]!);
 }
 
-// Erster Eintrag, dessen Name genau passt, sonst der erste, dessen Name so anfängt
+// First entry with an exact name match, else the first whose name starts with the input
 function findNamed<T extends Named>(list: T[], input: string): T | undefined {
   const wanted = input.toLowerCase();
   return list.find((item) => item.names.includes(wanted)) ?? list.find((item) => item.names.some((name) => name.startsWith(wanted)));
 }
 
-// Eindeutiger Tippname je Board; bei gleichen Namen mit dem Projekt davor
+// Unique typeable name per board; duplicate names get the project prefixed
 export function boardKey(board: TerminalBoard, all: TerminalBoard[]): string {
   const name = slug(board.name);
   return all.filter((b) => slug(b.name) === name).length > 1 ? `${slug(board.project)}/${name}` : name;
 }
 
-// Übergeordneter Pfad für „cd ..“; ganz oben bleibt das Board
+// Parent path for "cd .."; at the top it stays on the board
 export function parentPath(path: string): string {
   const parts = path.split('/').filter(Boolean);
   if (parts[0] === 'board' && parts[1] === 't') return 'board';
@@ -151,43 +151,43 @@ export function parentPath(path: string): string {
 const help: Command = {
   name: 'help',
   usage: 'help',
-  summary: 'diese Hilfe',
-  details: ['Listet alle Befehle mit Kurzbeschreibung. Ausführlich zu einem Befehl: man <befehl>.'],
+  summary: 'show this help',
+  details: ['Lists all commands with a short description. For details on one command: man <command>.'],
   run: () => [table(COMMANDS.filter((c) => !c.hidden).map((c) => [text(c.usage, 'ok'), text(c.summary, 'muted')]))],
 };
 
 const man: Command = {
   name: 'man',
-  usage: 'man <befehl>',
-  summary: 'Anleitung zu einem Befehl',
+  usage: 'man <command>',
+  summary: 'show the manual page of a command',
   examples: ['man cd', 'man fetch'],
   pool: () => COMMANDS.filter((c) => !c.hidden).map((c) => c.name),
   run: ([name]) => {
-    if (!name) return fail('man: welcher Befehl? z. B. man cd');
+    if (!name) return fail('man: what manual page do you want? e.g. man cd');
     const command = commandNamed(name);
-    if (!command || command.hidden) return fail(`man: kein Eintrag für ${name}`, 'help zeigt alle Befehle');
+    if (!command || command.hidden) return fail(`man: no manual entry for ${name}`, 'help lists all commands');
     return [
       line(text(`${command.name.toUpperCase()}(1)`, 'highlight')),
-      line(text('ÜBERSICHT', 'dir')),
+      line(text('SYNOPSIS', 'dir')),
       line(text(`  ${command.usage}`, 'ok')),
-      ...(command.aliases?.length ? [line(text(`  auch: ${command.aliases.join(', ')}`, 'muted'))] : []),
-      line(text('BESCHREIBUNG', 'dir')),
+      ...(command.aliases?.length ? [line(text(`  aliases: ${command.aliases.join(', ')}`, 'muted'))] : []),
+      line(text('DESCRIPTION', 'dir')),
       ...[command.summary, ...(command.details ?? [])].map((d) => line(text(`  ${d}`))),
-      ...(command.examples?.length ? [line(text('BEISPIELE', 'dir')), ...command.examples.map((e) => line(text('  $ ', 'muted'), text(e)))] : []),
+      ...(command.examples?.length ? [line(text('EXAMPLES', 'dir')), ...command.examples.map((e) => line(text('  $ ', 'muted'), text(e)))] : []),
     ];
   },
 };
 
 const cd: Command = {
   name: 'cd',
-  usage: 'cd <bereich> · cd .. · cd ~',
-  summary: 'Bereich wechseln',
+  usage: 'cd <section> · cd .. · cd ~',
+  summary: 'change section',
   details: [
-    'Bereiche: board, inbox (aufgaben), dashboard, questions (fragen), sessions, settings (einstellungen).',
-    'Ein Anfang genügt, solange er eindeutig ist; cd .. geht eine Stufe nach oben, cd ~ zurück aufs Board.',
+    'Sections: board, inbox, dashboard, questions, sessions, settings.',
+    'A unique prefix is enough; cd .. goes up one level, cd ~ goes back to the board.',
   ],
   examples: ['cd inbox', 'cd sess', 'cd ..'],
-  pool: () => TERMINAL_SECTIONS.flatMap((s) => s.names),
+  pool: () => TERMINAL_SECTIONS.map((s) => s.names[0]!),
   run: ([target = '~'], actions) => {
     if (target === '~' || target === '/') {
       actions.go('board');
@@ -198,7 +198,7 @@ const cd: Command = {
       return null;
     }
     const section = findNamed(TERMINAL_SECTIONS, target.replace(/^~?\//, '').replace(/\/$/, ''));
-    if (!section) return fail(`cd: kein solcher Bereich: ${target}`, `Bereiche: ${TERMINAL_SECTIONS.map((s) => s.names[0]).join('  ')}`);
+    if (!section) return fail(`cd: no such section: ${target}`, `sections: ${TERMINAL_SECTIONS.map((s) => s.names[0]).join('  ')}`);
     actions.go(section.route);
     return null;
   },
@@ -207,7 +207,7 @@ const cd: Command = {
 const ls: Command = {
   name: 'ls',
   usage: 'ls',
-  summary: 'Bereiche mit Zählern auflisten',
+  summary: 'list sections with counters',
   run: (_args, actions) => {
     const shown = actions.sections();
     const rows = TERMINAL_SECTIONS.flatMap((s) => {
@@ -215,18 +215,18 @@ const ls: Command = {
       if (!item) return [];
       return [[text(`${s.names[0]}/`, 'dir'), text(item.label, 'muted'), ...(item.badge ? [text(`[${item.badge}]`, 'error')] : [])]];
     });
-    return rows.length ? [table(rows)] : [line(text('Keine Bereiche.', 'muted'))];
+    return rows.length ? [table(rows)] : [line(text('no sections', 'muted'))];
   },
 };
 
 const open: Command = {
   name: 'open',
   usage: 'open <ID>',
-  summary: 'Ticket öffnen (die ID allein genügt)',
+  summary: 'open a ticket (the id alone works too)',
   examples: ['open ARC-0042', 'ARC-0042'],
   run: ([id], actions) => {
-    if (!id) return fail('open: Ticket-ID fehlt, z. B. open ARC-0042');
-    if (!TICKET_ID.test(id)) return fail(`open: keine Ticket-ID: ${id}`);
+    if (!id) return fail('open: missing ticket id, e.g. open ARC-0042');
+    if (!TICKET_ID.test(id)) return fail(`open: not a ticket id: ${id}`);
     actions.openTicket(id.toUpperCase());
     return null;
   },
@@ -235,9 +235,9 @@ const open: Command = {
 const find: Command = {
   name: 'find',
   usage: 'find',
-  summary: 'Suche öffnen (nur wenn der Host eine hat)',
+  summary: 'open search (only if the host has one)',
   run: (_args, actions) => {
-    if (!actions.searchAvailable()) return fail('find: Dieser Host hat keine Suche.');
+    if (!actions.searchAvailable()) return fail('find: This host has no search.');
     actions.search();
     return null;
   },
@@ -246,20 +246,20 @@ const find: Command = {
 const board: Command = {
   name: 'board',
   usage: 'board [name]',
-  summary: 'Boards zeigen oder wechseln',
-  details: ['Ohne Namen listet board alle Boards, das aktive mit *. Gleiche Namen bekommen das Projekt davor.'],
+  summary: 'list or switch boards',
+  details: ['Without a name, board lists all boards, the active one marked with *. Duplicate names get the project prefixed.'],
   examples: ['board', 'board sprint'],
   pool: (data) => data.boards,
   run: (args, actions) => {
     const boards = actions.boards();
     const wanted = args.join(' ');
     if (!wanted) {
-      if (!boards.length) return [line(text('Keine Boards.', 'muted'))];
+      if (!boards.length) return [line(text('no boards', 'muted'))];
       return [table(boards.map((b) => [text(`${b.active ? '*' : ' '} ${boardKey(b, boards)}`, b.active ? 'ok' : 'plain'), text(b.project, 'muted')]))];
     }
     const named = boards.map((b) => ({ board: b, names: [boardKey(b, boards), slug(b.name)] }));
     const match = findNamed(named, slug(wanted));
-    if (!match) return fail(`board: unbekannt: ${wanted}`, `Boards: ${named.map((n) => n.names[0]).join('  ')}`);
+    if (!match) return fail(`board: unknown board: ${wanted}`, `boards: ${named.map((n) => n.names[0]).join('  ')}`);
     actions.switchBoard(match.board);
     return [line(text(`board → ${match.names[0]}`, 'ok'))];
   },
@@ -268,39 +268,39 @@ const board: Command = {
 const theme: Command = {
   name: 'theme',
   usage: 'theme [name]',
-  summary: 'Farbschema zeigen oder wechseln',
-  details: ['Wechselt zu einem eingebauten Theme (nullradix, system, light, dark). Die Einstellungen des Terminals stehen unter Settings.'],
-  examples: ['theme', 'theme dunkel'],
-  pool: () => TERMINAL_THEMES.flatMap((t) => t.names),
+  summary: 'list or switch the color scheme',
+  details: ['Switches to a built-in theme (nullradix, system, light, dark). The terminal\'s own options are under Settings.'],
+  examples: ['theme', 'theme dark'],
+  pool: () => TERMINAL_THEMES.map((t) => t.names[0]!),
   run: async ([name], actions) => {
     const current = actions.theme();
     if (!name) return [table(TERMINAL_THEMES.map((t) => [text(`${t.mode === current ? '*' : ' '} ${t.names[0]}`, t.mode === current ? 'ok' : 'plain')]))];
     const match = findNamed(TERMINAL_THEMES, name);
-    if (!match) return fail(`theme: unbekannt: ${name}`, `Farbschemata: ${TERMINAL_THEMES.map((t) => t.names[0]).join('  ')}`);
+    if (!match) return fail(`theme: unknown theme: ${name}`, `themes: ${TERMINAL_THEMES.map((t) => t.names[0]).join('  ')}`);
     await actions.setTheme(match.mode);
-    return [line(text(`Farbschema → ${match.names[0]}`, 'ok'))];
+    return [line(text(`theme → ${match.names[0]}`, 'ok'))];
   },
 };
 
 const clear: Command = {
   name: 'clear',
   usage: 'clear',
-  summary: 'Ausgabe schließen (auch Esc oder Strg+L)',
+  summary: 'close the output (also Esc or Ctrl+L)',
   run: () => null,
 };
 
 const top: Command = {
   name: 'top',
   usage: 'top',
-  summary: 'laufende Sessions zeigen',
-  details: ['Springt zur Seite Sessions.'],
+  summary: 'show running sessions',
+  details: ['Jumps to the Sessions page.'],
   run: (_args, actions) => {
     actions.go('sessions');
     return null;
   },
 };
 
-// Schriftzug „nullradix“ (figlet, Schrift „standard“)
+// "nullradix" lettering (figlet, font "standard")
 const LOGO = [
   String.raw` _ __   _____  ___   _ ___ `,
   String.raw`| '_ \ / _ \ \/ / | | / __|`,
@@ -314,17 +314,17 @@ const fetch: Command = {
   name: 'fetch',
   aliases: ['neofetch'],
   usage: 'fetch',
-  summary: 'Überblick: Board, offene Zähler, Claude-Nutzung',
+  summary: 'overview: board, open counters, Claude usage',
   examples: ['fetch'],
   run: (_args, actions) => {
     const active = actions.boards().find((b) => b.active);
     const counts = actions.sections().filter((s) => s.badge).map((s) => `${s.id} ${s.badge}`);
     const usage = actions.usage();
     const info: [string, string][] = [
-      ['board', active ? `${slug(active.name)} · ${active.project}` : 'keins'],
-      ['pfad', `~/${actions.path()}`],
-      ['offen', counts.length ? counts.join(' · ') : 'nichts offen'],
-      ['claude', usage ? `5h ${percent(usage.fiveHour)} · 7d ${percent(usage.sevenDay)}` : 'aus'],
+      ['board', active ? `${slug(active.name)} · ${active.project}` : 'none'],
+      ['path', `~/${actions.path()}`],
+      ['open', counts.length ? counts.join(' · ') : 'nothing'],
+      ['claude', usage ? `5h ${percent(usage.fiveHour)} · 7d ${percent(usage.sevenDay)}` : 'off'],
       ['theme', actions.theme() ?? 'system'],
       ['shell', 'nullradix-terminal 2.0.0'],
     ];
@@ -340,15 +340,15 @@ const fetch: Command = {
 const history: Command = {
   name: 'history',
   usage: 'history',
-  summary: 'bisherige Befehle (↑↓ blättert)',
+  summary: 'list previous commands (↑↓ browses them)',
   run: (_args, actions) => {
     const entries = actions.history();
-    if (!entries.length) return [line(text('Noch keine Befehle.', 'muted'))];
+    if (!entries.length) return [line(text('no commands yet', 'muted'))];
     return [table(entries.map((entry, i) => [text(String(i + 1).padStart(4), 'muted'), text(entry)]))];
   },
 };
 
-// Kuh von cowsay; die Sprechblase davor ist so breit wie der Text
+// The cowsay cow; the speech bubble above it is as wide as the text
 const COW = [
   String.raw`        \   ^__^`,
   String.raw`         \  (oo)\_______`,
@@ -360,10 +360,10 @@ const COW = [
 const cowsay: Command = {
   name: 'cowsay',
   usage: 'cowsay [text]',
-  summary: 'eine Kuh sagt etwas',
-  examples: ['cowsay Muh!'],
+  summary: 'make a cow say something',
+  examples: ['cowsay Moo!'],
   run: (args) => {
-    const said = args.join(' ') || 'Muh.';
+    const said = args.join(' ') || 'Moo.';
     const bubble = [` ${'_'.repeat(said.length + 2)}`, `< ${said} >`, ` ${'-'.repeat(said.length + 2)}`];
     return [...bubble, ...COW].map((l) => line(text(l)));
   },
@@ -372,26 +372,25 @@ const cowsay: Command = {
 const sudo: Command = {
   name: 'sudo',
   usage: 'sudo',
-  summary: 'Root-Rechte',
+  summary: 'root privileges',
   hidden: true,
-  run: () => [line(text('Nice try.', 'error')), line(text('Hier gibt es keine Root-Rechte – nur Tickets.', 'muted'))],
+  run: () => [line(text('Nice try.', 'error')), line(text('No root here, only tickets.', 'muted'))],
 };
 
 const COMMANDS: Command[] = [help, man, cd, ls, open, find, board, theme, top, fetch, history, cowsay, clear, sudo];
 
-// Befehl zu einem getippten Namen oder Zweitnamen
 function commandNamed(name: string): Command | undefined {
   const wanted = name.toLowerCase();
   return COMMANDS.find((c) => c.name === wanted || c.aliases?.includes(wanted));
 }
 
-// Führt eine Eingabe aus; null schließt die Ausgabe, sonst die Zeilen der Ausgabe
+// Runs one input line; null closes the output, otherwise the blocks to show
 export async function runCommand(input: string, actions: TerminalActions): Promise<OutputBlock[] | null> {
   const [name, ...args] = parseLine(input);
   if (!name) return null;
   if (TICKET_ID.test(name) && args.length === 0) return open.run([name], actions);
   const command = commandNamed(name);
-  if (!command) return fail(`command not found: ${name}`, 'help zeigt alle Befehle');
+  if (!command) return fail(`command not found: ${name}`, 'help lists all commands');
   try {
     return await command.run(args, actions);
   } catch (error) {
@@ -399,7 +398,7 @@ export async function runCommand(input: string, actions: TerminalActions): Promi
   }
 }
 
-// Vollständige Eingaben, die zum Getippten passen: erst Befehle, nach dem Befehl dessen Argumente
+// Full inputs matching what was typed: command names first, then that command's arguments
 export function completions(value: string, data: CompletionData): string[] {
   const match = /^(\S*)(\s+)(.*)$/.exec(value);
   if (!match) {
@@ -412,7 +411,7 @@ export function completions(value: string, data: CompletionData): string[] {
   return [...new Set(pool)].filter((c) => c.toLowerCase().startsWith(prefix)).map((c) => `${name}${gap}${c}`);
 }
 
-// Längster gemeinsamer Anfang mehrerer Vorschläge (ohne Groß-/Kleinschreibung), in der Schreibweise des ersten
+// Longest case-insensitive common prefix of the candidates, spelled as in the first one
 export function commonPrefix(values: string[]): string {
   if (!values.length) return '';
   return values.reduce((common, value) => {

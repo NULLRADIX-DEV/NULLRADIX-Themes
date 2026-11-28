@@ -4,8 +4,7 @@ import { Win95Frame } from './Win95Frame.js';
 import { WIN95_CORE_ICONS, WIN95_NAV_ICONS, Win95Icon } from './Win95Icons.js';
 import type { ThemeDefinition } from '@nullradix/theme-sdk';
 
-// Schema „Windows 95“: Desktop mit Fenster, Startmenü und Taskleiste statt Seitenleiste, Pixel-Symbole auch in Docs,
-// Leerzustand und an der Textauswahl, Diagramme wie erhabene Knöpfe
+// Windows 95 scheme: desktop window, Start menu and taskbar instead of a sidebar, pixel icons
 const win95Theme: ThemeDefinition = {
   id: 'win95',
   slots: {

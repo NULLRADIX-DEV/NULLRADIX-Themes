@@ -3,10 +3,9 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const SRC = join(import.meta.dirname, '..', 'src');
-// Spezifizierer aus import/export … from, Seiteneffekt-Import und dynamischem import()
+// Specifiers from import/export … from, side-effect imports and dynamic import()
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*)['"]([^'"]+)['"]/g;
 
-// Alle .ts/.tsx-Dateien unter einem Ordner
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -15,7 +14,7 @@ function sources(dir: string): string[] {
   });
 }
 
-// Erlaubt sind React, das Theme-SDK und Dateien des Pakets unter src/
+// Allowed: React, the theme SDK and package files under src/
 export function violations(files: Array<{ path: string; text: string }>): string[] {
   return files.flatMap(({ path, text }) =>
     [...text.matchAll(SPECIFIER)]
@@ -31,16 +30,16 @@ export function violations(files: Array<{ path: string; text: string }>): string
 
 const FILES = sources(SRC);
 
-describe('Grenze des Terminal-Themes', () => {
-  it('findet die Dateien des Themes', () => {
+describe('Terminal theme boundary', () => {
+  it('finds the theme files', () => {
     expect(FILES.map((path) => relative(SRC, path))).toContain('main.tsx');
   });
 
-  it('importiert nur React, das Theme-SDK und eigene Dateien', () => {
+  it('imports only React, the theme SDK and its own files', () => {
     expect(violations(FILES.map((path) => ({ path, text: readFileSync(path, 'utf8') })))).toEqual([]);
   });
 
-  it('meldet fremde Importe mit Datei und Import', () => {
+  it('reports foreign imports with file and import', () => {
     const path = join(SRC, 'Probe.tsx');
     const text = "import { NavLink } from 'react-router-dom';\nimport type { X } from '../../../packages/web/src/components/BoardProjectSwitcher.js';\nimport { TerminalFrame } from './TerminalFrame.js';\nconst lazy = import('../tests/helper.js');";
     expect(violations([{ path, text }])).toEqual([

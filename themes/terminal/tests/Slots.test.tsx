@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Slots Progress, StartAnimation und Mermaid des Terminal-Themes
+// Progress, StartAnimation and Mermaid slots of the terminal theme
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { BOOT_HOLD_MS, BOOT_KEY, BOOT_STEP_MS, BootScreen, LAST_LOGIN_KEY, rememberBoot } from '../src/BootScreen.js';
@@ -13,15 +13,15 @@ afterEach(() => {
 });
 
 describe('Slot Progress', () => {
-  it('zeigt einen Balken aus Zeichen mit Zähler und ist ein Fortschrittsbalken', () => {
-    render(<TerminalProgress done={5} total={10} label="Fortschritt der Schritte" caption="Schritte erledigt" />);
-    const bar = screen.getByRole('progressbar', { name: 'Fortschritt der Schritte' });
+  it('shows a character bar with a counter and is a progressbar', () => {
+    render(<TerminalProgress done={5} total={10} label="Step progress" caption="steps done" />);
+    const bar = screen.getByRole('progressbar', { name: 'Step progress' });
     expect(bar.getAttribute('aria-valuenow')).toBe('5');
     expect(bar.getAttribute('aria-valuemax')).toBe('10');
-    expect(bar.textContent).toBe('[#####·····]5/10Schritte erledigt');
+    expect(bar.textContent).toBe('[#####·····]5/10steps done');
   });
 
-  it('bleibt bei 0 von 0 leer und läuft nie über', () => {
+  it('stays empty at 0 of 0 and never overflows', () => {
     const { rerender } = render(<TerminalProgress done={0} total={0} label="p" caption="" />);
     expect(screen.getByRole('progressbar').textContent).toContain('[··········]');
     rerender(<TerminalProgress done={12} total={10} label="p" caption="" />);
@@ -32,20 +32,20 @@ describe('Slot Progress', () => {
 describe('Slot StartAnimation', () => {
   beforeEach(() => vi.useFakeTimers());
 
-  it('zeigt Boot-Meldungen und endet nach dem letzten Schritt von selbst', () => {
+  it('shows boot messages and ends by itself after the last step', () => {
     const onDone = vi.fn();
     render(<BootScreen onDone={onDone} />);
     expect(screen.getByTestId('term-boot').textContent).toContain('_ __');
     act(() => vi.advanceTimersByTime(BOOT_STEP_MS * 2));
     expect(screen.getAllByText(/Started/)).toHaveLength(2);
     act(() => vi.advanceTimersByTime(BOOT_STEP_MS * 4));
-    expect(screen.getByText(/Willkommen bei NULLRADIX/)).toBeTruthy();
+    expect(screen.getByText(/Welcome to NULLRADIX/)).toBeTruthy();
     expect(onDone).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(BOOT_HOLD_MS));
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('endet sofort bei einer Taste, nur einmal', () => {
+  it('ends at once on a key press, only once', () => {
     const onDone = vi.fn();
     render(<BootScreen onDone={onDone} />);
     fireEvent.keyDown(window, { key: 'x' });
@@ -54,7 +54,7 @@ describe('Slot StartAnimation', () => {
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
-  it('zeigt beim nächsten Start den letzten Login', () => {
+  it('shows the last login on the next start', () => {
     window.localStorage.setItem(LAST_LOGIN_KEY, '2026-11-09T08:15:00.000Z');
     render(<BootScreen onDone={() => undefined} />);
     act(() => vi.advanceTimersByTime(BOOT_STEP_MS * 6));
@@ -62,7 +62,7 @@ describe('Slot StartAnimation', () => {
     expect(window.localStorage.getItem(LAST_LOGIN_KEY)).not.toBe('2026-11-09T08:15:00.000Z');
   });
 
-  it('läuft nicht, wenn die Einstellung sie ausschaltet', () => {
+  it('does not run when the setting turns it off', () => {
     rememberBoot(false);
     expect(window.localStorage.getItem(BOOT_KEY)).toBe('off');
     const onDone = vi.fn();
@@ -73,7 +73,7 @@ describe('Slot StartAnimation', () => {
 });
 
 describe('Mermaid', () => {
-  it('nimmt das Schema „base“ mit den Farben und der Schrift des Themes', () => {
+  it('uses the "base" theme with the colors and font of the theme', () => {
     document.documentElement.style.setProperty('--accent', '#bd93f9');
     document.documentElement.style.setProperty('--font-mono', "'JetBrains Mono', monospace");
     const look = terminalMermaid();

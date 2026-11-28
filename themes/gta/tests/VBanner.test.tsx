@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Banner über dem Inhalt: Mission Passed, Busted, Wasted; Klick oder Esc schließt
+// Banner over the content: Mission Passed, Busted, Wasted; click or Esc closes it
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import type { GameEvent } from '../src/data/events.js';
@@ -11,62 +11,62 @@ afterEach(cleanup);
 const banner = () => document.querySelector('[data-gta-part="banner"]') as HTMLElement | null;
 const wordmarks = () => [...banner()!.querySelectorAll('[data-wordmark]')].map((wm) => wm.getAttribute('data-wordmark'));
 
-const PASSED: GameEvent = { kind: 'passed', ticketId: 'NOVA-0003', title: 'Kasse', reward: 40_000 };
-const BUSTED: GameEvent = { kind: 'busted', ticketId: 'NOVA-0004', title: 'Zahlungsanbieter', reason: 'Zugang zur Sandbox fehlt' };
+const PASSED: GameEvent = { kind: 'passed', ticketId: 'NOVA-0003', title: 'Checkout', reward: 40_000 };
+const BUSTED: GameEvent = { kind: 'busted', ticketId: 'NOVA-0004', title: 'Payment provider', reason: 'Sandbox access missing' };
 
 describe('VBanner', () => {
-  it('ohne Banner steht nur die leere Statushülle', () => {
+  it('without a banner only the empty status wrapper is rendered', () => {
     renderWithGame(<VBanner />);
     expect(banner()).toBeNull();
     expect(screen.getByRole('status').textContent).toBe('');
   });
 
-  it('Mission Passed: Wortmarke, Titel in Schreibschrift, Auftrag und Belohnung mit Haken, Medaille und Respect', () => {
+  it('Mission Passed: wordmark, script title, job and reward with check marks, medal and Respect', () => {
     renderWithGame(<VBanner />, fakeGame({ banner: PASSED }));
     expect(screen.getByRole('status').contains(banner())).toBe(true);
     expect(banner()!.getAttribute('data-kind')).toBe('passed');
     expect(wordmarks()).toEqual(['missionPassed', 'respect']);
     expect(screen.getByRole('img', { name: 'Mission Passed' })).toBeTruthy();
-    expect(banner()!.querySelector('.gta-v-banner-title')?.textContent).toBe('Kasse');
+    expect(banner()!.querySelector('.gta-v-banner-title')?.textContent).toBe('Checkout');
     const rows = [...banner()!.querySelectorAll('.gta-v-result')].map((row) => [
       row.querySelector('span')?.textContent,
       row.querySelector('b')?.textContent,
       row.querySelector('.gta-v-check') !== null,
     ]);
     expect(rows).toEqual([
-      ['Auftrag', 'NOVA-0003', true],
-      ['Belohnung', '$40.000', true],
+      ['Job', 'NOVA-0003', true],
+      ['Reward', '$40,000', true],
     ]);
     expect(banner()!.querySelector('.gta-v-medal')).not.toBeNull();
   });
 
-  it('Busted: Wortmarke, Titel und Blockiert-Grund', () => {
+  it('Busted: wordmark, title and blocked reason', () => {
     renderWithGame(<VBanner />, fakeGame({ banner: BUSTED }));
     expect(wordmarks()).toEqual(['busted']);
     expect(screen.getByRole('img', { name: 'Busted' })).toBeTruthy();
-    expect(banner()!.querySelector('.gta-v-banner-title')?.textContent).toBe('Zahlungsanbieter');
-    expect(banner()!.textContent).toContain('Zugang zur Sandbox fehlt');
+    expect(banner()!.querySelector('.gta-v-banner-title')?.textContent).toBe('Payment provider');
+    expect(banner()!.textContent).toContain('Sandbox access missing');
   });
 
-  it('Busted ohne Grund lässt die Zeile weg', () => {
+  it('Busted without a reason leaves out the line', () => {
     renderWithGame(<VBanner />, fakeGame({ banner: { ...BUSTED, reason: null } }));
     expect(banner()!.querySelector('.gta-v-banner-text')).toBeNull();
   });
 
-  it('Wasted: Wortmarke und Hinweis auf das Kontingent', () => {
+  it('Wasted: wordmark and a note about the quota', () => {
     renderWithGame(<VBanner />, fakeGame({ banner: { kind: 'wasted' } }));
     expect(wordmarks()).toEqual(['wasted']);
-    expect(banner()!.textContent).toContain('5-Stunden-Kontingent aufgebraucht');
+    expect(banner()!.textContent).toContain('5-hour quota used up');
   });
 
-  it('Klick auf das Band schließt das Banner', () => {
+  it('a click on the band closes the banner', () => {
     const game = fakeGame({ banner: PASSED });
     renderWithGame(<VBanner />, game);
     fireEvent.click(banner()!.querySelector('.gta-v-band')!);
     expect(game.dismissBanner).toHaveBeenCalledTimes(1);
   });
 
-  it('Esc schließt das Banner, ohne die Taste abzufangen; andere Tasten nicht', () => {
+  it('Esc closes the banner without swallowing the key; other keys do not', () => {
     const game = fakeGame({ banner: BUSTED });
     renderWithGame(<VBanner />, game);
     const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
@@ -79,7 +79,7 @@ describe('VBanner', () => {
     expect(esc.defaultPrevented).toBe(false);
   });
 
-  it('ein Esc, das schon ein Dialog verarbeitet hat, lässt das Banner stehen', () => {
+  it('an Esc already handled by a dialog leaves the banner up', () => {
     const game = fakeGame({ banner: BUSTED });
     renderWithGame(<VBanner />, game);
     const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });

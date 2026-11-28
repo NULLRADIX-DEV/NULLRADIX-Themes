@@ -1,13 +1,11 @@
-// Symbole des Terminal-Themes: Glyphen aus „Symbols Nerd Font Mono“ (Teilmenge in assets/fonts/term-symbols.woff2)
-// oder schlichte Unicode-Zeichen, je nach Einstellung „Symbole“. Wer hier eine Glyphe ergänzt, muss die Schrift neu
-// schneiden (Codepoints in GLYPHS.nerd, siehe Kommentar in theme.css).
+// Nerd Font glyphs (subset in assets/fonts/term-symbols.woff2) or Unicode; new ones need a new subset
 import type { IconName, NavIconName } from '@nullradix/theme-sdk';
 import { useTerminalSettings, type TerminalSettings } from './settings.js';
 
-/** Alle Symbole, die das Theme zeigt: Navigation, Kern-Symbole und Statuszeile */
+/** All icons the theme shows: navigation, core icons and status line */
 export type GlyphName = NavIconName | IconName | 'clock' | 'claude';
 
-// Nerd-Font-Name als Kommentar (glyphnames.json von Nerd Fonts), Codepoint als Zeichen
+// Nerd Font name as comment (from glyphnames.json), codepoint as the character
 const NERD: Record<GlyphName, string> = {
   board: '\u{f0db}', // nf-fa-columns
   dashboard: '\u{f056e}', // nf-md-view_dashboard
@@ -32,7 +30,7 @@ const NERD: Record<GlyphName, string> = {
   claude: '\u{f167a}', // nf-md-robot_outline
 };
 
-// Ersatz ohne Symbolschrift; U+FE0E hält Zeichen wie ⚙ als Text statt als Emoji
+// Fallback without the symbol font; U+FE0E keeps characters like ⚙ as text, not emoji
 const UNICODE: Record<GlyphName, string> = {
   board: '▦',
   dashboard: '◫',
@@ -59,12 +57,12 @@ const UNICODE: Record<GlyphName, string> = {
 
 export const GLYPHS = { nerd: NERD, unicode: UNICODE } as const;
 
-/** Zeichen eines Symbols je Einstellung; null bei „keine“ */
+/** Character of an icon for the setting; null for "off" */
 export function glyphFor(name: GlyphName, mode: TerminalSettings['icons']): string | null {
   return mode === 'off' ? null : GLYPHS[mode][name];
 }
 
-/** Ein Symbol als Text; Farbe und Schrift setzt theme.css über data-glyph */
+/** An icon as text; theme.css sets color and font via data-glyph */
 export function TermGlyph({ name }: { name: GlyphName }) {
   const { icons } = useTerminalSettings();
   const glyph = glyphFor(name, icons);

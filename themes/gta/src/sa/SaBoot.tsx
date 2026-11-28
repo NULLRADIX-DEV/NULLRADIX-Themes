@@ -3,19 +3,18 @@ import { Wordmark } from '../shared/Wordmark.js';
 import { useBoot, useTip } from '../shared/useBoot.js';
 import { SaSceneArt } from './SaScene.js';
 
-/** Tipps im Ton von San Andreas; einer erscheint zufällig */
+/** Tips in the tone of San Andreas; one is picked at random */
 export const TIPS = [
-  'Erledigte Aufträge bringen Respekt. Respekt bringt Fortschritt.',
-  'Jedes blockierte Ticket ist ein Fahndungsstern. Lös den Blocker, dann verschwindet er.',
-  'Alles, was der Agent tun musste, war dem verdammten Plan zu folgen.',
-  'Klingelt das Handy, hat ein Agent eine Frage. Y nimmt an, N lässt sie liegen.',
-  'Das Radar zeigt jedes offene Ticket als Blip in der Farbe seiner Spalte.',
-  'Geld gibt es für abgenommene Tickets, nicht für angefangene.',
-  'Unter „Stats“ steht, wie viel Respekt du dir auf diesem Board schon verdient hast.',
+  'Finished missions earn respect. Respect earns progress.',
+  'Every blocked ticket is a wanted star. Clear the blocker and it goes away.',
+  'All the agent had to do was follow the damn plan.',
+  'When the phone rings, an agent has a question. Y answers, N lets it wait.',
+  'The radar shows every open ticket as a blip in the color of its column.',
+  'Money comes for accepted tickets, not for started ones.',
+  'Check "Stats" to see how much respect you have earned on this board.',
 ];
 
-// Ladebildschirm im Stil San Andreas: der Vorort bei Sonnenuntergang, langsam herangezoomt, unten rechts die Wortmarke
-// mit „Board“ in der gotischen Schrift, unten links ein Tipp und der Ladebalken. Ablauf, Abbruch und Schalter: useBoot.
+// Timing, cancelling and the on/off setting live in useBoot
 export function SaBoot({ onDone }: StartAnimationProps) {
   const enabled = useBoot(onDone);
   const tip = useTip(TIPS);

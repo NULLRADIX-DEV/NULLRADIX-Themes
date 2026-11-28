@@ -1,7 +1,7 @@
-// Gleiche Datei in themes/dracula und themes/alucard (ein Test vergleicht beide); nur palette.ts unterscheidet sich
+// Same file in themes/dracula and themes/alucard (a test compares both); only palette.ts differs
 import type { MermaidLook } from '@nullradix/theme-sdk';
 
-/** Palettenwerte für die Diagramme; theme.css setzt sie als --dracula-<name> */
+/** Palette values for the diagrams; theme.css sets them as --dracula-<name> */
 export interface DraculaPalette {
   bg: string;
   'bg-deep': string;
@@ -19,21 +19,20 @@ export interface DraculaPalette {
   yellow: string;
 }
 
-// Wert einer CSS-Variable auf <html> (beim Zeichnen sind Theme und Farbschema gesetzt); ohne Wert der Rückfall
+// CSS variable on <html> (theme and scheme are set when drawing), else the fallback
 function cssVar(name: string, fallback: string): string {
   if (typeof document === 'undefined') return fallback;
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 }
 
-/** Palette aus theme.css, fehlende Werte aus `fallback` */
+/** Palette from theme.css, missing values from `fallback` */
 export function readPalette(fallback: DraculaPalette): DraculaPalette {
   const out = {} as DraculaPalette;
   for (const key of Object.keys(fallback) as (keyof DraculaPalette)[]) out[key] = cssVar(`--dracula-${key}`, fallback[key]);
   return out;
 }
 
-// Mermaid in Dracula-Farben: Knoten mit Purple-Rand, Kanten in Cyan, Notizen in Yellow, Kreisdiagramme und Git-Graphen in
-// den sieben Akzentfarben; Schrift wie in der App. Farben als feste Werte, weil im SVG die Variablen nicht sicher gelten.
+// Mermaid in Dracula colours; literal values since CSS variables do not reliably apply in the SVG
 export function draculaMermaid(fallback: DraculaPalette, darkMode: boolean): MermaidLook {
   const p = readPalette(fallback);
   const font = cssVar('--font-sans', 'system-ui, sans-serif');
@@ -53,7 +52,7 @@ export function draculaMermaid(fallback: DraculaPalette, darkMode: boolean): Mer
       fontSize: '14px',
       background: p.bg,
       textColor: p.fg,
-      // Flussdiagramme, Zustände, Klassen
+      // Flowcharts, state and class diagrams
       mainBkg: p.node,
       primaryColor: p.node,
       primaryTextColor: p.fg,
@@ -71,11 +70,11 @@ export function draculaMermaid(fallback: DraculaPalette, darkMode: boolean): Mer
       clusterBkg: p['bg-deep'],
       clusterBorder: p.comment,
       titleColor: p.fg,
-      // Notizen
+      // Notes
       noteBkgColor: p.note,
       noteBorderColor: p.yellow,
       noteTextColor: p.fg,
-      // Sequenzdiagramme
+      // Sequence diagrams
       actorBkg: p.node,
       actorBorder: p.purple,
       actorTextColor: p.fg,
@@ -107,7 +106,7 @@ export function draculaMermaid(fallback: DraculaPalette, darkMode: boolean): Mer
       critBorderColor: p.red,
       todayLineColor: p.orange,
       gridColor: p.current,
-      // Kreisdiagramme und Git-Graphen
+      // Pie charts and git graphs
       ...scale,
       pieStrokeColor: p.bg,
       pieOuterStrokeColor: p.comment,
@@ -116,7 +115,7 @@ export function draculaMermaid(fallback: DraculaPalette, darkMode: boolean): Mer
       pieLegendTextColor: p.fg,
       commitLabelColor: p.fg,
       commitLabelBackground: p.node,
-      // Fehler
+      // Errors
       errorBkgColor: p.red,
       errorTextColor: p.bg,
     },

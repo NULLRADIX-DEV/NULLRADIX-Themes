@@ -1,4 +1,4 @@
-// Einstieg des Minecraft-Themes: Vite baut daraus dist/main.js (ESM); React und das SDK liefert NULLRADIX zur Laufzeit
+// Theme entry: Vite builds dist/main.js (ESM); NULLRADIX provides React and the SDK at runtime
 import type { ThemeDefinition } from '@nullradix/theme-sdk';
 import { MinecraftShell } from './MinecraftShell.js';
 import { NavIcon } from './NavIcon.js';

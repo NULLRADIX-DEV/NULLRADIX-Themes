@@ -1,5 +1,4 @@
-// Slot „Shell“ im Stil des Minecraft-Titelbildschirms: Panorama im Hintergrund, Kopfzeile mit den Bausteinen des Hosts,
-// die Seite in einem Panel, unten die Hotbar als Hauptnavigation; „Menü“ bzw. Esc öffnet das Titelmenü.
+// Shell slot as Minecraft title screen: panorama, host header, page panel, hotbar; Esc opens the menu
 import { BoardSwitcher, ConnectionStatus, Outlet, SearchButton, UsageMeter, useNav, type ShellProps } from '@nullradix/theme-sdk';
 import { useEffect, useRef, useState } from 'react';
 import { McText } from './BitmapText.js';
@@ -15,17 +14,17 @@ import { useMinecraftResources } from './resources.js';
 export function MinecraftShell({ parts }: ShellProps) {
   const resources = useMinecraftResources();
   const active = useNav().find((item) => item.active);
-  // Ohne offene Seite zeigt die Shell den Titelbildschirm
+  // Without an open page the shell shows the title screen
   const [menuOpen, setMenuOpen] = useState(!active);
-  // Ton beim Öffnen nur, wenn der Nutzer das Menü öffnet, nicht beim Titelbildschirm ohne Seite
+  // Open sound only when the user opens the menu, not for the page-less title screen
   const [menuSound, setMenuSound] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const title = active?.label ?? 'NULLRADIX';
 
-  // Wechsel des Ziels schließt das Menü
+  // Changing the target closes the menu
   useEffect(() => setMenuOpen(!active), [active?.id]);
 
-  // Esc außerhalb von Feldern und Dialogen öffnet das Titelmenü wie im Spiel
+  // Esc outside fields and dialogs opens the title menu like in game
   useEffect(() => {
     if (menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -59,7 +58,7 @@ export function MinecraftShell({ parts }: ShellProps) {
             aria-expanded={menuOpen}
             onClick={() => (menuOpen ? closeMenu(false) : openMenu())}
           >
-            Menü
+            Menu
           </McButton>
           <McText className="mc-header-title">NULLRADIX</McText>
           <div className="mc-header-parts">
@@ -70,7 +69,7 @@ export function MinecraftShell({ parts }: ShellProps) {
           </div>
         </header>
         {menuOpen && <TitleMenu onClose={closeMenu} sound={menuSound} />}
-        {/* Bleibt beim offenen Menü eingehängt, damit die Seite ihren Zustand behält */}
+        {/* Stays mounted while the menu is open so the page keeps its state */}
         <section className="mc-panel" aria-label={title} hidden={menuOpen}>
           <h2 className="mc-panel-title">
             <McText>{title}</McText>

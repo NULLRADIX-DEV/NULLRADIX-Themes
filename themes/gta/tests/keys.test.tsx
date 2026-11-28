@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Cheats und Tasten: ein keydown-Lauscher auf window, Felder bleiben unberührt, nie preventDefault
+// Cheats and keys: one window keydown listener, fields untouched, never preventDefault
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHEATS, cheatProgress, matchCheat, useGameKeys, type CheatId } from '../src/shared/keys.js';
@@ -11,7 +11,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-// Drückt Tasten auf target (Standard: body); ein String sind einzelne Zeichen, eine Liste benannte Tasten wie „Tab“
+// Presses keys on target (default body); a string is single chars, a list is named keys like 'Tab'
 function press(keys: string | string[], init: KeyboardEventInit = {}, target: EventTarget = document.body): KeyboardEvent[] {
   return (typeof keys === 'string' ? [...keys] : keys).map((key) => {
     const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
@@ -28,8 +28,8 @@ function setup(cheats = true, keys?: Record<string, () => void>) {
   return { onCheat, ...hook };
 }
 
-describe('Cheat-Codes', () => {
-  it('kennt alle Codes', () => {
+describe('Cheat codes', () => {
+  it('knows all codes', () => {
     expect(CHEATS).toEqual({
       HESOYAM: 'money',
       TURTLE: 'money',
@@ -40,7 +40,7 @@ describe('Cheat-Codes', () => {
     });
   });
 
-  it('cheatProgress: längstes Ende, das Anfang eines Codes ist', () => {
+  it('cheatProgress: longest tail that starts a code', () => {
     expect(cheatProgress('')).toBe(0);
     expect(cheatProgress('Q')).toBe(0);
     expect(cheatProgress('H')).toBe(1);
@@ -50,7 +50,7 @@ describe('Cheat-Codes', () => {
     expect(cheatProgress('HESX')).toBe(0);
   });
 
-  it('matchCheat: endet der Puffer mit einem Code?', () => {
+  it('matchCheat: does the buffer end with a code?', () => {
     expect(matchCheat('QQHESOYAM')).toBe('money');
     expect(matchCheat('LAWYERUP')).toBe('clear');
     expect(matchCheat('FUGITIVE')).toBe('wanted');
@@ -60,23 +60,23 @@ describe('Cheat-Codes', () => {
 });
 
 describe('useGameKeys', () => {
-  it('löst jeden Code aus, auch in Kleinbuchstaben, und leert danach den Puffer', () => {
+  it('triggers every code, also in lower case, and clears the buffer afterwards', () => {
     const { onCheat } = setup();
     for (const code of Object.keys(CHEATS)) press(code.toLowerCase());
     expect(onCheat.mock.calls.map((c) => c[0])).toEqual(['money', 'money', 'clear', 'clear', 'wanted', 'wanted']);
-    // „TURTLE“ endet mit E, „E“ allein startet keinen neuen Code mit dem alten Puffer
+    // 'TURTLE' ends with E; that E alone starts no new code from the old buffer
     press('HESOYA');
     press('M');
     expect(onCheat).toHaveBeenCalledTimes(7);
   });
 
-  it('mit cheats = false keine Cheats', () => {
+  it('no cheats with cheats = false', () => {
     const { onCheat } = setup(false);
     press('HESOYAM');
     expect(onCheat).not.toHaveBeenCalled();
   });
 
-  it('nach 3 s Pause ist der Puffer leer', () => {
+  it('empties the buffer after a 3 s pause', () => {
     const { onCheat } = setup();
     press('HESO');
     act(() => vi.advanceTimersByTime(3000));
@@ -88,7 +88,7 @@ describe('useGameKeys', () => {
     expect(onCheat).toHaveBeenCalledWith('money');
   });
 
-  it('ignoriert Felder, Modifikatoren, Nicht-Buchstaben und bereits behandelte Ereignisse', () => {
+  it('ignores fields, modifiers, non-letters and already handled events', () => {
     const { onCheat } = setup();
     const input = document.body.appendChild(document.createElement('input'));
     const area = document.body.appendChild(document.createElement('textarea'));
@@ -104,27 +104,27 @@ describe('useGameKeys', () => {
     press('HESOYAM', { metaKey: true });
     press('HESOYAM', { repeat: true });
     expect(onCheat).not.toHaveBeenCalled();
-    // contenteditable="false" ist kein Feld
+    // contenteditable="false" is not a field
     const plain = document.body.appendChild(document.createElement('div'));
     plain.setAttribute('contenteditable', 'false');
     press('HESOYAM', {}, plain);
     expect(onCheat).toHaveBeenCalledTimes(1);
     onCheat.mockClear();
-    // Bereits behandelt: zählt nicht, der Code bleibt unvollständig
+    // Already handled: does not count, the code stays incomplete
     press('HESO');
     const handled = new KeyboardEvent('keydown', { key: 'Y', bubbles: true, cancelable: true });
     handled.preventDefault();
     act(() => void document.body.dispatchEvent(handled));
     press('AM');
     expect(onCheat).not.toHaveBeenCalled();
-    // Nicht-Buchstaben unterbrechen nichts, zählen aber auch nicht
+    // Non-letters interrupt nothing but do not count either
     press('HESO');
     press(['Shift', '1', 'ä', 'Enter']);
     press('YAM');
     expect(onCheat).toHaveBeenCalledTimes(1);
   });
 
-  it('ruft nie preventDefault, auch nicht bei Cheats und Tasten', () => {
+  it('never calls preventDefault, not even for cheats and keys', () => {
     const q = vi.fn();
     setup(true, { q });
     const events = [...press('HESOYAM'), ...press('q'), ...press(['Tab', 'ArrowLeft', 'Enter'])];
@@ -132,7 +132,7 @@ describe('useGameKeys', () => {
     expect(q).toHaveBeenCalledTimes(1);
   });
 
-  it('Tasten: Kleinbuchstabe → Aktion, auch bei gedrückter Umschalttaste', () => {
+  it('keys: lower-case letter → action, also with Shift held', () => {
     const q = vi.fn();
     const e = vi.fn();
     setup(true, { q, e });
@@ -142,27 +142,27 @@ describe('useGameKeys', () => {
     expect(e).toHaveBeenCalledTimes(1);
   });
 
-  it('Ausnahme: Buchstaben mitten in einem Cheat lösen keine Aktion aus', () => {
+  it('exception: letters in the middle of a cheat trigger no action', () => {
     const q = vi.fn();
     const e = vi.fn();
     setup(true, { q, e });
-    press('HESOYAM'); // E an Stelle 2
-    press('AEZAKMI'); // E an Stelle 2
-    press('TURTLE'); // E am Ende
+    press('HESOYAM'); // E at position 2
+    press('AEZAKMI'); // E at position 2
+    press('TURTLE'); // E at the end
     expect(e).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(3000));
-    press('XE'); // kein Cheat-Anfang
+    press('XE'); // no cheat start
     expect(e).toHaveBeenCalledTimes(1);
   });
 
-  it('ohne Cheats gilt die Ausnahme nicht', () => {
+  it('the exception does not apply without cheats', () => {
     const e = vi.fn();
     setup(false, { e });
     press('HESOYAM');
     expect(e).toHaveBeenCalledTimes(1);
   });
 
-  it('ruht, solange ein Dialog des Kerns offen ist – auch mit Fokus auf einem Knopf oder auf body', () => {
+  it('rests while a core dialog is open, also with focus on a button or on body', () => {
     const q = vi.fn();
     const { onCheat } = setup(true, { q });
     const dialog = document.body.appendChild(document.createElement('div'));
@@ -180,7 +180,7 @@ describe('useGameKeys', () => {
     expect(q).toHaveBeenCalledTimes(1);
   });
 
-  it('ruht bei offenen Menüs, Auswahllisten, Seitenblättern und <dialog open>', () => {
+  it('rests with open menus, listboxes, side sheets and <dialog open>', () => {
     const q = vi.fn();
     setup(true, { q });
     const overlay = (tag: string, attrs: Record<string, string>) => {
@@ -200,7 +200,7 @@ describe('useGameKeys', () => {
       el.remove();
     }
     expect(q).not.toHaveBeenCalled();
-    // Versteckte Auswahlliste und geschlossenes <dialog> zählen nicht
+    // A hidden listbox and a closed <dialog> do not count
     const hidden = document.body.appendChild(document.createElement('div'));
     hidden.setAttribute('role', 'listbox');
     hidden.hidden = true;
@@ -209,7 +209,7 @@ describe('useGameKeys', () => {
     expect(q).toHaveBeenCalledTimes(1);
   });
 
-  it('das eigene Stats-Menü zählt nicht als Dialog des Kerns', () => {
+  it('our own stats menu does not count as a core dialog', () => {
     const q = vi.fn();
     setup(true, { q });
     const stats = document.body.appendChild(document.createElement('div'));
@@ -221,7 +221,7 @@ describe('useGameKeys', () => {
     expect(q).toHaveBeenCalledTimes(1);
   });
 
-  it('ruht, solange der Ladebildschirm im DOM steht', () => {
+  it('rests while the loading screen is in the DOM', () => {
     const q = vi.fn();
     const { onCheat } = setup(true, { q });
     const boot = document.body.appendChild(document.createElement('div'));
@@ -235,7 +235,7 @@ describe('useGameKeys', () => {
     expect(q).toHaveBeenCalledTimes(1);
   });
 
-  it('nimmt neue Optionen ohne neuen Lauscher an und räumt beim Abbauen auf', () => {
+  it('takes new options without a new listener and cleans up on unmount', () => {
     const add = vi.spyOn(window, 'addEventListener');
     const remove = vi.spyOn(window, 'removeEventListener');
     const first = vi.fn();

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-// Aktuelle Zeit für Uhren in Rahmen (hh:mm), springt zur vollen Minute weiter
+// Current time for shell clocks (hh:mm); polls every 15 s so the minute flips on time
 export function useClock(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {

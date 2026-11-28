@@ -1,4 +1,4 @@
-// Hotbar mit 9 Feldern als Hauptnavigation: Klick, Tasten 1–9 und Mausrad wechseln die Seite wie im Spiel das Item
+// 9-slot hotbar as main navigation: click, keys 1–9 and mouse wheel switch pages like items in game
 import { NavLink, useNav, useNavigate, type NavItem } from '@nullradix/theme-sdk';
 import { useEffect, useRef } from 'react';
 import { McText } from './BitmapText.js';
@@ -6,7 +6,7 @@ import { NavIcon } from './NavIcon.js';
 import { isShortcut } from './keys.js';
 import { useSound } from './useSound.js';
 
-/** Mindestabstand zwischen zwei Wechseln per Mausrad (Touchpads feuern viele kleine Ereignisse) */
+/** Minimum gap between two mouse-wheel switches (touchpads fire many small events) */
 const WHEEL_PAUSE_MS = 150;
 
 export function Hotbar() {
@@ -15,13 +15,13 @@ export function Hotbar() {
   const bar = useRef<HTMLElement>(null);
   const play = useSound();
 
-  // Feldwechsel mit Ton wie im Spiel; das schon aktive Feld bleibt still
+  // Switching slots plays a sound like in game; the already active slot stays silent
   const select = (item: NavItem) => {
     if (!item.active) play('hotbar');
     navigate(item.href);
   };
 
-  // Tasten 1–9 wählen das Feld, außer beim Tippen, mit Strg/Alt oder über einem Dialog
+  // Keys 1–9 pick the slot, except while typing, with Ctrl/Alt or over a dialog
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!/^[1-9]$/.test(event.key) || !isShortcut(event)) return;
@@ -34,7 +34,7 @@ export function Hotbar() {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [nav, navigate, play]);
 
-  // Mausrad über der Hotbar: nach unten das nächste, nach oben das vorige Feld, am Rand rundherum; die Seite scrollt dabei nicht
+  // Wheel over the hotbar: down = next slot, up = previous, wrapping around; the page doesn't scroll
   useEffect(() => {
     const element = bar.current;
     if (!element || nav.length === 0) return;
@@ -55,7 +55,7 @@ export function Hotbar() {
   }, [nav, navigate, play]);
 
   return (
-    <nav ref={bar} className="mc-hotbar" aria-label="Hauptnavigation">
+    <nav ref={bar} className="mc-hotbar" aria-label="Main navigation">
       {nav.map((item) => (
         <NavLink key={item.id} id={item.id} className={`mc-hotbar-slot${item.active ? ' mc-hotbar-slot--selected' : ''}`}
           onClick={() => {

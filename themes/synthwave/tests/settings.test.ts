@@ -1,4 +1,4 @@
-// Eigene Einstellungen: dasselbe Schema in manifest.json und im Code, fehlende oder ungültige Werte ergeben den Default
+// Settings: same schema in manifest.json and code; missing or invalid values give the default
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -7,19 +7,19 @@ import { SYNTH_SETTINGS, resolveSettings, rootAttributes } from '../src/settings
 
 const manifest = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'manifest.json'), 'utf8'));
 
-describe('Einstellungen „Synthwave“', () => {
-  it('stehen gleich im Manifest und in der ThemeDefinition', () => {
+describe('Synthwave settings', () => {
+  it('are the same in the manifest and the ThemeDefinition', () => {
     expect(manifest.settingsSchema).toEqual(SYNTH_SETTINGS);
     expect(theme.settingsSchema).toEqual(SYNTH_SETTINGS);
   });
 
-  it('jeder Default einer Auswahl ist eine ihrer Optionen', () => {
+  it('every select default is one of its options', () => {
     for (const setting of Object.values(SYNTH_SETTINGS)) {
       if (setting.type === 'select') expect(setting.options.map((o) => o.value)).toContain(setting.default);
     }
   });
 
-  it('ergänzt fehlende Werte mit dem Default', () => {
+  it('fills missing values with the default', () => {
     expect(resolveSettings({})).toEqual({
       palette: 'outrun',
       glow: 'normal',
@@ -30,8 +30,8 @@ describe('Einstellungen „Synthwave“', () => {
     });
   });
 
-  it('verwirft ungültige Werte', () => {
-    const resolved = resolveSettings({ palette: 'rosa', glow: 3, vhs: 'ja', boot: 0, sky: 'night' });
+  it('discards invalid values', () => {
+    const resolved = resolveSettings({ palette: 'pink', glow: 3, vhs: 'yes', boot: 0, sky: 'night' });
     expect(resolved.palette).toBe('outrun');
     expect(resolved.glow).toBe('normal');
     expect(resolved.vhs).toBe(false);
@@ -39,7 +39,7 @@ describe('Einstellungen „Synthwave“', () => {
     expect(resolved.sky).toBe('night');
   });
 
-  it('übersetzt die Standardwerte in data-synth-*-Attribute', () => {
+  it('maps the default values to data-synth-* attributes', () => {
     expect(rootAttributes(resolveSettings({}), 'dusk')).toEqual({
       'data-synth-palette': 'outrun',
       'data-synth-glow': 'normal',
@@ -50,7 +50,7 @@ describe('Einstellungen „Synthwave“', () => {
     });
   });
 
-  it('übersetzt abweichende Werte in data-synth-*-Attribute', () => {
+  it('maps non-default values to data-synth-* attributes', () => {
     expect(rootAttributes(resolveSettings({ palette: 'miami', glow: 'high', horizon: 'off', vhs: true }), 'night', 'B')).toEqual({
       'data-synth-palette': 'miami',
       'data-synth-glow': 'high',

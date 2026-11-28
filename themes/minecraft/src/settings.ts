@@ -1,4 +1,4 @@
-// Eigene Einstellungen des Minecraft-Themes; manifest.json hält dasselbe Schema (Test vergleicht beides)
+// Minecraft theme settings; manifest.json holds the same schema (a test compares both)
 import type { ThemeSettingsSchema } from '@nullradix/theme-sdk';
 
 export const MINECRAFT_SETTINGS = {

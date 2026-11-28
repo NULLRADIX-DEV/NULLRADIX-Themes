@@ -6,14 +6,14 @@ import { useRootAttributes, useTerminalSettings } from './settings.js';
 import { TerminalPrompt, type TerminalPromptHandle } from './TerminalPrompt.js';
 import { useTerminalActions, useTerminalPath } from './useTerminalActions.js';
 
-// Tippt jemand gerade in ein Feld oder ist ein Dialog offen? Dann gehört „/“ dorthin.
+// While typing in a field or with a dialog open, "/" belongs there
 function slashBelongsElsewhere(target: EventTarget | null): boolean {
   const el = target instanceof HTMLElement ? target : null;
   if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return true;
   return document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
 }
 
-// Uhrzeit der Statuszeile (hh:mm), springt spätestens 15 s nach der vollen Minute weiter
+// Status line clock (hh:mm); updates at most 15 s after the full minute
 function useClock(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -23,9 +23,7 @@ function useClock(): Date {
   return now;
 }
 
-// Rahmen im Schema „Terminal“: oben die Prompt-Zeile in Powerline-Segmenten mit Befehlseingabe und der Board-Auswahl,
-// links die Navigation als Ausgabe von „ls --icons ~/“, rechts die Seite und unten eine Statuszeile wie in vim/tmux mit
-// Bereich, Claude-Nutzung, Tasten und Uhr. Die Einstellungen des Themes landen als data-term-* auf <html>.
+// Frame: powerline prompt and board switcher on top, "ls --icons ~/" nav, page, vim/tmux status line
 export function TerminalFrame({ nav, content }: ShellProps) {
   const path = useTerminalPath();
   const active = useNav().find((item) => item.active)?.id;
@@ -36,12 +34,12 @@ export function TerminalFrame({ nav, content }: ShellProps) {
   const settings = useTerminalSettings();
   useRootAttributes(settings);
 
-  // Die Startanimation läuft vor dem Rahmen und kennt die Einstellungen nicht: Schalter für den nächsten Start merken
+  // The boot screen runs before the frame without settings: remember the switch for the next start
   useEffect(() => {
     if (!settings.loading) rememberBoot(settings.boot);
   }, [settings.loading, settings.boot]);
 
-  // „/“ springt von überall in die Prompt-Zeile
+  // "/" jumps into the prompt line from anywhere
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || slashBelongsElsewhere(event.target)) return;
@@ -53,8 +51,8 @@ export function TerminalFrame({ nav, content }: ShellProps) {
   }, []);
 
   const section = active ?? (path.split('/')[0] || 'board');
-  const time = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  const date = now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <div className="term-screen">
@@ -65,7 +63,7 @@ export function TerminalFrame({ nav, content }: ShellProps) {
         </div>
       </header>
       <div className="term-body">
-        <nav className="nav term-nav" aria-label="Hauptnavigation">
+        <nav className="nav term-nav" aria-label="Main navigation">
           <div className="term-nav-hint" aria-hidden="true">
             {settings.icons === 'off' ? '$ ls ~/' : '$ ls --icons ~/'}
           </div>
@@ -80,10 +78,10 @@ export function TerminalFrame({ nav, content }: ShellProps) {
         </span>
         <span className="term-spacer" />
         <span className="term-keys" aria-hidden="true">
-          <kbd>/</kbd> Befehl · <kbd>Tab</kbd> ergänzen · <kbd>↑↓</kbd> Verlauf{hasSearch ? (
+          <kbd>/</kbd> command · <kbd>Tab</kbd> complete · <kbd>↑↓</kbd> history{hasSearch ? (
             <>
               {' · '}
-              <kbd>Strg K</kbd> Suchen
+              <kbd>Ctrl K</kbd> search
             </>
           ) : null}
         </span>

@@ -1,15 +1,11 @@
-// Bezugsrahmen: transform, filter, perspective, contain und will-change machen ein Element zum Bezugsrahmen aller fest
-// positionierten Nachfahren. Liegt so eine Eigenschaft dauerhaft auf einer Hülle um Inhalte des Kerns, landen dessen
-// Popups und Dialoge in der Hülle statt im Fenster (so war die Board-Auswahl in San Andreas kaputt). Ausnahme: Regeln,
-// die nur während Busted/Wasted gelten ([data-dead]).
+// No lasting containing block on wrappers of core content, or core popups land inside ([data-dead] ok)
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(join(import.meta.dirname, '..', 'theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-// Hüllen um Inhalte des Kerns: Wurzel und Rahmen der Shell, Inhaltsbereiche, Board-Auswahl samt ihrer Wurzel im Kern
-// und die Vorfahren der Board-Auswahl (Menüspalte bzw. Kopf mit HUD)
+// Wrappers of core content: shell root and frame, content areas, board switcher and its ancestors
 const SHELLS = [
   /\.gta-frame(?![\w-])/,
   /\.gta-(sa|v)(?![\w-])/,
@@ -23,7 +19,7 @@ const SWITCHER_ROOT = /\.(proj|board-picker)(?![\w-])/;
 const PROPS =
   /(?:^|;)\s*(transform|rotate|translate|scale|filter|backdrop-filter|perspective|contain|container-type|content-visibility|will-change)\s*:\s*([^;]+)/g;
 
-// Selektorliste an den Kommas der obersten Ebene teilen (nicht in :is(), :not(), :has())
+// Split a selector list at top-level commas (not inside :is(), :not(), :has())
 function splitList(list: string): string[] {
   const out: string[] = [];
   let depth = 0;
@@ -40,7 +36,7 @@ function splitList(list: string): string[] {
   return out;
 }
 
-// Letzter Teil des Selektors (das Element, auf dem die Regel liegt), Kombinatoren nur auf oberster Ebene
+// Last compound of the selector (the element the rule applies to), top-level combinators only
 function subject(selector: string): string {
   let depth = 0;
   let start = 0;
@@ -62,7 +58,7 @@ function wrapsCore(selector: string): boolean {
 function offenders(): string[] {
   const found: string[] = [];
   for (const [, list, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    // Grundwerte machen nichts zum Bezugsrahmen
+    // Initial values create no containing block
     const props = [...body.matchAll(PROPS)].filter(([, , value]) => !['none', 'normal', 'visible', 'auto'].includes(value.trim()));
     if (props.length === 0) continue;
     for (const selector of splitList(list)) {
@@ -73,8 +69,8 @@ function offenders(): string[] {
   return found;
 }
 
-describe('Bezugsrahmen der Hüllen um Inhalte des Kerns', () => {
-  it('erkennt die Hüllen', () => {
+describe('Containing blocks of wrappers around core content', () => {
+  it('recognizes the wrappers', () => {
     expect(wrapsCore(":root[data-theme='gta'][data-gta-style='sa'] .gta-sa-board")).toBe(true);
     expect(wrapsCore(":root[data-theme='gta'] .gta-v-board .proj")).toBe(true);
     expect(wrapsCore(":root[data-theme='gta'] .gta-sa-main")).toBe(true);
@@ -82,7 +78,7 @@ describe('Bezugsrahmen der Hüllen um Inhalte des Kerns', () => {
     expect(wrapsCore(":root[data-theme='gta'] .gta-sa-main .db-card")).toBe(false);
   });
 
-  it('keine Hülle wird dauerhaft zum Bezugsrahmen', () => {
+  it('no wrapper permanently becomes a containing block', () => {
     expect(offenders()).toEqual([]);
   });
 });

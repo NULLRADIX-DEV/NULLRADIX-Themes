@@ -3,8 +3,7 @@ import { draculaMermaid } from './mermaid.js';
 import { DRACULA } from './palette.js';
 import { DraculaProgress } from './Progress.js';
 
-// Schema „Dracula“: die Standard-Oberfläche in der Dracula-Palette (Farben in theme.css). Eigener Code nur für die
-// Mermaid-Diagramme und den Fortschrittsbalken; Rahmen, Symbole und alles andere bleiben Standard.
+// Dracula: default UI in the Dracula palette (theme.css); own code for Mermaid and Progress
 const draculaTheme: ThemeDefinition = {
   id: 'dracula',
   slots: { Progress: DraculaProgress },

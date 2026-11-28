@@ -4,9 +4,7 @@ import { useGame } from '../data/GameContext.js';
 import { Wordmark } from '../shared/Wordmark.js';
 import { SaNavIcon } from './SaNavIcon.js';
 
-// Menüspalte im Stil San Andreas: oben die Wortmarke mit dem Board in der Schmuckschrift darunter (Board-Auswahl des
-// Kerns), dann die Menüliste aus useNav() – Symbol, Beschriftung in Versalien, Zähler rechts, aktiver Eintrag in der
-// Akzentfarbe mit Marke davor –, am Ende Stats und Suche.
+// Menu column: wordmark with the core board switcher, the useNav() list, then Stats and Search
 export function SaMenu({ statsButton }: { statsButton?: RefObject<HTMLButtonElement | null> }) {
   const items = useNav();
   const { setStatsOpen } = useGame();
@@ -20,7 +18,7 @@ export function SaMenu({ statsButton }: { statsButton?: RefObject<HTMLButtonElem
           <BoardSwitcher />
         </div>
       </div>
-      <nav className="gta-sa-nav" aria-label="Hauptnavigation">
+      <nav className="gta-sa-nav" aria-label="Main navigation">
         {items.map((entry) => (
           <NavLink key={entry.id} id={entry.id} className="gta-sa-menu-item">
             {(item) => (
@@ -48,9 +46,9 @@ export function SaMenu({ statsButton }: { statsButton?: RefObject<HTMLButtonElem
         {hasSearch ? (
           <button type="button" className="gta-sa-menu-item" onClick={openSearch}>
             <SaNavIcon name="search" />
-            <span className="gta-sa-menu-label">Suchen</span>
+            <span className="gta-sa-menu-label">Search</span>
             <span className="gta-sa-keys">
-              <kbd>Strg</kbd>
+              <kbd>Ctrl</kbd>
               <kbd>K</kbd>
             </span>
           </button>

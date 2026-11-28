@@ -1,5 +1,4 @@
-// Eigene Einstellungen des Synthwave-Themes; manifest.json hält dasselbe Schema (Test vergleicht beides).
-// Die Shell spiegelt die Werte als data-synth-* auf <html>, damit theme.css auch Dialoge und Popovers außerhalb des Rahmens trifft.
+// Same schema as manifest.json (a test checks); data-synth-* on <html> lets theme.css reach dialogs
 import { useEffect, useMemo } from 'react';
 import { useThemeSettings, type ThemeSettingsSchema } from '@nullradix/theme-sdk';
 import type { SkyPhase } from './sky.js';
@@ -56,12 +55,12 @@ export const SYNTH_SETTINGS = {
 
 type Schema = typeof SYNTH_SETTINGS;
 
-/** Gültige Werte aller Einstellungen */
+/** Valid values of all settings */
 export type SynthSettings = {
   [K in keyof Schema]: Schema[K] extends { type: 'select'; options: readonly { value: infer V }[] } ? V : boolean;
 };
 
-// Nimmt gespeicherte Werte nur, wenn sie zum Schema passen; sonst gilt der Default
+// Accepts stored values only if they match the schema, otherwise the default applies
 export function resolveSettings(values: Record<string, unknown>): SynthSettings {
   const out: Record<string, boolean | string> = {};
   for (const [key, setting] of Object.entries(SYNTH_SETTINGS) as [string, Schema[keyof Schema]][]) {
@@ -72,7 +71,7 @@ export function resolveSettings(values: Record<string, unknown>): SynthSettings 
   return out as SynthSettings;
 }
 
-/** Einstellungen des Themes, immer vollständig (während des Ladens die Defaults) */
+/** Theme settings, always complete (defaults while loading) */
 export function useSynthSettings(): SynthSettings & { loading: boolean } {
   const { values, loading } = useThemeSettings();
   return useMemo(() => ({ ...resolveSettings(values ?? {}), loading }), [values, loading]);
@@ -80,8 +79,7 @@ export function useSynthSettings(): SynthSettings & { loading: boolean } {
 
 const onOff = (value: boolean) => (value ? 'on' : 'off');
 
-/** Attribute für <html>, auf die theme.css reagiert; data-synth-sky ist die aufgelöste Phase des Himmels,
-    data-synth-side die Seite der Kassette (b = Nachtfahrt) */
+/** Attributes on <html> for theme.css; data-synth-sky is the resolved phase, data-synth-side the side */
 export function rootAttributes(settings: SynthSettings, sky: SkyPhase, side: CassetteSide = 'A'): Record<string, string> {
   return {
     'data-synth-palette': settings.palette,
@@ -93,7 +91,7 @@ export function rootAttributes(settings: SynthSettings, sky: SkyPhase, side: Cas
   };
 }
 
-/** Setzt die Attribute auf <html>, solange der Rahmen steht, und entfernt sie danach wieder */
+/** Sets the attributes on <html> while the shell is mounted and removes them afterwards */
 export function useRootAttributes(settings: SynthSettings, sky: SkyPhase, side: CassetteSide = 'A'): void {
   const attributes = rootAttributes(settings, sky, side);
   const key = JSON.stringify(attributes);

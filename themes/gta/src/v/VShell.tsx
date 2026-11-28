@@ -11,7 +11,7 @@ import { VScene } from './VScene.js';
 import { VStats } from './VStats.js';
 import { VTabs } from './VTabs.js';
 
-// Projekt, Board und Seite unten rechts; nach einem Seitenwechsel kurz hervorgehoben
+// Project, board and page bottom right; briefly highlighted after a page change
 function Zone() {
   const { boardName, active, zone } = useGame();
   const boards = useBoards();
@@ -34,21 +34,19 @@ function Keys() {
     <div className="gta-v-keys">
       <span>
         <kbd>Q</kbd>
-        <kbd>E</kbd> Reiter
+        <kbd>E</kbd> Tabs
       </span>
       {hasSearch ? (
         <button type="button" onClick={openSearch}>
-          <kbd>Strg</kbd>
-          <kbd>K</kbd> Suchen
+          <kbd>Ctrl</kbd>
+          <kbd>K</kbd> Search
         </button>
       ) : null}
     </div>
   );
 }
 
-// Rahmen im Stil GTA V: das Pausenmenü über der Abendszene. Kopf mit Wortmarke, Hinweisfeld und HUD, darunter die
-// Reiterzeile, der Inhalt des Kerns in einem eigenen Scroll-Bereich und die Fußleiste mit Minimap, Handy, Ort, Tasten und
-// Stats. Banner und Stats-Menü liegen über allem; bei Busted und Wasted wird der Rahmen grau (data-dead).
+// GTA V frame: pause menu over the evening scene; Busted and Wasted turn the frame grey (data-dead)
 export function VShell({ content }: { content: ReactNode }) {
   const game = useGame();
   const statsButton = useRef<HTMLButtonElement>(null);

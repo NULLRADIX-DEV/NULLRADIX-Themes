@@ -1,10 +1,9 @@
 import type { ProgressProps } from '@nullradix/theme-sdk';
 
-/** Bis zu dieser Schrittzahl gibt es ein Segment je Schritt, darüber einen durchgehenden Balken */
+/** Up to this many steps there is one segment per step, above it one continuous beam */
 export const MAX_SEGMENTS = 12;
 
-// Fortschritt als Laserbalken: „▮▮▮▯▯ 3/5 Schritte erledigt“, bei vielen Schritten ein Strahl in Prozent. Sind alle
-// Schritte erledigt, meldet ein Spielhallen-Schild „STAGE CLEAR“ (nur Schmuck, der Text daneben sagt dasselbe).
+// Laser progress bar; when complete, a decorative STAGE CLEAR sign appears (the text says the same)
 export function LaserProgress({ done, total, label, caption }: ProgressProps) {
   const all = Math.max(0, Math.floor(Number.isFinite(total) ? total : 0));
   const value = Math.min(all, Math.max(0, Math.floor(Number.isFinite(done) ? done : 0)));

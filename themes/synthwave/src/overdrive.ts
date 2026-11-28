@@ -1,13 +1,10 @@
-// „Overdrive“: Wer im Rahmen den Konami-Code tippt (↑ ↑ ↓ ↓ ← → ← → B A), schaltet für ein paar Sekunden in den Turbo.
-// Das Gitter rast, die Sterne ziehen Streifen, ein Wagen fährt durch die Deck-Leiste und das Display meldet „OVERDRIVE“.
-// Während des Turbos steht data-synth-overdrive auf <html>; theme.css macht daraus das Bild. Eingaben in Feldern zählen
-// nicht mit, bei reduzierter Bewegung passiert nichts.
+// Overdrive: Konami code sets data-synth-overdrive on <html> briefly; not in fields/reduced motion
 import { useEffect, useState } from 'react';
 import { reducedMotion } from './cassette.js';
 
 export const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 
-/** Dauer des Turbos (ms); die Fahrt des Wagens (synth-car-drive in theme.css, 0,4 s + 3,2 s) endet vorher */
+/** Turbo duration (ms); the car's drive (synth-car-drive in theme.css, 0.4 s + 3.2 s) ends before it */
 export const OVERDRIVE_MS = 6000;
 
 const ATTRIBUTE = 'data-synth-overdrive';
@@ -17,16 +14,16 @@ function editable(target: EventTarget | null): boolean {
   return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
-/** Nimmt die nächste Taste in die Folge auf; liefert die neue Position (KONAMI.length = Code komplett) */
+/** Feeds the next key into the sequence; returns the new position (KONAMI.length = code complete) */
 export function advance(position: number, key: string): number {
   const normalized = key.length === 1 ? key.toLowerCase() : key;
   if (normalized === KONAMI[position]) return position + 1;
-  // ein ↑ zu viel am Anfang bricht die Folge nicht ab
+  // one extra ↑ at the start does not break the sequence
   if (normalized === 'ArrowUp' && position === 2) return 2;
   return normalized === KONAMI[0] ? 1 : 0;
 }
 
-/** Lauscht auf den Konami-Code und hält den Turbo OVERDRIVE_MS lang an; liefert, ob er gerade läuft */
+/** Listens for the Konami code and holds the turbo for OVERDRIVE_MS; returns whether it is active */
 export function useOverdrive(): boolean {
   const [active, setActive] = useState(false);
 

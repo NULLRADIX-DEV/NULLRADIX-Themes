@@ -1,16 +1,15 @@
-// Minecraft-Bitmap-Schrift aus ascii.png (16×16 Zellen à 8×8): Glyphen als Hintergrund-Ausschnitte des Atlas.
-// Der Text selbst bleibt im DOM (transparent darüber), damit Screenreader, Suche und Kopieren funktionieren.
+// Bitmap font from ascii.png (16×16 cells of 8×8); real text stays in the DOM for screen readers/copy
 import { useEffect, useState } from 'react';
 import { useResourceUrl } from './context.js';
 import { FONT_ATLAS } from './resources.js';
 
-/** Kantenlänge einer Zelle im Atlas */
+/** Edge length of an atlas cell */
 const CELL = 8;
-/** Vergrößerung der Glyphen auf dem Bildschirm */
+/** On-screen glyph scale */
 export const SCALE = 2;
-/** Breite je Glyphe, solange der Atlas nicht vermessen ist (ohne Canvas, z. B. in jsdom) */
+/** Glyph width until the atlas is measured (no canvas, e.g. in jsdom) */
 export const DEFAULT_GLYPH_WIDTH = 5;
-/** Breite des Leerzeichens wie im Spiel (Vorschub 4 mit 1 Abstand) */
+/** Space width as in the game (advance 4 with 1 gap) */
 const SPACE_WIDTH = 3;
 
 export interface GlyphRect {
@@ -20,14 +19,14 @@ export interface GlyphRect {
   height: number;
 }
 
-/** Zelle eines Zeichens im Atlas; null außerhalb von ASCII */
+/** Atlas cell of a character; null outside ASCII */
 export function glyphRect(char: string): GlyphRect | null {
   const code = char.charCodeAt(0);
   if (char.length !== 1 || code > 127) return null;
   return { x: (code % 16) * CELL, y: Math.floor(code / 16) * CELL, width: CELL, height: CELL };
 }
 
-/** Breite je Zeichencode (0–255) in Atlas-Einheiten: letzte nicht transparente Spalte der Zelle + 1 */
+/** Width per char code (0–255) in atlas units: last non-transparent column of the cell + 1 */
 export function measureGlyphWidths(image: { width: number; height: number; data: ArrayLike<number> }): number[] {
   const cellW = image.width / 16;
   const cellH = image.height / 16;
@@ -44,7 +43,7 @@ export function measureGlyphWidths(image: { width: number; height: number; data:
         }
       }
     }
-    // Atlas in höherer Auflösung (Ressourcenpaket) auf das 8er-Raster zurückrechnen
+    // Scale a higher-resolution atlas (resource pack) back to the 8-unit grid
     widths.push(Math.ceil(((last + 1) * CELL) / cellW));
   }
   widths[32] = SPACE_WIDTH;
@@ -54,7 +53,7 @@ export function measureGlyphWidths(image: { width: number; height: number; data:
 const measured = new Map<string, number[]>();
 const pending = new Map<string, Promise<number[] | null>>();
 
-// Atlas einmal per Canvas vermessen; null ohne Canvas oder wenn das Bild nicht lädt
+// Measure the atlas once via canvas; null without canvas or if the image fails to load
 function loadWidths(url: string): Promise<number[] | null> {
   return new Promise((resolve) => {
     if (typeof Image === 'undefined') return resolve(null);
@@ -77,7 +76,7 @@ function loadWidths(url: string): Promise<number[] | null> {
   });
 }
 
-// Gecachte Breiten des Atlas; bis zur Vermessung null (dann gilt DEFAULT_GLYPH_WIDTH)
+// Cached atlas widths; null until measured (DEFAULT_GLYPH_WIDTH applies meanwhile)
 function useGlyphWidths(url: string | undefined): number[] | null {
   const [, setTick] = useState(0);
   useEffect(() => {
@@ -101,7 +100,7 @@ function useGlyphWidths(url: string | undefined): number[] | null {
   return url ? (measured.get(url) ?? null) : null;
 }
 
-/** Text in der Minecraft-Schrift; ohne Atlas (Laden, offline) die Rückfallschrift `mc-text--fallback` */
+/** Text in the Minecraft font; without the atlas (loading, offline) the `mc-text--fallback` font */
 export function McText({ children, className }: { children: string; className?: string }) {
   const atlas = useResourceUrl(FONT_ATLAS);
   const widths = useGlyphWidths(atlas);
@@ -118,7 +117,7 @@ export function McText({ children, className }: { children: string; className?: 
       <span className="mc-glyphs" aria-hidden="true">
         {Array.from(children).map((char, i) => {
           const rect = glyphRect(char);
-          // Umlaute und Sonderzeichen fehlen in ascii.png: dieses Zeichen per CSS (attr) in der Rückfallschrift
+          // ascii.png lacks non-ASCII chars: draw just this one in the fallback font via CSS attr()
           if (!rect) return <span key={i} className="mc-glyph-fallback" data-char={char} />;
           const width = char === ' ' ? SPACE_WIDTH : widths?.[char.charCodeAt(0)] || DEFAULT_GLYPH_WIDTH;
           return (

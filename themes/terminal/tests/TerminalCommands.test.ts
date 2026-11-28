@@ -6,7 +6,7 @@ import { pathUnderRoot, routeFor } from '../src/useTerminalActions.js';
 
 const BOARDS: TerminalBoard[] = [
   { id: 'b1', name: 'Sprint', project: 'Arches', projectKey: 'ARC', active: true },
-  { id: 'b2', name: 'Nächster Schritt', project: 'Arches', projectKey: 'ARC', active: false },
+  { id: 'b2', name: 'Next Step', project: 'Arches', projectKey: 'ARC', active: false },
   { id: 'b3', name: 'Sprint', project: 'Other', projectKey: 'OTH', active: false },
 ];
 
@@ -16,9 +16,9 @@ function fakeActions(path = 'board', theme = 'terminal', history: string[] = [],
     path: () => path,
     sections: () => [
       { id: 'board' as const, label: 'Board' },
-      { id: 'inbox' as const, label: 'Meine Aufgaben', badge: 3 },
+      { id: 'inbox' as const, label: 'My tasks', badge: 3 },
       { id: 'sessions' as const, label: 'Sessions' },
-      { id: 'settings' as const, label: 'Einstellungen' },
+      { id: 'settings' as const, label: 'Settings' },
     ],
     go: vi.fn(),
     openTicket: vi.fn(),
@@ -34,19 +34,19 @@ function fakeActions(path = 'board', theme = 'terminal', history: string[] = [],
   return actions;
 }
 
-// Ausgabe als Text, Zeile für Zeile (Tabellenspalten mit „|“ getrennt)
+// Output as text, line by line (table columns joined with "|")
 function plain(blocks: OutputBlock[] | null): string[] {
   return (blocks ?? []).flatMap((b) => (b.kind === 'line' ? [b.cells.map((c) => c.text).join('')] : b.rows.map((r) => r.map((c) => c.text).join('|'))));
 }
 
-describe('Terminal-Befehle', () => {
-  it('zerlegt Eingaben, Text in Anführungszeichen bleibt ein Wort', () => {
-    expect(parseLine('new "Export bauen"  jetzt')).toEqual(['new', 'Export bauen', 'jetzt']);
+describe('Terminal commands', () => {
+  it('splits input into words, quoted text stays one word', () => {
+    expect(parseLine('new "Build export"  now')).toEqual(['new', 'Build export', 'now']);
     expect(parseLine("grep 'a b'")).toEqual(['grep', 'a b']);
     expect(parseLine('   ')).toEqual([]);
   });
 
-  it('wechselt mit cd den Bereich, auch über deutsche Namen und Anfänge', async () => {
+  it('cd changes the section, also by prefixes and the older German aliases', async () => {
     const actions = fakeActions('board/t/ARC-0001');
     expect(await runCommand('cd sess', actions)).toBeNull();
     expect(actions.go).toHaveBeenLastCalledWith('sessions');
@@ -60,92 +60,94 @@ describe('Terminal-Befehle', () => {
     expect(actions.go).toHaveBeenLastCalledWith('board');
   });
 
-  it('geht mit cd .. eine Stufe nach oben, vom Ticket aufs Board', () => {
+  it('cd .. goes up one level, from the ticket to the board', () => {
     expect(parentPath('board/t/ARC-0001')).toBe('board');
-    expect(parentPath('docs/handbuch/start')).toBe('docs/handbuch');
+    expect(parentPath('docs/handbook/start')).toBe('docs/handbook');
     expect(parentPath('sessions')).toBe('board');
   });
 
-  it('meldet unbekannte Bereiche und Befehle, ohne etwas auszulösen', async () => {
+  it('reports unknown sections and commands without triggering anything', async () => {
     const actions = fakeActions();
-    expect(plain(await runCommand('cd keller', actions))[0]).toBe('cd: kein solcher Bereich: keller');
-    expect(plain(await runCommand('rm -rf /', actions))).toEqual(['command not found: rm', 'help zeigt alle Befehle']);
+    expect(plain(await runCommand('cd basement', actions))[0]).toBe('cd: no such section: basement');
+    expect(plain(await runCommand('rm -rf /', actions))).toEqual(['command not found: rm', 'help lists all commands']);
     expect(actions.go).not.toHaveBeenCalled();
   });
 
-  it('öffnet Tickets über open oder die ID allein, in Großbuchstaben', async () => {
+  it('opens tickets via open or the id alone, in upper case', async () => {
     const actions = fakeActions();
     expect(await runCommand('arc-0002', actions)).toBeNull();
     expect(actions.openTicket).toHaveBeenLastCalledWith('ARC-0002');
     await runCommand('open ARC-0001', actions);
     expect(actions.openTicket).toHaveBeenLastCalledWith('ARC-0001');
-    expect(plain(await runCommand('open hallo', actions))).toEqual(['open: keine Ticket-ID: hallo']);
-    expect(plain(await runCommand('open', actions))).toEqual(['open: Ticket-ID fehlt, z. B. open ARC-0042']);
+    expect(plain(await runCommand('open hello', actions))).toEqual(['open: not a ticket id: hello']);
+    expect(plain(await runCommand('open', actions))).toEqual(['open: missing ticket id, e.g. open ARC-0042']);
   });
 
-  it('listet mit ls die Bereiche der Navigation samt Zählern', async () => {
+  it('ls lists the navigation sections with counters', async () => {
     expect(plain(await runCommand('ls', fakeActions()))).toEqual([
       'board/|Board',
-      'inbox/|Meine Aufgaben|[3]',
+      'inbox/|My tasks|[3]',
       'sessions/|Sessions',
-      'settings/|Einstellungen',
+      'settings/|Settings',
     ]);
   });
 
   it('find opens the host search when there is one', async () => {
     const actions = fakeActions('board', 'terminal', [], true);
-    expect(await runCommand('find versand', actions)).toBeNull();
+    expect(await runCommand('find shipping', actions)).toBeNull();
     expect(actions.search).toHaveBeenCalledTimes(1);
   });
 
   it('find says that the host has no search', async () => {
     const actions = fakeActions();
-    expect(plain(await runCommand('find', actions))).toEqual(['find: Dieser Host hat keine Suche.']);
+    expect(plain(await runCommand('find', actions))).toEqual(['find: This host has no search.']);
     expect(actions.search).not.toHaveBeenCalled();
   });
 
-  it('zeigt und wechselt Boards; gleiche Namen bekommen das Projekt davor', async () => {
+  it('lists and switches boards; duplicate names get the project prefixed', async () => {
     const actions = fakeActions();
-    expect(plain(await runCommand('board', actions))).toEqual(['* arches/sprint|Arches', '  nächster-schritt|Arches', '  other/sprint|Other']);
-    expect(plain(await runCommand('board nächster', actions))).toEqual(['board → nächster-schritt']);
+    expect(plain(await runCommand('board', actions))).toEqual(['* arches/sprint|Arches', '  next-step|Arches', '  other/sprint|Other']);
+    expect(plain(await runCommand('board next', actions))).toEqual(['board → next-step']);
     expect(actions.switchBoard).toHaveBeenCalledWith(BOARDS[1]);
-    expect(plain(await runCommand('board keins', actions))[0]).toBe('board: unbekannt: keins');
-    expect(boardKey(BOARDS[1]!, BOARDS)).toBe('nächster-schritt');
+    expect(plain(await runCommand('board none', actions))[0]).toBe('board: unknown board: none');
+    expect(boardKey(BOARDS[1]!, BOARDS)).toBe('next-step');
   });
 
-  it('lists exactly the built-in themes and switches by German names too', async () => {
+  it('lists exactly the built-in themes and still accepts the older German aliases', async () => {
     const actions = fakeActions('board', 'dark');
     expect(plain(await runCommand('theme', actions))).toEqual(['  nullradix', '  system', '  light', '* dark']);
-    expect(plain(await runCommand('theme dunkel', actions))).toEqual(['Farbschema → dark']);
+    expect(plain(await runCommand('theme dunkel', actions))).toEqual(['theme → dark']);
     expect(actions.setTheme).toHaveBeenLastCalledWith('dark');
-    expect(plain(await runCommand('theme hell', actions))).toEqual(['Farbschema → light']);
+    expect(plain(await runCommand('theme hell', actions))).toEqual(['theme → light']);
     expect(actions.setTheme).toHaveBeenLastCalledWith('light');
   });
 
   it('refuses themes the host does not switch to', async () => {
     const actions = fakeActions();
-    for (const name of ['nacht-blau', 'catppuccin', 'win95', 'Ä!']) {
-      expect(plain(await runCommand(`theme ${name}`, actions))[0]).toBe(`theme: unbekannt: ${name}`);
+    for (const name of ['night-blue', 'catppuccin', 'win95', 'Ä!']) {
+      expect(plain(await runCommand(`theme ${name}`, actions))[0]).toBe(`theme: unknown theme: ${name}`);
     }
     expect(actions.setTheme).not.toHaveBeenCalled();
   });
 
-  it('meldet Fehler der Oberfläche als Ausgabe statt abzubrechen', async () => {
-    const actions = { ...fakeActions(), setTheme: vi.fn(async () => Promise.reject(new Error('Speichern fehlgeschlagen.'))) };
-    expect(plain(await runCommand('theme dark', actions))).toEqual(['theme: Speichern fehlgeschlagen.']);
+  it('reports UI errors as output instead of aborting', async () => {
+    const actions = { ...fakeActions(), setTheme: vi.fn(async () => Promise.reject(new Error('Saving failed.'))) };
+    expect(plain(await runCommand('theme dark', actions))).toEqual(['theme: Saving failed.']);
   });
 
-  it('zeigt mit help alle Befehle', async () => {
+  it('help lists all commands', async () => {
     const names = plain(await runCommand('help', fakeActions())).map((row) => row.split(/[ |]/)[0]);
     expect(names).toEqual(['help', 'man', 'cd', 'ls', 'open', 'find', 'board', 'theme', 'top', 'fetch', 'history', 'cowsay', 'clear']);
   });
 
-  it('ergänzt Befehle und Argumente des Befehls', () => {
-    const data = { boards: ['arches/sprint', 'nächster-schritt'] };
+  it('completes commands and their arguments', () => {
+    const data = { boards: ['arches/sprint', 'next-step'] };
     expect(completions('he', data)).toEqual(['help']);
     expect(completions('cd se', data)).toEqual(['cd sessions', 'cd settings']);
-    expect(completions('board n', data)).toEqual(['board nächster-schritt']);
+    expect(completions('board n', data)).toEqual(['board next-step']);
     expect(completions('theme li', data)).toEqual(['theme light']);
+    expect(completions('theme d', data)).toEqual(['theme dark']);
+    expect(completions('cd ein', data)).toEqual([]);
     expect(completions('find x', data)).toEqual([]);
     expect(commonPrefix(['cd sessions', 'cd settings'])).toBe('cd se');
   });
@@ -171,13 +173,13 @@ describe('Terminal-Befehle', () => {
   it('no longer knows the pages docs and guide', async () => {
     for (const name of ['docs', 'guide', 'anleitung']) {
       const actions = fakeActions();
-      expect(plain(await runCommand(`cd ${name}`, actions))[0]).toBe(`cd: kein solcher Bereich: ${name}`);
+      expect(plain(await runCommand(`cd ${name}`, actions))[0]).toBe(`cd: no such section: ${name}`);
       expect(actions.go).not.toHaveBeenCalled();
     }
-    expect(plain(await runCommand('cd xyz', fakeActions()))[1]).toBe('Bereiche: board  inbox  dashboard  questions  sessions  settings');
+    expect(plain(await runCommand('cd xyz', fakeActions()))[1]).toBe('sections: board  inbox  dashboard  questions  sessions  settings');
   });
 
-  it('zeigt mit fetch (auch neofetch) Logo, Board, Zähler, Nutzung und Theme', async () => {
+  it('fetch (also neofetch) shows logo, board, counters, usage and theme', async () => {
     for (const name of ['fetch', 'neofetch']) {
       const out = plain(await runCommand(name, fakeActions())).join('\n');
       expect(out).toContain('board|sprint · Arches');
@@ -188,46 +190,46 @@ describe('Terminal-Befehle', () => {
     }
   });
 
-  it('zeigt mit fetch „aus“, wenn die Claude-Nutzung fehlt', async () => {
+  it('fetch shows "off" when Claude usage is missing', async () => {
     const actions = { ...fakeActions(), usage: () => null };
-    expect(plain(await runCommand('fetch', actions)).join('\n')).toContain('claude|aus');
+    expect(plain(await runCommand('fetch', actions)).join('\n')).toContain('claude|off');
   });
 
-  it('erklärt mit man einen Befehl samt Beispielen', async () => {
+  it('man explains a command with examples', async () => {
     const out = plain(await runCommand('man cd', fakeActions()));
     expect(out[0]).toBe('CD(1)');
-    expect(out.join('\n')).toContain('cd <bereich> · cd .. · cd ~');
+    expect(out.join('\n')).toContain('cd <section> · cd .. · cd ~');
     expect(out.join('\n')).toContain('cd inbox');
     expect(plain(await runCommand('man neofetch', fakeActions()))[0]).toBe('FETCH(1)');
-    expect(plain(await runCommand('man', fakeActions()))).toEqual(['man: welcher Befehl? z. B. man cd']);
-    expect(plain(await runCommand('man rm', fakeActions()))).toEqual(['man: kein Eintrag für rm', 'help zeigt alle Befehle']);
+    expect(plain(await runCommand('man', fakeActions()))).toEqual(['man: what manual page do you want? e.g. man cd']);
+    expect(plain(await runCommand('man rm', fakeActions()))).toEqual(['man: no manual entry for rm', 'help lists all commands']);
   });
 
-  it('listet mit history die bisherigen Befehle nummeriert', async () => {
+  it('history lists previous commands, numbered', async () => {
     expect(plain(await runCommand('history', fakeActions('board', 'terminal', ['ls', 'cd inbox'])))).toEqual(['   1|ls', '   2|cd inbox']);
-    expect(plain(await runCommand('history', fakeActions()))).toEqual(['Noch keine Befehle.']);
+    expect(plain(await runCommand('history', fakeActions()))).toEqual(['no commands yet']);
   });
 
-  it('springt mit top zu den Sessions', async () => {
+  it('top jumps to the sessions', async () => {
     const actions = fakeActions();
     expect(await runCommand('top', actions)).toBeNull();
     expect(actions.go).toHaveBeenLastCalledWith('sessions');
   });
 
-  it('lehnt sudo freundlich ab', async () => {
-    expect(plain(await runCommand('sudo rm -rf /', fakeActions()))).toEqual(['Nice try.', 'Hier gibt es keine Root-Rechte – nur Tickets.']);
+  it('politely refuses sudo', async () => {
+    expect(plain(await runCommand('sudo rm -rf /', fakeActions()))).toEqual(['Nice try.', 'No root here, only tickets.']);
   });
 
-  it('lässt mit cowsay eine Kuh sprechen', async () => {
-    const out = plain(await runCommand('cowsay hallo welt', fakeActions()));
-    expect(out[0]).toBe(' ____________');
-    expect(out[1]).toBe('< hallo welt >');
-    expect(out[2]).toBe(' ------------');
+  it('cowsay makes a cow talk', async () => {
+    const out = plain(await runCommand('cowsay hello world', fakeActions()));
+    expect(out[0]).toBe(' _____________');
+    expect(out[1]).toBe('< hello world >');
+    expect(out[2]).toBe(' -------------');
     expect(out.join('\n')).toContain('(oo)');
-    expect(plain(await runCommand('cowsay', fakeActions()))[1]).toBe('< Muh. >');
+    expect(plain(await runCommand('cowsay', fakeActions()))[1]).toBe('< Moo. >');
   });
 
-  it('ergänzt neue Befehle und Namen für man', () => {
+  it('completes new commands and names for man', () => {
     const data = { boards: [] };
     expect(completions('neo', data)).toEqual(['neofetch']);
     expect(completions('man th', data)).toEqual(['man theme']);

@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StartAnimationProps } from '@nullradix/theme-sdk';
 
-// Startanimation läuft vor dem Rahmen und außerhalb des ThemeHostProviders: Den Schalter „Startanimation“ und das
-// Farbschema spiegelt die Shell deshalb nach localStorage. Beides darf fehlen.
+// Runs outside ThemeHostProvider, so the shell mirrors boot switch and palette to localStorage
 export const BOOT_KEY = 'nullradix-synthwave-boot';
 export const PALETTE_KEY = 'nullradix-synthwave-palette';
 
-/** Dauer der ganzen Szene (ms); alle Keyframes in theme.css enden spätestens hier */
+/** Duration of the whole scene (ms); all keyframes in theme.css end by then */
 export const SUNRISE_MS = 1800;
 
 function read(key: string): string | null {
@@ -21,16 +20,16 @@ function write(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
   } catch {
-    // privates Fenster oder gesperrter Speicher: dann eben ohne
+    // private window or blocked storage: carry on without it
   }
 }
 
-/** Merkt sich, ob die Startanimation laufen soll (die Shell ruft das mit der Einstellung „boot“) */
+/** Remembers whether the start animation should run (the shell calls this with the "boot" setting) */
 export function rememberBoot(enabled: boolean): void {
   write(BOOT_KEY, enabled ? 'on' : 'off');
 }
 
-/** Merkt sich das Farbschema, damit die Szene vor der Shell schon in den richtigen Farben läuft */
+/** Remembers the palette so the scene already runs in the right colors before the shell */
 export function rememberPalette(palette: string): void {
   write(PALETTE_KEY, palette);
 }
@@ -43,8 +42,7 @@ function reducedMotion(): boolean {
   }
 }
 
-// Startanimation „Sunrise Drive“: Das Gitter fährt heran, die Sonne steigt auf, der Schriftzug erscheint in Chrom.
-// Jede Taste oder ein Klick beendet sie sofort; ausgeschaltet oder bei reduzierter Bewegung endet sie unsichtbar.
+// Sunrise Drive boot scene; a key or click ends it; off or with reduced motion it ends invisibly
 export function SunriseDrive({ onDone }: StartAnimationProps) {
   const [enabled] = useState(() => read(BOOT_KEY) !== 'off' && !reducedMotion());
   const [palette] = useState(() => read(PALETTE_KEY) ?? undefined);

@@ -4,7 +4,7 @@ import { saSceneData } from './scene.js';
 
 const rects = (list: Rect[]) => list.map((r, i) => <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} />);
 
-/** Vorort bei Sonnenuntergang als SVG; füllt seine Fläche (wie object-fit: cover) */
+/** Suburb at sunset as SVG; fills its box like object-fit: cover */
 export function SaSceneArt({ className }: { className?: string }) {
   const id = useId();
   const sky = `${id}-sky`;
@@ -48,7 +48,7 @@ export function SaSceneArt({ className }: { className?: string }) {
           <path key={i} d={p.d} strokeWidth={p.width} />
         ))}
       </g>
-      {/* Basketballkorb */}
+      {/* basketball hoop */}
       <g fill="none" stroke="#17100e" strokeWidth="5">
         <path d="M706 724V552M706 560H680" />
         <rect x="646" y="534" width="36" height="28" strokeWidth="4" />
@@ -57,7 +57,7 @@ export function SaSceneArt({ className }: { className?: string }) {
       <rect y="716" width={SCENE_W} height="184" fill="#16100e" />
       <rect y="716" width={SCENE_W} height="12" fill="#3a2c25" />
       <g fill="#e0b566" opacity=".4">{rects(dashes)}</g>
-      {/* Auto am Straßenrand */}
+      {/* car at the curb */}
       <g transform="translate(930 741)">
         <path d="M0 44L6 30Q10 25 30 24L84 22 104 6Q108 2 118 2H178Q190 2 196 8L214 24 262 28Q274 30 276 38L278 46Z" fill="#0e0908" />
         <path d="M112 8H146V22H92ZM152 8H178Q184 8 190 14L198 22H152Z" fill="#c98a4a" opacity=".55" />
@@ -82,8 +82,7 @@ export function SaSceneArt({ className }: { className?: string }) {
   );
 }
 
-// Szene fest hinter dem Rahmen: abgedunkelt, mit dem Verlauf der Preview an den Rändern und feiner Körnung; rein
-// dekorativ. Ohne Props und mit memo, damit Uhr und Feed die vielen SVG-Elemente nicht jedes Mal neu abgleichen.
+// Decorative backdrop; memo without props so clock and feed updates skip re-diffing the many SVG nodes
 export const SaScene = memo(function SaScene() {
   return (
     <div className="gta-sa-scene" aria-hidden="true">

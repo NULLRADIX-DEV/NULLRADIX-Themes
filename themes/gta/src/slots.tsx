@@ -1,5 +1,4 @@
-// Slots außer der Shell: je Stil eigene Bausteine. NavIcon, Icon und Progress folgen dem aktiven Stil (ohne Theme-Host,
-// auf Seiten ohne Projekt, dem gemerkten); die Startanimation läuft vor dem Host und nimmt den gemerkten Stil.
+// Non-shell slots per style; the start animation runs before the host, so it uses the remembered style
 import { useState, type ComponentType } from 'react';
 import type { IconName, NavIconName, ProgressProps, StartAnimationProps } from '@nullradix/theme-sdk';
 import { rememberedStyle, useSlotStyle, type GtaSettings } from './settings.js';
@@ -19,7 +18,7 @@ interface StyleSlots {
   StartAnimation: ComponentType<StartAnimationProps>;
 }
 
-/** Bausteine je Stil */
+/** Components per style */
 export const STYLE_SLOTS: Record<GtaSettings['style'], StyleSlots> = {
   v: { NavIcon: VNavIcon, Icon: VIcon, Progress: VProgress, StartAnimation: VBoot },
   sa: { NavIcon: SaNavIcon, Icon: SaIcon, Progress: SaProgress, StartAnimation: SaBoot },
