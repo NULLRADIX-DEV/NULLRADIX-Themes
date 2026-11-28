@@ -72,11 +72,12 @@ jobs:
       - env:
           SDK_VERSION: ${{ steps.sdk.outputs.version }}
         run: node scripts/catalog-index.mjs --packages dist/themes --themes themes --base "$BASE_URL" --out dist/catalog --sdk "$SDK_VERSION"
+      - run: node scripts/check-catalog-conflicts.mjs dist/catalog/index.json "$BASE_URL/index.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: catalog
           path: dist/catalog
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
 
   publish:
@@ -94,17 +95,32 @@ jobs:
           name: catalog
           path: dist/catalog
       - id: guard
-        name: Check that main has not moved
+        name: Check that this commit may be published
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           head=$(gh api "repos/$GH_REPO/commits/main" --jq .sha)
-          if [ "$head" != "$GITHUB_SHA" ]; then
-            echo "::notice::main is at $head, so $GITHUB_SHA is not published"
+          status=$(gh api "repos/$GH_REPO/compare/$GITHUB_SHA...$head" --jq .status)
+          if [ "$status" != identical ] && [ "$status" != ahead ]; then
+            echo "::notice::$GITHUB_SHA is not on main (main is at $head), so it is not published"
             echo "skip=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
+          recorded=""
+          if body=$(gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq '.body // ""' 2> /dev/null); then
+            recorded=$(printf '%s\n' "$body" | sed -n 's/^commit \([0-9a-f]\{40\}\)\r\{0,1\}$/\1/p' | tail -n 1)
+          fi
+          if [ -n "$recorded" ]; then
+            status=$(gh api "repos/$GH_REPO/compare/$recorded...$GITHUB_SHA" --jq .status 2> /dev/null || echo unknown)
+            if [ "$status" = unknown ]; then
+              echo "::warning::the published commit $recorded cannot be compared, publishing anyway"
+            elif [ "$status" != identical ] && [ "$status" != ahead ]; then
+              echo "::notice::$GITHUB_SHA is older than the published $recorded, so it is not published"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
       - name: Check the build and the live catalog
         if: steps.guard.outputs.skip != 'true'
         env:
@@ -126,13 +142,21 @@ jobs:
           jq -r '.[] | (.downloadUrl, (.preview // empty)) | split("/") | last' "$index" | sort -u > "$RUNNER_TEMP/wanted.txt"
           live="$RUNNER_TEMP/live-index.json"
           rm -f "$live"
-          : > "$RUNNER_TEMP/assets.txt"
+          : > "$RUNNER_TEMP/assets.tsv"
+          : > "$RUNNER_TEMP/live-source.txt"
           if gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq .id > "$RUNNER_TEMP/release-id.txt" 2> "$RUNNER_TEMP/release.err"; then
-            gh api --paginate "repos/$GH_REPO/releases/$(cat "$RUNNER_TEMP/release-id.txt")/assets?per_page=100" --jq '.[].name' > "$RUNNER_TEMP/assets.txt"
-            if grep -qx index.json "$RUNNER_TEMP/assets.txt"; then
-              gh release download "$RELEASE_TAG" --pattern index.json --output "$live" --clobber
-              if ! jq -e 'type == "array"' "$live" >/dev/null; then
-                echo "::warning::the live index.json is not a list and is ignored"
+            gh api --paginate "repos/$GH_REPO/releases/$(cat "$RUNNER_TEMP/release-id.txt")/assets?per_page=100" --jq '.[] | [.id, .name, .state, .created_at] | @tsv' > "$RUNNER_TEMP/assets.tsv"
+            if awk -F'\t' '$2 == "index.json" && $3 == "uploaded"' "$RUNNER_TEMP/assets.tsv" | grep -q .; then
+              source=index.json
+            else
+              source=$(awk -F'\t' '$2 ~ /^index-old-/ && $3 == "uploaded" {print $4 "\t" $2}' "$RUNNER_TEMP/assets.tsv" | sort | tail -n 1 | cut -f2)
+            fi
+            if [ -n "$source" ]; then
+              gh release download "$RELEASE_TAG" --pattern "$source" --output "$live" --clobber
+              if jq -e 'type == "array"' "$live" >/dev/null; then
+                printf '%s' "$source" > "$RUNNER_TEMP/live-source.txt"
+              else
+                echo "::warning::the live $source is not a list and is ignored"
                 rm -f "$live"
               fi
             fi
@@ -155,10 +179,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           while IFS= read -r name; do
-            if grep -qxF "$name" "$RUNNER_TEMP/assets.txt"; then
+            if awk -F'\t' -v name="$name" '$2 == name && $3 == "uploaded"' "$RUNNER_TEMP/assets.tsv" | grep -q .; then
               continue
             fi
-            gh release upload "$RELEASE_TAG" "dist/catalog/$name"
+            awk -F'\t' -v name="$name" '$2 == name && $3 != "uploaded" {print $1}' "$RUNNER_TEMP/assets.tsv" > "$RUNNER_TEMP/partial.txt"
+            while read -r id; do
+              gh api -X DELETE "repos/$GH_REPO/releases/assets/$id"
+            done < "$RUNNER_TEMP/partial.txt"
+            gh release upload "$RELEASE_TAG" "dist/catalog/$name" < /dev/null
           done < "$RUNNER_TEMP/wanted.txt"
       - name: Verify the public packages and previews
         if: steps.guard.outputs.skip != 'true'
@@ -180,30 +208,42 @@ jobs:
         run: |
           index=dist/catalog/index.json
           live="$RUNNER_TEMP/live-index.json"
-          if [ -f "$live" ] && cmp -s "$live" "$index"; then
+          if [ "$(cat "$RUNNER_TEMP/live-source.txt")" = index.json ] && cmp -s "$live" "$index"; then
             echo "the live index is identical"
             exit 0
           fi
           rid=$(gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq .id)
           list() {
-            gh api --paginate "repos/$GH_REPO/releases/$rid/assets?per_page=100" --jq '.[] | [.id, .name] | @tsv'
+            gh api --paginate "repos/$GH_REPO/releases/$rid/assets?per_page=100" --jq '.[] | [.id, .name, .state, .created_at] | @tsv' > "$RUNNER_TEMP/assets.tsv"
           }
           pending="index-pending-$GITHUB_SHA.json"
           cp "$index" "$RUNNER_TEMP/$pending"
-          gh release upload "$RELEASE_TAG" --clobber "$RUNNER_TEMP/$pending"
+          list
+          awk -F'\t' -v name="$pending" '$2 == name {print $1}' "$RUNNER_TEMP/assets.tsv" > "$RUNNER_TEMP/partial.txt"
+          while read -r id; do
+            gh api -X DELETE "repos/$GH_REPO/releases/assets/$id"
+          done < "$RUNNER_TEMP/partial.txt"
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/$pending"
           curl -fsSL --retry 5 --retry-all-errors "$BASE_URL/$pending" -o "$RUNNER_TEMP/pending-check.json"
           cmp "$RUNNER_TEMP/pending-check.json" "$index"
-          list > "$RUNNER_TEMP/assets.tsv"
-          awk -F'\t' -v keep="$pending" '$2 ~ /^index-(pending|old)-/ && $2 != keep {print $1}' "$RUNNER_TEMP/assets.tsv" | while read -r id; do
-            gh api -X DELETE "repos/$GH_REPO/releases/assets/$id"
-          done
-          old_id=$(awk -F'\t' '$2 == "index.json" {print $1}' "$RUNNER_TEMP/assets.tsv")
-          new_id=$(awk -F'\t' -v name="$pending" '$2 == name {print $1}' "$RUNNER_TEMP/assets.tsv")
+          list
+          old_id=$(awk -F'\t' '$2 == "index.json" && $3 == "uploaded" {print $1}' "$RUNNER_TEMP/assets.tsv")
+          new_id=$(awk -F'\t' -v name="$pending" '$2 == name && $3 == "uploaded" {print $1}' "$RUNNER_TEMP/assets.tsv")
           test -n "$new_id"
           if [ -n "$old_id" ]; then
+            awk -F'\t' '$2 ~ /^index-old-/ {print $1}' "$RUNNER_TEMP/assets.tsv" > "$RUNNER_TEMP/partial.txt"
+            while read -r id; do
+              gh api -X DELETE "repos/$GH_REPO/releases/assets/$id"
+            done < "$RUNNER_TEMP/partial.txt"
             gh api -X PATCH "repos/$GH_REPO/releases/assets/$old_id" -f name="index-old-$GITHUB_SHA.json" > /dev/null
           fi
-          gh api -X PATCH "repos/$GH_REPO/releases/assets/$new_id" -f name=index.json > /dev/null
+          if ! gh api -X PATCH "repos/$GH_REPO/releases/assets/$new_id" -f name=index.json > /dev/null; then
+            if [ -n "$old_id" ]; then
+              gh api -X PATCH "repos/$GH_REPO/releases/assets/$old_id" -f name=index.json > /dev/null
+            fi
+            echo "::error::the new index.json could not be put in place"
+            exit 1
+          fi
           if [ -n "$old_id" ]; then
             gh api -X DELETE "repos/$GH_REPO/releases/assets/$old_id"
           fi
@@ -223,6 +263,13 @@ jobs:
             exit 1
           fi
           jq -e 'type == "array" and length > 0' "$RUNNER_TEMP/public-index.json" > /dev/null
+      - name: Record the published commit
+        if: steps.guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(printf 'Theme packages and index.json of the NULLRADIX theme catalog.\n\ncommit %s' "$GITHUB_SHA")
+          gh release edit "$RELEASE_TAG" --notes "$notes"
       - name: Delete assets of older generations
         if: steps.guard.outputs.skip != 'true'
         env:
@@ -237,9 +284,10 @@ jobs:
             fi
           } | sort -u > "$RUNNER_TEMP/keep.txt"
           rid=$(gh api "repos/$GH_REPO/releases/tags/$RELEASE_TAG" --jq .id)
-          gh api --paginate "repos/$GH_REPO/releases/$rid/assets?per_page=100" --jq '.[] | [.id, .name] | @tsv' | while IFS=$'\t' read -r id name; do
+          gh api --paginate "repos/$GH_REPO/releases/$rid/assets?per_page=100" --jq '.[] | [.id, .name] | @tsv' > "$RUNNER_TEMP/final.tsv"
+          while IFS=$'\t' read -r id name; do
             if ! grep -qxF "$name" "$RUNNER_TEMP/keep.txt"; then
               echo "deleting $name"
               gh api -X DELETE "repos/$GH_REPO/releases/assets/$id"
             fi
-          done
+          done < "$RUNNER_TEMP/final.tsv"

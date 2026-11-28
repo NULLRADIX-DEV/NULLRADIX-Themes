@@ -15,6 +15,7 @@ env:
   HARNESS_COMMIT: c05464240b7a8bde500c27dce4865836678f938c
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
+  LIVE_INDEX_URL: https://github.com/${{ github.repository }}/releases/download/catalog/index.json
 
 defaults:
   run:
@@ -62,3 +63,4 @@ jobs:
       - env:
           SDK_VERSION: ${{ steps.sdk.outputs.version }}
         run: node scripts/catalog-index.mjs --packages dist/themes --themes themes --base https://example.invalid/x --out dist/catalog --sdk "$SDK_VERSION"
+      - run: node scripts/check-catalog-conflicts.mjs dist/catalog/index.json "$LIVE_INDEX_URL"
