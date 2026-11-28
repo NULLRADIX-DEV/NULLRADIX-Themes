@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Syncs claude/hooks/ of every Claude theme with themes/_claude-kit; --check only reports drift (exit 1)
+// Syncs claude/hooks/ of every Claude theme with themes/_claude-kit; --check reports drift
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

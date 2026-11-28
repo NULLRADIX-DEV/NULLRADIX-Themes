@@ -1,4 +1,4 @@
-// Test helpers of the GTA theme: host like the 2.0 one (no badges, no search), board "Nova Shop", full game
+// GTA test helpers: a 2.0-like host without badges or search, board "Nova Shop", full game
 import type { ReactElement } from 'react';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
@@ -9,7 +9,7 @@ import type { BoardView, Card, Column, ColumnId } from '../../src/data/types.js'
 import { resolveSettings } from '../../src/settings.js';
 
 export const NOVA_BOARD = '5f0c1d7e-0000-4000-8000-0000000000a1';
-/** Open questions of Nova Shop; the real host sets no nav badge, the theme counts them from the tickets */
+/** Open questions of Nova Shop; the real host sets no badge, the theme counts them itself */
 export const NOVA_QUESTIONS = 1;
 export const OTHER_BOARD = '5f0c1d7e-0000-4000-8000-0000000000a2';
 

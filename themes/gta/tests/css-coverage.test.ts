@@ -1,4 +1,4 @@
-// theme.css must style the main selectors of the host; the host source is not here, so only rules are checked
+// theme.css must style the main host selectors; the host source is not here, so only rules count
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';

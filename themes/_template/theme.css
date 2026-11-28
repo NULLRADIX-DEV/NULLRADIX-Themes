@@ -1,4 +1,4 @@
-/* Colors of the theme: selector with the id of manifest.json; variables as in the built-in themes */
+/* Theme colors: selector with the manifest id; variables as in the built-in themes */
 :root[data-theme='my-theme'] {
   color-scheme: dark;
   --bg: #101418;

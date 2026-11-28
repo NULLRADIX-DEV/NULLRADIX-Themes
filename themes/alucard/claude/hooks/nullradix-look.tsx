@@ -21,7 +21,7 @@ export const SCENE_NAME = 'nullradix'
 
 type On = Parameters<Register>[0]
 
-/** Sets the look at every session start and draws the scene if there is one; call once from `register` */
+/** Sets the look at each session start and draws the scene; call once from `register` */
 export function registerLook(on: On, look: NullradixLook): void {
   const { theme } = makeColors(look.colors)
   const scene = look.scene

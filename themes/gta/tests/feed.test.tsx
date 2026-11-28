@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Load the board state and keep it fresh: event stream, no pile-up, safety net, cleanup, late answers
+// Board state stays fresh: event stream, no pile-up, safety net, cleanup, late answers
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEBOUNCE_MS, RECONNECT_MS, REQUEST_MS, SAFETY_MS, useBoardFeed } from '../src/data/feed.js';

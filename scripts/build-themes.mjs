@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds and packs every theme into dist/themes; options --src, --out, --nullradix (else NULLRADIX_BIN)
+// Builds and packs every theme into dist/themes; --src, --out, --nullradix or NULLRADIX_BIN
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -56,7 +56,7 @@ function main(args) {
 
   const dirs = existsSync(src)
     ? readdirSync(src, { withFileTypes: true })
-        // Dot folders are hidden, underscore folders are templates and shared kits (themes/_template)
+        // Dot folders are hidden, underscore folders are templates and shared kits
         .filter((entry) => entry.isDirectory() && !/^[._]/.test(entry.name))
         .map((entry) => entry.name)
         .filter((name) => existsSync(join(src, name, 'manifest.json')))

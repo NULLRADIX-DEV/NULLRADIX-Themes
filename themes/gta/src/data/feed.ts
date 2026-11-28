@@ -21,7 +21,7 @@ const OPEN = 1; // EventSource.OPEN
 
 const EMPTY: BoardFeed = { view: null, failed: false };
 
-// A change concerns the board: any ticket or question (events name those, not the board) or the board itself
+// Board changes: any ticket or question (events do not name the board) or the board itself
 function concerns(data: unknown, boardId: string): boolean {
   if (typeof data !== 'string' || data.length > MAX_EVENT_CHARS) return false;
   let change: { entity?: unknown; entityId?: unknown };

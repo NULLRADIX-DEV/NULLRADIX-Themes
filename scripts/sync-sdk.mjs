@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Compares the SDK files of this repo with a harness checkout; usage: sync-sdk.mjs <harness> [--write]
+// Compares the SDK files with a harness checkout; usage: sync-sdk.mjs <harness> [--write]
 
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -20,7 +20,7 @@ export const FILES = [
   ['sdk/vitest.config.ts', 'sdk/theme/vitest.config.ts'],
 ];
 
-/** package.json fields that must match; the file itself is adapted by hand, so these are only reported */
+/** package.json fields that must match; adapted by hand, so only reported */
 export const PACKAGE_FIELDS = ['version', 'scripts', 'dependencies', 'peerDependencies', 'devDependencies'];
 
 // Relative paths of all files below a folder, sorted; empty when it does not exist
@@ -43,7 +43,7 @@ function readPackage(file) {
   }
 }
 
-/** Compares this repo with a harness checkout (--write fixes copies); returns drift and manual findings */
+/** Compares with a harness checkout (--write fixes copies); returns drift and manual findings */
 export function syncSdk(harness, { write = false, root = repo } = {}) {
   const drift = [];
   for (const [local, remote] of FOLDERS) {

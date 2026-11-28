@@ -1,4 +1,4 @@
-// Mirrors the harness package rules; the CLI pack in `npm run build` is the authority (CSS tokenizer too)
+// Mirrors the harness package rules; the CLI pack in `npm run build` stays the authority
 import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,7 +31,7 @@ const chars = (text: string) => [...text].length;
 const blank = (text: string) => text.trim() === '';
 const extension = (path: string) => (path.includes('.') ? path.split('/').pop()!.split('.').pop()!.toLowerCase() : '');
 
-// Semver like the Rust crate: no leading zeros, numbers up to u64, optional pre-release and build parts
+// Semver like the Rust crate: no leading zeros, u64 numbers, optional pre-release and build
 function validSemver(text: string): boolean {
   const match = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+([0-9A-Za-z.-]+))?$/.exec(text);
   if (!match) return false;
@@ -49,7 +49,7 @@ function caretAccepts(range: string, version: string): boolean {
   return vMajor === major && vMinor >= minor;
 }
 
-// check_entry_path of the harness: relative, plain names, no backslash or colon, no trailing dot or space
+// Harness check_entry_path: relative, plain names, no backslash, colon, trailing dot or space
 function entryPathProblem(path: string): string | null {
   const trimmed = path.endsWith('/') ? path.slice(0, -1) : path;
   if (trimmed === '' || trimmed.length > MAX_ENTRY_PATH || trimmed.startsWith('/')) return 'path';

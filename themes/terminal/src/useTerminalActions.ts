@@ -14,7 +14,7 @@ export const TICKET_PARAM = 'ticket';
 // Longest ticket key taken from the address
 const MAX_TICKET_KEY = 64;
 
-// Terminal path of an address: "board", "board/t/ARC-0001" for /board?ticket=ARC-0001, "sessions/<id>"
+// Terminal path of an address, such as "board/t/ARC-0001" for /board?ticket=ARC-0001
 export function pathUnderRoot(pathname: string, search = ''): string {
   let path = pathname.replace(/^\/+|\/+$/g, '');
   try {
@@ -35,7 +35,7 @@ export function routeFor(path: string): string {
   return ticket ? `/board?${TICKET_PARAM}=${encodeURIComponent(ticket)}` : `/${path}`;
 }
 
-// Current path: the section from the host nav, deeper levels from the browser address while they fit
+// Current path: section from the host nav, deeper levels from the address while they fit
 export function useTerminalPath(): string {
   const section = useNav().find((item) => item.active)?.id ?? '';
   const address = typeof window === 'undefined' ? '' : pathUnderRoot(window.location.pathname, window.location.search);

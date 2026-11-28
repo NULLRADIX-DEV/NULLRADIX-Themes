@@ -35,7 +35,7 @@ const NAV: Array<[NavItem['id'], string]> = [
   ['settings', 'Settings'],
 ];
 
-// Host with 6 targets and no search like the real one; `active` is the open target (null = title screen)
+// Host with 6 targets and no search like the real one; `active` null means the title screen
 function fakeHost(active: NavItem['id'] | null = 'board', search = false): ThemeHost {
   return {
     nav: NAV.map(([id, label]) => ({ id, label, href: `/${id}`, active: id === active })),
