@@ -5,8 +5,7 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -25,6 +24,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
     env:
       NULLRADIX_BIN: ${{ github.workspace }}/harness/target/release/nullradix
     steps:
@@ -44,13 +45,20 @@ jobs:
           workspaces: harness
       - run: cargo build --release --locked -p nullradix-cli --bin nullradix
         working-directory: harness
+      - id: sdk
+        run: |
+          version=$(sed -n 's/^pub const SDK_VERSION: &str = "\([0-9.]*\)";$/\1/p' harness/crates/domain/src/theme.rs)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm test
       - run: node --test 'scripts/*.test.mjs'
       - run: npm run build
-      - run: node scripts/catalog-index.mjs --packages dist/themes --themes themes --base https://example.invalid/x --out dist/catalog
+      - env:
+          SDK_VERSION: ${{ steps.sdk.outputs.version }}
+        run: node scripts/catalog-index.mjs --packages dist/themes --themes themes --base https://example.invalid/x --out dist/catalog --sdk "$SDK_VERSION"
