@@ -85,7 +85,7 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main'
     environment: catalog-signing
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: {}
     steps:
@@ -167,7 +167,7 @@ jobs:
   publish:
     needs: sign
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: write
