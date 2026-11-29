@@ -151,7 +151,7 @@ describe('Terminal commands', () => {
     expect(completions('cd se', data)).toEqual(['cd sessions', 'cd settings']);
     expect(completions('board n', data)).toEqual(['board next-step']);
     expect(completions('theme li', data)).toEqual(['theme light']);
-    expect(completions('theme d', data)).toEqual(['theme dark', 'theme dunkel']);
+    expect(completions('theme d', data)).toEqual(['theme dark']);
     expect(completions('theme he', data)).toEqual(['theme hell']);
     expect(completions('theme du', data)).toEqual(['theme dunkel']);
     expect(completions('cd auf', data)).toEqual(['cd aufgaben']);
@@ -159,6 +159,16 @@ describe('Terminal commands', () => {
     expect(completions('cd ein', data)).toEqual(['cd einstellungen']);
     expect(completions('find x', data)).toEqual([]);
     expect(commonPrefix(['cd sessions', 'cd settings'])).toBe('cd se');
+  });
+
+  it('completes to primary names and offers aliases only when no primary name matches', () => {
+    const data = { boards: [] };
+    expect(completions('theme d', data)).toEqual(['theme dark']);
+    expect(commonPrefix(completions('theme d', data))).toBe('theme dark');
+    expect(completions('theme h', data)).toEqual(['theme hell']);
+    expect(completions('cd s', data)).toEqual(['cd sessions', 'cd settings']);
+    expect(completions('cd e', data)).toEqual(['cd einstellungen']);
+    expect(completions('cd a', data)).toEqual(['cd aufgaben']);
   });
 
   it('reads the path from the address of the flat routes', () => {

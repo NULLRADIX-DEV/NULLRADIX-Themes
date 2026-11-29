@@ -953,14 +953,6 @@
     inset 0 0 calc(6px * var(--synth-glow)) color-mix(in srgb, var(--synth-danger) 40%, transparent);
 }
 
-:root[data-theme-mode='synthwave'] .synth-onair:has(.live.down) .synth-onair-text {
-  color: color-mix(in srgb, var(--synth-danger) 55%, var(--synth-muted));
-  border-color: color-mix(in srgb, var(--synth-danger) 45%, var(--synth-line));
-  text-shadow: none;
-  box-shadow: none;
-  animation: synth-onair-off 0.5s steps(1, end) 1;
-}
-
 @keyframes synth-onair-off {
   0% {
     opacity: 1;
@@ -1997,11 +1989,11 @@
   animation: synth-onair-off 0.5s steps(1, end) 1;
 }
 
-:root[data-theme-mode='synthwave'] .synth-onair:has(.live.down) .synth-onair-text {
+:root[data-theme-mode='synthwave'] .synth-onair:has(:is(.live.down, .live.incompatible)) .synth-onair-text {
   display: none;
 }
 
-:root[data-theme-mode='synthwave'] .synth-onair:has(.live.down) .synth-offair-text {
+:root[data-theme-mode='synthwave'] .synth-onair:has(:is(.live.down, .live.incompatible)) .synth-offair-text {
   display: inline-block;
 }
 

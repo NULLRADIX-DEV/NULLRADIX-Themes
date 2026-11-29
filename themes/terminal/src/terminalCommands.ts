@@ -89,6 +89,8 @@ interface Command {
   hidden?: boolean;
   run(args: string[], actions: TerminalActions): Promise<OutputBlock[] | null> | OutputBlock[] | null;
   pool?(data: CompletionData): string[];
+  /** Offered only when no pool entry matches */
+  aliasPool?(data: CompletionData): string[];
 }
 
 // Main navigation pages; the first name is shown, the rest are older aliases still working
@@ -187,7 +189,8 @@ const cd: Command = {
     'A unique prefix is enough; cd .. goes up one level, cd ~ goes back to the board.',
   ],
   examples: ['cd inbox', 'cd sess', 'cd ..'],
-  pool: () => TERMINAL_SECTIONS.flatMap((s) => s.names),
+  pool: () => TERMINAL_SECTIONS.map((s) => s.names[0]!),
+  aliasPool: () => TERMINAL_SECTIONS.flatMap((s) => s.names.slice(1)),
   run: ([target = '~'], actions) => {
     if (target === '~' || target === '/') {
       actions.go('board');
@@ -271,7 +274,8 @@ const theme: Command = {
   summary: 'list or switch the color scheme',
   details: ['Switches to a built-in theme (nullradix, system, light, dark). The terminal\'s own options are under Settings.'],
   examples: ['theme', 'theme dark'],
-  pool: () => TERMINAL_THEMES.flatMap((t) => t.names),
+  pool: () => TERMINAL_THEMES.map((t) => t.names[0]!),
+  aliasPool: () => TERMINAL_THEMES.flatMap((t) => t.names.slice(1)),
   run: async ([name], actions) => {
     const current = actions.theme();
     if (!name) return [table(TERMINAL_THEMES.map((t) => [text(`${t.mode === current ? '*' : ' '} ${t.names[0]}`, t.mode === current ? 'ok' : 'plain')]))];
@@ -398,7 +402,7 @@ export async function runCommand(input: string, actions: TerminalActions): Promi
   }
 }
 
-// Full inputs matching the typed text: command names first, then the command's arguments
+// Full inputs matching the typed text; argument aliases only complete when no primary name matches
 export function completions(value: string, data: CompletionData): string[] {
   const match = /^(\S*)(\s+)(.*)$/.exec(value);
   if (!match) {
@@ -406,9 +410,12 @@ export function completions(value: string, data: CompletionData): string[] {
     return COMMANDS.filter((c) => !c.hidden).flatMap((c) => [c.name, ...(c.aliases ?? [])]).filter((c) => c.startsWith(prefix));
   }
   const [, name, gap, rest] = match as unknown as [string, string, string, string];
-  const pool = commandNamed(name)?.pool?.(data) ?? [];
+  const command = commandNamed(name);
   const prefix = rest.toLowerCase();
-  return [...new Set(pool)].filter((c) => c.toLowerCase().startsWith(prefix)).map((c) => `${name}${gap}${c}`);
+  const matching = (pool: string[]) => [...new Set(pool)].filter((c) => c.toLowerCase().startsWith(prefix));
+  const primary = matching(command?.pool?.(data) ?? []);
+  const found = primary.length ? primary : matching(command?.aliasPool?.(data) ?? []);
+  return found.map((c) => `${name}${gap}${c}`);
 }
 
 // Longest case-insensitive common prefix of the candidates, spelled as in the first one

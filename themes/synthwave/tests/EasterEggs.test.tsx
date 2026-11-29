@@ -247,7 +247,7 @@ describe('Signs', () => {
     expect(container.querySelector('.synth-offair-text')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('OFF AIR shows for the host state down and for no other state of the dot', () => {
+  it('OFF AIR shows for the host states down and incompatible and for no other state of the dot', () => {
     const css = readFileSync(join(import.meta.dirname, '..', 'theme.css'), 'utf8');
     const rule = /:root\[data-theme-mode='synthwave'\] (\.synth-onair[^{]*\.synth-offair-text) \{\s*display: inline-block/.exec(css);
     expect(rule, 'rule that shows OFF AIR').not.toBeNull();
@@ -261,7 +261,7 @@ describe('Signs', () => {
       unmount();
       return visible;
     };
-    expect(['down', 'up', 'pending', 'incompatible'].map(shown)).toEqual([true, false, false, false]);
+    expect(['down', 'up', 'pending', 'incompatible'].map(shown)).toEqual([true, false, false, true]);
     expect(rule![1]).not.toContain('.off');
   });
 
