@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  HARNESS_COMMIT: c05464240b7a8bde500c27dce4865836678f938c
+  HARNESS_COMMIT: 8928f3e665cf08a9d63bdb5832923bde204192dc
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
   RELEASE_TAG: catalog
